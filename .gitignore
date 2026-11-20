@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+logs/
+report/
+*.pyc
+.DS_Store
+demo_archive/

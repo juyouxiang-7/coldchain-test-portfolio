@@ -1,0 +1,54 @@
+import os
+
+# 项目根路径
+BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+
+# 截图保存路径
+IMG_PATH = os.path.join(BASE_PATH, "img")
+# 测试报告、日志文件存放目录
+REPORT_PATH = os.path.join(BASE_PATH, "report")
+# 测试数据目录，存放json格式参数化测试数据
+DATA_PATH = os.path.join(BASE_PATH, "data")
+
+# ========== 运行环境可配置项（全部走环境变量，默认值兜底）==========
+# 浏览器类型
+BROWSER = os.getenv("BROWSER", "chrome")
+# 是否无头模式（CI 上建议 true）
+HEADLESS = os.getenv("HEADLESS", "false").lower() == "true"
+
+# 等待时间
+# 隐式等待置 0：与显式等待混用会导致等待时间翻倍且不可控
+IMPLICIT_WAIT = 0
+# 显式等待默认超时（秒）
+EXPLICIT_WAIT = int(os.getenv("EXPLICIT_WAIT", "10"))
+
+# 被测系统基础URL（测试环境地址）
+BASE_URL = os.getenv("BASE_URL", "http://localhost:8084/")
+
+# ========== 登录账号（避免在用例里硬编码）==========
+LOGIN_USERNAME = os.getenv("LOGIN_USERNAME", "admin")
+LOGIN_PASSWORD = os.getenv("LOGIN_PASSWORD", "123456")
+
+
+# ========== AI 失败日志分析配置 ==========
+# DeepSeek API Key（从环境变量读，不要写死在代码里）
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+# DeepSeek 的接口地址（固定）
+LLM_BASE_URL = "https://api.deepseek.com/v1"
+# 使用的模型名（固定）
+LLM_MODEL = "deepseek-chat"
+# AI 分析总开关：True 开启，False 关闭（CI 上可临时关）
+ENABLE_AI_ANALYSIS = True
+# AI 分析结果存放目录（放在 report 下面）
+AI_REPORT_PATH = os.path.join(REPORT_PATH, "ai_analysis")
+
+# 自动创建文件夹：项目启动时，不存在目录则自动生成，避免文件保存时报路径不存在异常
+def init_dir():
+    """创建项目运行所需目录，已存在则跳过"""
+    dir_list = [IMG_PATH, REPORT_PATH, DATA_PATH, AI_REPORT_PATH]
+    for path in dir_list:
+        os.makedirs(path, exist_ok=True)
+
+
+
+

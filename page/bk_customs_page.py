@@ -1,0 +1,219 @@
+# -*- coding: utf-8 -*-
+"""跨境通关管理页面 PO（列表 + 新增/编辑弹窗 + 状态流转 + 删除）"""
+import time as _time
+
+from selenium.webdriver.common.by import By
+
+from base.base_page import BasePage
+from config import BASE_URL
+
+
+class BackendCustoms(BasePage):
+    """跨境通关管理页面（列表 + 新增/编辑通关弹窗）
+
+    结构差异点（相对 task/purchase）：
+    - 搜索/状态筛选走【后端接口】（点'查询'才 loadCustoms），不是前端 computed
+    - 弹窗有 modal-overlay class（与 task 同款）
+    - toast 是 div.toast > span（与 purchase 同款）
+    - 弹窗内'口岸'是文本输入框；过滤栏的'口岸'才是下拉
+    - 通关单号由后端自动生成（CN-时间戳）
+    """
+
+    URL = BASE_URL + "customs.html"
+
+    # ================= 列表页元素 =================
+    NEW_DECL_BTN = (By.XPATH, "//button[contains(normalize-space(.),'新增通关')]")
+    SEARCH_INPUT = (By.XPATH, "//input[@placeholder='搜索订单号或报关单号...']")
+    STATUS_FILTER = (By.XPATH, "//select[option[text()='全部状态']]")
+    QUERY_BTN = (By.XPATH, "//button[contains(text(),'查询')]")
+    RESET_BTN = (By.XPATH, "//button[contains(text(),'重置')]")
+    # 数据行特征：第1列通关信息含货物名 h4；空状态行 colspan=7 无 h4
+    CUSTOMS_ROWS = (By.XPATH, "//tbody/tr[td[1]//h4]")
+
+    # ================= 新增/编辑弹窗元素 =================
+    MODAL_TITLE = (By.XPATH, "//div[contains(@class,'modal-overlay')]//div[contains(text(),'新增通关')]")
+    ORDER_NO_SELECT = (By.XPATH, "//label[contains(.,'订单号')]/following-sibling::select")
+    CARGO_NAME_SELECT = (By.XPATH, "//label[contains(.,'货物名称')]/following-sibling::select")
+    CARGO_NAME_OPTIONS = (By.XPATH, "//label[contains(.,'货物名称')]/following-sibling::select/option")
+    ORIGIN_INPUT = (By.XPATH, "//label[contains(.,'原产国')]/following-sibling::input")
+    PORT_INPUT = (By.XPATH, "//label[contains(.,'口岸')]/following-sibling::input")
+    WEIGHT_INPUT = (By.XPATH, "//label[contains(.,'重量')]/following-sibling::input")
+    VALUE_INPUT = (By.XPATH, "//label[contains(.,'货值')]/following-sibling::input")
+    DECLARE_TIME_INPUT = (By.XPATH, "//label[contains(.,'申报时间')]/following-sibling::input")
+    CUSTOMS_STATUS_SELECT = (By.XPATH, "//label[contains(.,'通关状态')]/following-sibling::select")
+    REMARK_TEXTAREA = (By.XPATH, "//label[contains(.,'备注')]/following-sibling::textarea")
+    SAVE_BTN = (By.XPATH, "//button[contains(text(),'保存')]")  # 弹窗打开时全页唯一
+    CANCEL_BTN = (By.XPATH, "//button[contains(text(),'取消')]")
+
+    # ================= Toast =================
+    TOAST_MSG = (By.XPATH, "//div[contains(@class,'toast')]/span")
+
+    # ================= 表格相关元素 =================
+    # 注意：customs 列表按 create_time desc 排序，新记录在【第一行】，
+    # 与 task/purchase 的主键序相反——故断言全部按订单号定位行，不依赖排序
+    ROW_STATUS_TEXTS = (By.XPATH, "//tbody/tr/td[6]/span")
+
+    # ================= 确认删除层 =================
+    CONFIRM_DELETE_OK = (By.XPATH, "//button[contains(.,'确认删除')]")
+    CONFIRM_DELETE_CANCEL = (By.XPATH, "//button[contains(text(),'取消')]")
+
+    # ================= 列表页方法 =================
+    def open_url(self):
+        self.driver.get(self.URL)
+
+    def click_new_decl(self):
+        self.click(self.NEW_DECL_BTN)
+
+    def search(self, keyword):
+        """输入关键字后必须点查询（customs 搜索走后端接口）"""
+        self.input(self.SEARCH_INPUT, keyword)
+        self.click(self.QUERY_BTN)
+
+    def filter_status(self, status_text):
+        """选择状态下拉后必须点查询（走后端接口）"""
+        self.select_dropdown(self.STATUS_FILTER, status_text)
+        self.click(self.QUERY_BTN)
+
+    def get_customs_row_count(self):
+        return len(self.findElements(self.CUSTOMS_ROWS))
+
+    # ================= 覆写 input：兼容 Vue 双向绑定 =================
+    def input(self, locator, value):
+        """number/datetime-local 用 JS 设值 + 派发 input/change（与 task/purchase 同一套）"""
+        el = self.findElement(locator)
+        input_type = (el.get_attribute("type") or "").lower()
+        if input_type in ("number", "datetime-local", "date", "time"):
+            self.driver.execute_script(
+                "const el=arguments[0]; el.value=arguments[1];"
+                "el.dispatchEvent(new Event('input', {bubbles:true}));"
+                "el.dispatchEvent(new Event('change', {bubbles:true}));",
+                el, str(value),
+            )
+        else:
+            try:
+                el.clear()
+            except Exception:
+                pass
+            el.send_keys(str(value))
+
+    # ================= 弹窗操作 =================
+    def select_order_no(self, order_no):
+        self.select_dropdown(self.ORDER_NO_SELECT, order_no)
+
+    def select_cargo_name(self, cargo_name):
+        self.select_dropdown(self.CARGO_NAME_SELECT, cargo_name)
+
+    def input_origin(self, origin):
+        self.input(self.ORIGIN_INPUT, origin)
+
+    def input_port(self, port):
+        self.input(self.PORT_INPUT, port)
+
+    def input_weight(self, weight):
+        self.input(self.WEIGHT_INPUT, weight)
+
+    def input_value(self, value):
+        self.input(self.VALUE_INPUT, value)
+
+    def input_declare_time(self, declare_time):
+        self.input(self.DECLARE_TIME_INPUT, declare_time)
+
+    def select_customs_status(self, status_text):
+        self.select_dropdown(self.CUSTOMS_STATUS_SELECT, status_text)
+
+    def input_remark(self, remark):
+        self.input(self.REMARK_TEXTAREA, remark)
+
+    def click_save(self):
+        self.click(self.SAVE_BTN)
+
+    def click_cancel(self):
+        self.click(self.CANCEL_BTN)
+
+    def is_modal_open(self):
+        return self.isElementExist(self.MODAL_TITLE)
+
+    # ================= 下拉真实选项 =================
+    def _first_option_text(self, option_locator):
+        for opt in self.findElements(option_locator):
+            v = (opt.get_attribute("value") or "").strip()
+            t = (opt.text or "").strip()
+            if v and t:
+                return t
+        return ""
+
+    def get_first_cargo_name(self):
+        return self._first_option_text(self.CARGO_NAME_OPTIONS)
+
+    # ================= 复合操作 =================
+    def create_declaration(self, order_no, cargo_name=None, origin="泰国", port="磨憨口岸",
+                           weight=12.5, value=20.0, declare_time="2026-10-13T09:00",
+                           customs_status="待申报", remark=""):
+        """
+        完整新增一条通关记录：订单号必传（来自采购单链路），
+        货物名称未指定时取第一个真实货物 option。
+        """
+        cargo_name = cargo_name or self.get_first_cargo_name()
+        assert cargo_name, "货物下拉无可用选项（请确认 /goods/list 有数据）"
+
+        self.select_order_no(order_no)
+        self.select_cargo_name(cargo_name)
+        self.input_origin(origin)
+        self.input_port(port)
+        self.input_weight(weight)
+        self.input_value(value)
+        self.input_declare_time(declare_time)
+        self.select_customs_status(customs_status)
+        self.input_remark(remark)
+        self.click_save()
+
+    def update_status_by_order_no(self, order_no, status_text):
+        """按订单号打开编辑弹窗，改通关状态后保存"""
+        edit_btn = (By.XPATH,
+                    "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='编辑']" % order_no)
+        self.waitForElementClickable(edit_btn)
+        self.driver.execute_script("arguments[0].click();", self.findElement(edit_btn))
+        self.select_customs_status(status_text)
+        self.click_save()
+
+    def delete_by_order_no(self, order_no):
+        """按订单号删除通关记录（JS 原生 click + 等旧 toast 消失）"""
+        self.waitForElementInvisible(self.TOAST_MSG)
+
+        del_btn = (By.XPATH,
+                   "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='删除']" % order_no)
+        self.waitForElementClickable(del_btn)
+        self.driver.execute_script("arguments[0].click();", self.findElement(del_btn))
+
+        self.waitForElementClickable(self.CONFIRM_DELETE_OK)
+        self.driver.execute_script("arguments[0].click();", self.findElement(self.CONFIRM_DELETE_OK))
+
+    # ================= 表格断言（按订单号定位行，不依赖列表排序） =================
+    def get_decl_no_by_order_no(self, order_no):
+        """按订单号取报关单号（第3列）"""
+        loc = (By.XPATH,
+               "//tbody/tr[td[2][normalize-space(.)='%s']]/td[3]" % order_no)
+        return self.findElement(loc).text.strip()
+
+    def get_status_by_order_no(self, order_no):
+        """按订单号取通关状态（第6列）"""
+        loc = (By.XPATH,
+               "//tbody/tr[td[2][normalize-space(.)='%s']]/td[6]/span" % order_no)
+        return self.findElement(loc).text.strip()
+
+    def get_row_status_texts(self):
+        return [e.text.strip() for e in self.findElements(self.ROW_STATUS_TEXTS)]
+
+    # ================= 提示读取 =================
+    def get_toast(self, timeout=10):
+        """轮询读取 toast 文本（渲染有时序）"""
+        end = _time.time() + timeout
+        while _time.time() < end:
+            try:
+                t = self.findElement(self.TOAST_MSG).text.strip()
+                if t:
+                    return t
+            except Exception:
+                pass
+            _time.sleep(0.2)
+        return ""
