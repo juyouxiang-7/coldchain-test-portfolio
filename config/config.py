@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+"""冷链跨境物流系统 接口自动化配置（沿用 jkzdh 架构）"""
+import os
+
+BASE_URL = "http://localhost:8084"
+
+LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs")
+
+# 用例数据（jkzdh 列格式，由 convert_cases.py 从 docs/test-cases.xlsx 生成）
+WORKBOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "测试数据.xlsx")
+WORKSHEET = "批D_全量API"   # 可切：批B_行为确认 / 批C_P0场景 / 批D_全量
+
+# 测试账号（种子数据，密码统一 123456）
+USERS = {
+    "admin":      {"username": "admin",      "password": "123456"},
+    "dispatcher": {"username": "dispatcher1", "password": "123456"},
+    "viewer":     {"username": "viewer1",     "password": "123456"},
+}
+
+# 本地 MySQL（transport_db）
+DB_HOST = "localhost"
+DB_PORT = 3306
+DB_USER = "root"
+DB_PASSWORD = "REDACTED"
+DB_NAME = "transport_db"

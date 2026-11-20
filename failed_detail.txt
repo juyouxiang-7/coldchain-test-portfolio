@@ -1,0 +1,120 @@
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 403 实际 None
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [viewer] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/permission/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'permissionName': 'x', 'permissionCode': 'x'}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：403, 实际：None
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [viewer] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/permission/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'permissionName': 'x', 'permissionCode': 'x'}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：403, 实际：None
+__________________________ test_api[TC-CUSTOMS-002] ___________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/customs/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'orderNo': 'PO-NO-SUCH', 'cargoName': '批B', 'origin': '泰国', 'weight': 10, 'value': 1000, 'port': '友谊关'}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/customs/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'orderNo': 'PO-NO-SUCH', 'cargoName': '批B', 'origin': '泰国', 'weight': 10, 'value': 1000, 'port': '友谊关'}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+__________________________ test_api[TC-CUSTOMS-011] ___________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'PUT', 'url': 'http://localhost:8084/customs/update', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'id': 1, 'customsStatus': 3}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'PUT', 'url': 'http://localhost:8084/customs/update', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'id': 1, 'customsStatus': 3}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+____________________________ test_api[TC-TASK-013] ____________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/task/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'routeId': 1, 'vehicleId': 1, 'driverId': 1, 'cargoType': '批B任务', 'requireTemp': 4, 'planStartTime': '2026-12-01T00:00:00', 'planEndTime': '2026-12-02T00:00:00', 'taskStatus': 0}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/task/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'routeId': 1, 'vehicleId': 1, 'driverId': 1, 'cargoType': '批B任务', 'requireTemp': 4, 'planStartTime': '2026-12-01T00:00:00', 'planEndTime': '2026-12-02T00:00:00', 'taskStatus': 0}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+____________________________ test_api[TC-TASK-021] ____________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/task/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'routeId': 1, 'vehicleId': 1, 'driverId': 1, 'cargoType': '批B任务', 'requireTemp': 4, 'planStartTime': '2026-12-01T00:00:00', 'planEndTime': '2026-12-02T00:00:00', 'taskStatus': 9}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/task/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'routeId': 1, 'vehicleId': 1, 'driverId': 1, 'cargoType': '批B任务', 'requireTemp': 4, 'planStartTime': '2026-12-01T00:00:00', 'planEndTime': '2026-12-02T00:00:00', 'taskStatus': 9}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+_____________________________ test_api[TC-IOT-02] _____________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/temperature/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'taskId': 'TK-20260520-001', 'vehiclePlate': 'TH-12345', 'currentTemp': -18, 'minTemp': 2, 'maxTemp': 8, 'location': '批B', 'remark': '批B速率'}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/temperature/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'taskId': 'TK-20260520-001', 'vehiclePlate': 'TH-12345', 'currentTemp': -18, 'minTemp': 2, 'maxTemp': 8, 'location': '批B', 'remark': '批B速率'}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+_____________________________ test_api[TC-IOT-03] _____________________________
+testcases\test_cases.py:35: in test_api
+    http_assert(case, res)
+asserts.py:20: in http_assert
+    assert actual == case.get("expected"), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 断言失败: $.code 预期 400 实际 200
+---------------------------- Captured stderr call -----------------------------
+2026-11-15 16:09:42 | INFO    | api_test.analyse_case | [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/monitor/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'taskId': 1, 'vehicleId': 1, 'recordTime': '2026-12-01T00:00:00', 'currentTemp': 4, 'location': '批B', 'speed': 60, 'deviceNo': 'DEV-OTHER'}, 'files': None}
+2026-11-15 16:09:42 | INFO    | api_test.asserts | 断言。预期：400, 实际：200
+------------------------------ Captured log call ------------------------------
+INFO     api_test.analyse_case:analyse_case.py:50 [admin] 请求数据: {'method': 'POST', 'url': 'http://localhost:8084/monitor/add', 'headers': {'Content-Type': 'application/json'}, 'params': None, 'data': None, 'json': {'taskId': 1, 'vehicleId': 1, 'recordTime': '2026-12-01T00:00:00', 'currentTemp': 4, 'location': '批B', 'speed': 60, 'deviceNo': 'DEV-OTHER'}, 'files': None}
+INFO     api_test.asserts:asserts.py:19 断言。预期：400, 实际：200
+============================== warnings summary ===============================
+C:\Users\pc\.workbuddy\binaries\python\versions\3.13.12\Lib\site-packages\_pytest\config\__init__.py:1636
+  C:\Users\pc\.workbuddy\binaries\python\versions\3.13.12\Lib\site-packages\_pytest\config\__init__.py:1636: PytestConfigWarning: Unknown config option: python_methods
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED testcases/test_cases.py::test_api[TC-TEMP-009] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TEMP-010] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TEMP-011] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TEMP-021] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TEMP-027b] - pymysql.err.Programm...
+FAILED testcases/test_cases.py::test_api[TC-EXC-005] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-EXC-006] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-EXC-007] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-EXC-009] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-EXC-011] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-MON-004] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-TRACE-007] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TRACE-008] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-AUTH-004] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-AUTH-015] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-USER-014] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-PRM-002] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-CUSTOMS-002] - AssertionError: 断...
+FAILED testcases/test_cases.py::test_api[TC-CUSTOMS-011] - AssertionError: 断...
+FAILED testcases/test_cases.py::test_api[TC-TASK-013] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-TASK-021] - AssertionError: 断言...
+FAILED testcases/test_cases.py::test_api[TC-IOT-02] - AssertionError: 断言失...
+FAILED testcases/test_cases.py::test_api[TC-IOT-03] - AssertionError: 断言失...
+================== 23 failed, 19 passed, 1 warning in 2.07s ===================
