@@ -1,0 +1,187 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 12 items
+
+script\test_15_permission.py 2026-11-21 21:20:54,761 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:20:54,762 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:20:54,813 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:20:54,825 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:20:54,825 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:20:54,862 - INFO - tools - 输入内容：123456
+2026-11-21 21:20:54,873 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:20:54,898 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:20:55,418 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:20:58,031 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_g1_write_buttons_disabled_1795267257.png
+F2026-11-21 21:21:01,728 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:01,729 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:01,775 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:21:01,788 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:01,788 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:01,826 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:01,837 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:01,864 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:02,387 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:21:08,297 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:08,297 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:08,348 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:21:08,361 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:08,361 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:08,408 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:08,420 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:08,445 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:08,968 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:21:15,352 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:15,352 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:15,396 - INFO - tools - 输入内容：admin
+2026-11-21 21:21:15,407 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:15,407 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:15,440 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:15,453 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:15,479 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:16,001 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:21:16,191 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:16,191 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:16,225 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:21:16,232 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:16,232 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:16,261 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:16,272 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:16,294 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:16,811 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:21:22,675 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:22,676 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:22,723 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:21:22,732 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:22,732 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:22,766 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:22,778 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:22,802 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:23,322 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:21:29,043 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:29,043 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:29,092 - INFO - tools - 输入内容：viewer1
+2026-11-21 21:21:29,103 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:29,103 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:29,140 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:29,151 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:29,176 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:29,695 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:21:35,460 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:35,461 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:35,506 - INFO - tools - 输入内容：admin
+2026-11-21 21:21:35,520 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:35,520 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:35,556 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:35,568 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:35,593 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:36,113 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:21:37,657 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'user-card')][.//span[contains(.,'@admin ')]]")
+2026-11-21 21:21:37,657 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'user-card')][.//span[contains(.,'@admin ')]]")
+2026-11-21 21:21:39,492 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:39,499 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:39,506 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:39,506 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+.2026-11-21 21:21:43,232 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:43,232 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:43,272 - INFO - tools - 输入内容：admin
+2026-11-21 21:21:43,281 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:43,281 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:43,315 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:43,327 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:43,353 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:43,873 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:21:44,920 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增')]")
+2026-11-21 21:21:44,965 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增')]")
+2026-11-21 21:21:45,481 - INFO - tools - 等待元素可见：('id', 'modalUsername')
+2026-11-21 21:21:45,482 - INFO - tools - 定位元素成功 ('id', 'modalUsername')
+2026-11-21 21:21:45,517 - INFO - tools - 输入内容：uiseedH2253704
+2026-11-21 21:21:45,527 - INFO - tools - 等待元素可见：('id', 'modalRealName')
+2026-11-21 21:21:45,527 - INFO - tools - 定位元素成功 ('id', 'modalRealName')
+2026-11-21 21:21:45,559 - INFO - tools - 输入内容：H2临时
+2026-11-21 21:21:45,568 - INFO - tools - 等待元素可见：('id', 'modalPassword')
+2026-11-21 21:21:45,568 - INFO - tools - 定位元素成功 ('id', 'modalPassword')
+2026-11-21 21:21:45,604 - INFO - tools - 输入内容：uiseed123
+2026-11-21 21:21:45,615 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-21 21:21:45,643 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-21 21:21:46,665 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'user-card')][.//span[contains(.,'@uiseedH2253704 ')]]")
+2026-11-21 21:21:46,665 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'user-card')][.//span[contains(.,'@uiseedH2253704 ')]]")
+2026-11-21 21:21:49,012 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:49,020 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:49,027 - INFO - tools - 等待元素可见：('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+2026-11-21 21:21:49,027 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(translate(@style,' ',''),'position:fixed') and contains(translate(@style,' ',''),'top:20px') and contains(translate(@style,' ',''),'right:20px')]")
+.2026-11-21 21:21:52,766 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:52,767 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:21:52,806 - INFO - tools - 输入内容：admin
+2026-11-21 21:21:52,821 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:21:52,821 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:21:52,856 - INFO - tools - 输入内容：123456
+2026-11-21 21:21:52,867 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:21:52,892 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:21:53,413 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:21:54,486 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增角色')]")
+2026-11-21 21:21:54,508 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增角色')]")
+2026-11-21 21:21:55,033 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'角色名称')]/following-sibling::input")
+2026-11-21 21:21:55,041 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'角色名称')]/following-sibling::input")
+2026-11-21 21:21:55,041 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'角色名称')]/following-sibling::input")
+2026-11-21 21:21:55,086 - INFO - tools - 输入内容：UISEED-H3角色253704
+2026-11-21 21:21:55,095 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'角色描述')]/following-sibling::input")
+2026-11-21 21:21:55,095 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'角色描述')]/following-sibling::input")
+2026-11-21 21:21:55,129 - INFO - tools - 输入内容：P2 临时角色
+2026-11-21 21:21:55,138 - INFO - tools - 等待元素可见：('xpath', "//label[contains(@class,'perm-checkbox-item') and contains(.,'biz:write')]//input")
+2026-11-21 21:21:55,138 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(@class,'perm-checkbox-item') and contains(.,'biz:write')]//input")
+2026-11-21 21:21:55,158 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-21 21:21:55,183 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+.2026-11-21 21:21:59,990 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:21:59,990 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:22:00,037 - INFO - tools - 输入内容：admin
+2026-11-21 21:22:00,047 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:22:00,047 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:22:00,082 - INFO - tools - 输入内容：123456
+2026-11-21 21:22:00,093 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:22:00,117 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:22:00,639 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:22:05,896 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:22:05,897 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:22:05,948 - INFO - tools - 输入内容：admin
+2026-11-21 21:22:05,962 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:22:05,962 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:22:06,002 - INFO - tools - 输入内容：123456
+2026-11-21 21:22:06,017 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:22:06,046 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:22:06,568 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-21 21:22:11,767 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 21:22:11,767 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 21:22:11,820 - INFO - tools - 输入内容：admin
+2026-11-21 21:22:11,831 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 21:22:11,831 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 21:22:11,866 - INFO - tools - 输入内容：123456
+2026-11-21 21:22:11,877 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 21:22:11,902 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 21:22:12,420 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 21:22:12,508 - INFO - tools - 等待元素可见：('xpath', "//input[@placeholder='搜索订单号或报关单号...']")
+2026-11-21 21:22:12,508 - INFO - tools - 定位元素成功 ('xpath', "//input[@placeholder='搜索订单号或报关单号...']")
+2026-11-21 21:22:12,583 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-21 21:22:12,612 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-21 21:22:13,417 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]//h4]')
+.
+
+================================== FAILURES ===================================
+E   AssertionError: 无 system:manage 角色不应见用户管理入口
+    assert not [<selenium.webdriver.remote.webelement.WebElement (session="30fd0b64e7c47777af582bab257d308e", element="f.51B5A5EE043C112B65221D8B2951BD55.d.986FFBE47EF916D723D49DC07E95FC00.e.541")>]
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：viewer1
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+D:\py_all_project\coldchain\script\test_15_permission.py:56: AssertionError: 无 system:manage 角色不应见用户管理入口
+=========================== short test summary info ===========================
+FAILED script/test_15_permission.py::test_g1_write_buttons_disabled - Asserti...
+=================== 1 failed, 11 passed in 82.14s (0:01:22) ===================

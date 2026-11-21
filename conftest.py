@@ -34,7 +34,23 @@ def get_driver():
         opt.add_argument("--disable-gpu")
         opt.add_argument("--window-size=1920,1080")
 
-    driver = webdriver.Chrome(options=opt)
+    # 优先使用本地缓存 chromedriver（同主版本），跳过 Selenium Manager 联网检查——
+    # 2026-11-21 实测：googlechromelabs.github.io 请求超时导致每次启动白等 ~300s
+    # （单套件 2 条用例跑了 10 分钟）。缓存 driver 与本机 Chrome 主版本匹配时零联网启动。
+    import glob as _glob
+    from selenium.webdriver.chrome.service import Service as _Service
+    driver = None
+    _cached = sorted(
+        _glob.glob(os.path.expanduser("~/.cache/selenium/chromedriver/win64/*/chromedriver.exe")),
+        key=os.path.getmtime, reverse=True)
+    for _cd in _cached:
+        try:
+            driver = webdriver.Chrome(service=_Service(_cd), options=opt)
+            break
+        except Exception:
+            continue
+    if driver is None:
+        driver = webdriver.Chrome(options=opt)  # 兜底：走 Selenium Manager（需联网）
     # 兼容性说明：chromedriver 156 与 Selenium 4.52 的 SET_TIMEOUTS 命令存在
     # "unhandled request" 兼容缺陷，且该命令失败会污染整个会话（后续命令全部报错）。
     # 隐式等待默认值本就是 0（框架依赖显式等待），因此跳过这两个设置，行为等价。

@@ -1,0 +1,38 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 2 items
+
+script\test_01_bklogin.py 2026-11-21 22:35:56,445 - WARNING - selenium.webdriver.common.selenium_manager - There was an error managing chromedriver (error decoding response body for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json)); using driver found in the cache
+2026-11-21 22:35:57,075 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 22:35:57,075 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 22:35:57,110 - INFO - tools - 输入内容：admin
+2026-11-21 22:35:57,118 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 22:35:57,118 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 22:35:57,145 - INFO - tools - 输入内容：123456
+2026-11-21 22:35:57,156 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 22:35:57,181 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 22:35:57,701 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 22:35:57,711 - INFO - tools - 等待元素可见：('xpath', "//*[text()=' 退出登录 ']")
+2026-11-21 22:35:57,711 - INFO - tools - 定位元素成功 ('xpath', "//*[text()=' 退出登录 ']")
+.2026-11-21 22:40:59,973 - WARNING - selenium.webdriver.common.selenium_manager - There was an error managing chromedriver (error decoding response body for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json)); using driver found in the cache
+2026-11-21 22:41:01,057 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 22:41:01,058 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 22:41:01,098 - INFO - tools - 输入内容：admin
+2026-11-21 22:41:01,107 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 22:41:01,107 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 22:41:01,138 - INFO - tools - 输入内容：123456
+2026-11-21 22:41:01,152 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 22:41:01,179 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 22:41:01,700 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 22:41:01,845 - INFO - tools - 等待元素可点击：('xpath', "//*[text()=' 退出登录 ']")
+2026-11-21 22:41:01,888 - INFO - tools - 点击元素 ('xpath', "//*[text()=' 退出登录 ']")
+.
+
+============================= slowest 3 durations =============================
+301.92s setup    script/test_01_bklogin.py::TestBkLogin::test_bk_logout_success
+300.64s setup    script/test_01_bklogin.py::TestBkLogin::test_bk_login_success
+2.22s teardown script/test_01_bklogin.py::TestBkLogin::test_bk_logout_success
+======================== 2 passed in 607.84s (0:10:07) ========================

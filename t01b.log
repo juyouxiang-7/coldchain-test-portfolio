@@ -1,0 +1,35 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 2 items
+
+script\test_01_bklogin.py 2026-11-21 22:42:02,202 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 22:42:02,203 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 22:42:02,242 - INFO - tools - 输入内容：admin
+2026-11-21 22:42:02,251 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 22:42:02,251 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 22:42:02,283 - INFO - tools - 输入内容：123456
+2026-11-21 22:42:02,298 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 22:42:02,323 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 22:42:02,844 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 22:42:02,853 - INFO - tools - 等待元素可见：('xpath', "//*[text()=' 退出登录 ']")
+2026-11-21 22:42:02,853 - INFO - tools - 定位元素成功 ('xpath', "//*[text()=' 退出登录 ']")
+.2026-11-21 22:42:06,123 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 22:42:06,123 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 22:42:06,163 - INFO - tools - 输入内容：admin
+2026-11-21 22:42:06,172 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 22:42:06,172 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 22:42:06,204 - INFO - tools - 输入内容：123456
+2026-11-21 22:42:06,217 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 22:42:06,247 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 22:42:06,771 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 22:42:06,884 - INFO - tools - 等待元素可点击：('xpath', "//*[text()=' 退出登录 ']")
+2026-11-21 22:42:06,911 - INFO - tools - 点击元素 ('xpath', "//*[text()=' 退出登录 ']")
+.
+
+============================= slowest 2 durations =============================
+2.20s teardown script/test_01_bklogin.py::TestBkLogin::test_bk_logout_success
+2.19s teardown script/test_01_bklogin.py::TestBkLogin::test_bk_login_success
+============================== 2 passed in 7.60s ==============================

@@ -41,12 +41,21 @@ def bk_admin(m_driver):
 
 # ================= G 组：权限（6 条） =================
 
-@pytest.mark.xfail(reason="BUG-122（体验级，待裁决）：B 端前端无权限裁剪——只读角色 sidebar 可见全部菜单；"
-                         "权限模型为「读开放+写拦截」，安全无缺口，仅体验缺口。见 docs/defects.md BUG-122")
-def test_g1_no_permission_menu_hidden(bk):
-    """G1 无权限角色登录后台 → 越权菜单不显示（评审预期；实测 sidebar 全可见 → xfail）"""
-    items = bk.find_elements(By.XPATH, "//a[contains(@class,'sidebar-nav-item') and @href='vehicle.html']")
-    assert not items, "无权限菜单不应显示（实测可见 %d 个）" % len(items)
+def test_g1_write_buttons_disabled(bk):
+    """G1 无写权限角色登录后台 → 写按钮全部禁用且有明确提示（auth.js 禁用态回归面，
+    原「菜单不显示」预期经证实为设计行为——读开放模型仅隐藏 system 入口；BUG-122 已撤销）"""
+    bk.get("http://localhost:8084/goods.html")
+    time.sleep(2.5)
+    btns = bk.find_elements(By.XPATH, "//button[contains(.,'新增')]")
+    assert btns, "goods 页应有新增按钮"
+    for b in btns:
+        assert b.get_attribute("disabled"), "写按钮未禁用: %s" % b.text
+        assert "无写权限" in (b.get_attribute("title") or ""), "禁用按钮缺提示文案: %s" % b.text
+    # system 页入口对无 system:manage 角色隐藏（auth.js hideSystemNav 置 display:none；
+    # ⚠️ find_elements 仍能找到 DOM 节点，必须断言可见性而非存在性）
+    sys_nav = [a for a in bk.find_elements(By.XPATH, "//a[contains(@href,'user.html')]")
+               if a.is_displayed()]
+    assert not sys_nav, "无 system:manage 角色不应见用户管理入口"
 
 
 def test_g2_direct_url_read_allowed(bk):
@@ -60,21 +69,23 @@ def test_g2_direct_url_read_allowed(bk):
 
 
 def test_g3_no_permission_button_rejected(bk):
-    """G3 无权限按钮：可见（BUG-122 现状），但点击保存被后端 403 拒绝、无落库"""
+    """G3 无权限按钮：禁用态（auth.js）+ 后端 403 兜底，无落库（双保险）"""
     bk.get("http://localhost:8084/goods.html")
-    time.sleep(2)
+    time.sleep(2.5)
     before = q("select count(*) c from goods where deleted=0")[0]["c"]
     btns = bk.find_elements(By.XPATH, "//button[contains(.,'新增')]")
-    assert btns, "新增按钮应存在（BUG-122：前端无裁剪）"
-    btns[0].click()
-    time.sleep(0.6)
-    # 弹窗内点保存（必填缺失 → 400/403，均非成功落库）
-    save_btns = bk.find_elements(By.XPATH, "//button[contains(@class,'btn-primary') and (contains(.,'保存') or contains(.,'确认'))]")
-    if save_btns:
-        bk.execute_script("arguments[0].click();", save_btns[0])
-        time.sleep(1)
-    after = q("select count(*) c from goods where deleted=0")[0]["c"]
-    assert after == before, "只读角色保存成功=越权！"
+    assert btns and all(b.get_attribute("disabled") for b in btns), \
+        "新增按钮应处于禁用态"
+    # 兜底验证：绕过禁用态直接发写请求，后端仍 403
+    r = bk.execute_script("""
+        return fetch('/goods/add', {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({goodsNo:'UISEED-G3', goodsName:'x', supplierId:1,
+                                  standardTemp:4, stock:1, price:1})})
+            .then(r2 => r2.json()).then(j => JSON.stringify({code: j.code}));
+    """)
+    import json as _json
+    assert _json.loads(r)["code"] == 403, "后端兜底失效"
+    assert q("select count(*) c from goods where deleted=0")[0]["c"] == before
 
 
 def test_g4_role_permission_change_effective(bk_admin):
