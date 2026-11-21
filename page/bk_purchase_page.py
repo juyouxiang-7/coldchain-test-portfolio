@@ -123,8 +123,34 @@ class BackendPurchase(BasePage):
     def input_order_time(self, order_time):
         self.input(self.ORDER_TIME_INPUT, order_time)
 
-    def select_status(self, status_text):
-        self.select_dropdown(self.STATUS_SELECT, status_text)
+    def select_status(self, status_text, retries=3):
+        """Selenium Select 类原生操作偶发不触发 Vue v-model 更新（UI 回归 2026-11-21 实证：
+        状态改动未生效导致确认路径未触发）。
+        策略：Selenium click option（真实鼠标事件链）为主 + 读回校验重试；遮挡时 JS 兜底"""
+        import time as _t
+        from selenium.webdriver.common.by import By as _By
+        value_map = {'待确认': 0, '已确认': 1, '运输中': 2, '已签收': 3, '已取消': 4}
+        v = value_map.get(status_text)
+        assert v is not None, f'未知状态文案: {status_text}'
+        last = None
+        for _ in range(retries):
+            el = self.findElement(self.STATUS_SELECT)
+            try:
+                opt = el.find_element(_By.XPATH, ".//option[@value='%d']" % v)
+                self.click(opt)
+            except Exception:
+                self.driver.execute_script(
+                    "const el = arguments[0], val = arguments[1];"
+                    "el.value = String(val);"
+                    "el.dispatchEvent(new Event('input', {bubbles: true}));"
+                    "el.dispatchEvent(new Event('change', {bubbles: true}));",
+                    el, v)
+            _t.sleep(0.3)
+            if el.get_attribute('value') == str(v):
+                return
+            last = '点击后值未保持'
+            _t.sleep(0.5)
+        raise RuntimeError(f'状态下拉设值未生效（{retries} 次重试后仍 {last}）: {status_text}')
 
     def input_remark(self, remark):
         self.input(self.REMARK_TEXTAREA, remark)
@@ -168,7 +194,7 @@ class BackendPurchase(BasePage):
     # ================= 复合操作 =================
     def create_order(self, order_no=None, supplier=None, warehouse=None,
                      total_amount=100.5, currency=None,
-                     order_time="2026-10-13T08:00", order_status="待确认", remark=""):
+                     order_time=None, order_status="待确认", remark=""):
         """
         完整新建一个采购单：供应商/仓库未指定时自动取第一个真实选项，
         订单编号未指定时自动生成唯一编号（时间戳）。
@@ -176,6 +202,12 @@ class BackendPurchase(BasePage):
         需要换币种时传完整文本（如 "USD 美元"）。
         """
         order_no = order_no or ("PO" + str(int(_time.time() * 1000)))
+        # 超时关单定时器（每 60s 扫描，15 分钟阈值）会把过期未支付订单置为已取消——
+        # 造数时间必须用当前时刻，否则建单后秒级被取消，确认/状态断言全部失效
+        if order_time is None:
+            lt = _time.localtime()
+            order_time = "%04d-%02d-%02dT%02d:%02d" % (lt.tm_year, lt.tm_mon, lt.tm_mday,
+                                                       lt.tm_hour, lt.tm_min)
         self._wait_options_loaded(self.SUPPLIER_OPTIONS)
         self._wait_options_loaded(self.WAREHOUSE_OPTIONS)
         supplier = supplier or self.get_first_supplier_name()

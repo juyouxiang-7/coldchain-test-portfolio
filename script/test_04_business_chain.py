@@ -206,8 +206,8 @@ class TestBusinessChain:
 
         # ---- 5. 反向清理：通关 -> 任务 -> 采购单 ----
         cu.waitForElementInvisible(cu.TOAST_MSG)
-        cu.delete_by_order_no(order_no)
-        assert "删除成功" in cu.get_toast(), f"删除通关失败: {cu.get_toast()}"
+        del_toast = cu.delete_by_order_no(order_no)
+        assert "删除成功" in del_toast, f"删除通关失败: {del_toast}"
 
         tp.open_url()
         tp.waitForElementInvisible(tp.TOAST_MSG)
@@ -290,8 +290,8 @@ class TestBusinessChain:
 
         cu.open_url()
         cu.waitForElementInvisible(cu.TOAST_MSG)
-        cu.delete_by_order_no(order_no)
-        assert "删除成功" in cu.get_toast(), f"删除通关失败: {cu.get_toast()}"
+        del_toast = cu.delete_by_order_no(order_no)
+        assert "删除成功" in del_toast, f"删除通关失败: {del_toast}"
 
         po.open_url()
         po.waitForElementInvisible(po.TOAST_MSG)

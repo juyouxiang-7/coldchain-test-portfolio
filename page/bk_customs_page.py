@@ -69,9 +69,63 @@ class BackendCustoms(BasePage):
         self.input(self.SEARCH_INPUT, keyword)
         self.click(self.QUERY_BTN)
 
+    # ============ 文案别名（2026-11-21）：页面文案已改为 待报关/报关中/放行/报关受阻 ============
+    # 脚本用例层沿用旧口径（待申报/已申报/已放行），在 page 层统一转换，用例零改动
+    TEXT_TO_PAGE = {'待申报': '待报关', '已申报': '报关中', '查验中': '报关中',
+                    '已放行': '放行', '放行': '放行', '报关受阻': '报关受阻'}
+    PAGE_TO_TEXT = {'待报关': '待申报', '报关中': '已申报', '放行': '已放行', '报关受阻': '报关受阻'}
+
+    @classmethod
+    def _to_page_text(cls, text):
+        return cls.TEXT_TO_PAGE.get(text, text)
+
+    @classmethod
+    def _from_page_text(cls, text):
+        return cls.PAGE_TO_TEXT.get(text, text)
+
+    def _select_dropdown_js(self, locator, page_text, retries=3):
+        """Selenium Select 类原生操作偶发不触发 Vue v-model 更新（UI 回归 2026-11-21 实证）。
+        策略：Selenium click option（真实鼠标事件链，最接近用户操作）为主，
+        JS 设值+change 派发为兜底，两种方式读回校验+重试"""
+        import time as _t
+        from selenium.webdriver.common.by import By as _By
+        last_err = None
+        for _ in range(retries):
+            el = self.findElement(locator)
+            try:
+                opt = el.find_element(
+                    _By.XPATH, ".//option[normalize-space(text())='%s']" % page_text)
+                self.click(opt)
+            except Exception:
+                # option 点击失败（遮挡/不可见）退回 JS 兜底
+                ok = self.driver.execute_script(
+                    "const el = arguments[0], t = arguments[1];"
+                    "const opt = Array.from(el.options).find(o => o.text.trim() === t);"
+                    "if (!opt) { return '无选项: ' + t; }"
+                    "el.value = opt.value;"
+                    "el.dispatchEvent(new Event('input', {bubbles: true}));"
+                    "el.dispatchEvent(new Event('change', {bubbles: true}));"
+                    "return el.value === opt.value ? 'ok' : '读回不一致';",
+                    el, page_text)
+                if ok != 'ok':
+                    last_err = ok
+                    _t.sleep(0.5)
+                    continue
+            _t.sleep(0.3)
+            cur = el.get_attribute('value')
+            expected = self.driver.execute_script(
+                "const el = arguments[0], t = arguments[1];"
+                "const opt = Array.from(el.options).find(o => o.text.trim() === t);"
+                "return opt ? opt.value : null;", el, page_text)
+            if cur == expected:
+                return
+            last_err = '点击后值未保持'
+            _t.sleep(0.5)
+        raise RuntimeError(f'下拉设值未生效（{retries} 次重试后仍 {last_err}）: {page_text}')
+
     def filter_status(self, status_text):
-        """选择状态下拉后必须点查询（走后端接口）"""
-        self.select_dropdown(self.STATUS_FILTER, status_text)
+        """选择状态下拉后必须点查询（走后端接口）；脚本口径→页面文案→JS 设值"""
+        self._select_dropdown_js(self.STATUS_FILTER, self._to_page_text(status_text))
         self.click(self.QUERY_BTN)
 
     def get_customs_row_count(self):
@@ -119,7 +173,7 @@ class BackendCustoms(BasePage):
         self.input(self.DECLARE_TIME_INPUT, declare_time)
 
     def select_customs_status(self, status_text):
-        self.select_dropdown(self.CUSTOMS_STATUS_SELECT, status_text)
+        self._select_dropdown_js(self.CUSTOMS_STATUS_SELECT, self._to_page_text(status_text))
 
     def input_remark(self, remark):
         self.input(self.REMARK_TEXTAREA, remark)
@@ -176,17 +230,33 @@ class BackendCustoms(BasePage):
         self.select_customs_status(status_text)
         self.click_save()
 
-    def delete_by_order_no(self, order_no):
-        """按订单号删除通关记录（JS 原生 click + 等旧 toast 消失）"""
-        self.waitForElementInvisible(self.TOAST_MSG)
+    def is_row_exists(self, order_no):
+        """按订单号判断行是否还在列表（删除验证用）"""
+        loc = (By.XPATH, "//tbody/tr[td[2][normalize-space(.)='%s']]" % order_no)
+        return self.isElementExist(loc)
 
-        del_btn = (By.XPATH,
-                   "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='删除']" % order_no)
-        self.waitForElementClickable(del_btn)
-        self.driver.execute_script("arguments[0].click();", self.findElement(del_btn))
+    def delete_by_order_no(self, order_no, retries=3):
+        """按订单号删除通关记录（JS 原生 click + 等旧 toast 消失）。
+        2026-11-21 UI 回归实证：确认层 JS click 偶发不触发 Vue executeDelete
+        （渲染竞态），加「删后验证行消失，未消失重定位重试」防抖"""
+        import time as _t
+        for _ in range(retries):
+            self.waitForElementInvisible(self.TOAST_MSG)
+            del_btn = (By.XPATH,
+                       "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='删除']" % order_no)
+            self.waitForElementClickable(del_btn)
+            self.driver.execute_script("arguments[0].click();", self.findElement(del_btn))
 
-        self.waitForElementClickable(self.CONFIRM_DELETE_OK)
-        self.driver.execute_script("arguments[0].click();", self.findElement(self.CONFIRM_DELETE_OK))
+            self.waitForElementClickable(self.CONFIRM_DELETE_OK)
+            self.driver.execute_script("arguments[0].click();", self.findElement(self.CONFIRM_DELETE_OK))
+
+            # toast 短暂（2~3s），先抓再等列表刷新验证
+            _t.sleep(1)
+            toast = self.get_toast(timeout=3) or ''
+            _t.sleep(1.5)
+            if not self.is_row_exists(order_no):
+                return toast
+        raise RuntimeError(f'通关记录删除未生效（{retries} 次重试后行仍在列表）: {order_no}')
 
     # ================= 表格断言（按订单号定位行，不依赖列表排序） =================
     def get_decl_no_by_order_no(self, order_no):
@@ -196,13 +266,14 @@ class BackendCustoms(BasePage):
         return self.findElement(loc).text.strip()
 
     def get_status_by_order_no(self, order_no):
-        """按订单号取通关状态（第6列）"""
+        """按订单号取通关状态（第6列），页面文案反向映射回脚本口径"""
         loc = (By.XPATH,
                "//tbody/tr[td[2][normalize-space(.)='%s']]/td[6]/span" % order_no)
-        return self.findElement(loc).text.strip()
+        return self._from_page_text(self.findElement(loc).text.strip())
 
     def get_row_status_texts(self):
-        return [e.text.strip() for e in self.findElements(self.ROW_STATUS_TEXTS)]
+        return [self._from_page_text(e.text.strip())
+                for e in self.findElements(self.ROW_STATUS_TEXTS)]
 
     # ================= 提示读取 =================
     def get_toast(self, timeout=10):

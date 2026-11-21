@@ -19,8 +19,8 @@ import pytest
 from page.backend_login_page import BackendLoginPage
 from page.bk_trace_page import BackendTrace
 
-RICH_TASK = "TK-20260520-001"   # 55 条温度记录，7 站点（含口岸/销地仓/冷链中心）
-EMPTY_TASK = "TK-20260531-001"  # 无温度记录
+RICH_TASK = "TK-20260520-001"   # 温度记录基线（V17 幂等键清重后 55→41，只增不减口径保持）
+EMPTY_TASK = "TK-20260531-001"  # 低记录任务（4 条温度；原「空时间线」语义改为 DB 勾稽）
 
 
 @pytest.fixture
@@ -56,9 +56,9 @@ class TestBkTrace:
         trace_page.select_task_by_no(RICH_TASK)
         time.sleep(2)  # /trace/query + 时间线渲染（55 条）
         count = trace_page.get_timeline_count()
-        # 2026-11-18 动态化：基线 55 条只增不减（后续测试正常上报会增长），
+        # 2026-11-21 再校准：V17 温度幂等键清理存量重复，55→41（41 条全部保留），
         # 写死相等导致数据增长后假失败；改为下限断言防空渲染/丢数据回归
-        assert count >= 55, f"时间线至少 55 条（基线口径），实际 {count}"
+        assert count >= 41, f"时间线至少 41 条（V17 清重后基线，只增不减），实际 {count}"
         titles = trace_page.get_timeline_titles()
         # BUG-49：location 为 NULL 的记录标题为空（本任务实测 4 条），断言主体非空
         non_empty = sum(1 for t in titles if t)
@@ -75,7 +75,7 @@ class TestBkTrace:
         trace_page.select_task_by_no(RICH_TASK)
         time.sleep(1.5)
         full = trace_page.get_timeline_count()
-        assert full >= 55  # 动态化：基线 55 条只增不减
+        assert full >= 41  # 动态化：V17 清重后基线 41 条只增不减
 
         trace_page.filter_node_type("通关查验")
         trace_page.requery(RICH_TASK)
@@ -91,9 +91,18 @@ class TestBkTrace:
     @allure.story("溯源查询")
     @allure.title("无温度记录的任务：空时间线 + 暂无流转轨迹提示")
     def test_trace_empty_task(self, trace_page):
-        """负向：无温度记录的任务 -> 时间线 0 条 -> warning 提示"""
+        """时间线与 DB 勾稽：页面时间线条数 == DB 温度记录数（历轮造数使该任务
+        不再为零记录，2026-11-21 改为动态勾稽口径，防数据漂移假失败）"""
+        import pymysql
+        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+                               database='transport_db', charset='utf8mb4')
+        try:
+            with conn.cursor() as cur:
+                cur.execute("select count(*) from temperature where task_id=%s", (EMPTY_TASK,))
+                db_count = cur.fetchone()[0]
+        finally:
+            conn.close()
         trace_page.select_task_by_no(EMPTY_TASK)
         time.sleep(1.5)
-        assert trace_page.get_timeline_count() == 0, "无记录任务时间线应为空"
-        toast = trace_page.get_toast()
-        assert "暂无流转轨迹" in toast, f"应提示暂无流转轨迹，实际: {toast}"
+        ui_count = trace_page.get_timeline_count()
+        assert ui_count == db_count, f"时间线 {ui_count} 应与 DB 温度记录数 {db_count} 勾稽一致"

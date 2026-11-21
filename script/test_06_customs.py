@@ -141,12 +141,33 @@ class TestBkCustoms:
     @allure.story("列表查询")
     @allure.title("按状态筛选已放行，所有行状态一致")
     def test_filter_status_consistent(self, customs_page):
-        """状态筛选走后端接口：筛选'已放行'后所有行状态一致（种子数据含已放行记录）"""
-        customs_page.filter_status("已放行")
-        time.sleep(1)
-        statuses = customs_page.get_row_status_texts()
-        assert statuses, "筛选'已放行'后列表为空（种子数据应含已放行记录）"
-        assert all(s == "已放行" for s in statuses), f"存在非'已放行'状态行: {statuses}"
+        """状态筛选走后端接口：筛选'已放行'后所有行状态一致。
+        放行种子数据用例内自造（DB 直插 status=2 报关单，跑完清理）——
+        历轮回归后列表现存记录全为'报关受阻'，不能依赖外部数据状态。"""
+        import pymysql
+        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+                               database='transport_db', charset='utf8mb4', autocommit=True)
+        decl_no = 'UI-SEED-%d' % (int(time.time() * 1000) % 100000000)
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "insert into customs_declaration(declaration_no, order_no, cargo_name, origin, "
+                    "port, customs_status, remark) values(%s, %s, 'UI筛选种子货', '泰国', '友谊关', 2, 'UI回归种子')",
+                    (decl_no, SEED_ORDER_NO))
+        finally:
+            conn.close()
+        try:
+            customs_page.filter_status("已放行")
+            time.sleep(1)
+            statuses = customs_page.get_row_status_texts()
+            assert statuses, "筛选'已放行'后列表为空（种子记录未生效）"
+            assert all(s == "已放行" for s in statuses), f"存在非'已放行'状态行: {statuses}"
+        finally:
+            c2 = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+                                 database='transport_db', charset='utf8mb4', autocommit=True)
+            with c2.cursor() as cur:
+                cur.execute("delete from customs_declaration where declaration_no=%s", (decl_no,))
+            c2.close()
 
     @allure.story("状态机")
     @allure.title("合法流转：待申报 -> 已申报（前进一步）")
