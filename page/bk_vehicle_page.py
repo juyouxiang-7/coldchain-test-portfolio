@@ -47,3 +47,31 @@ class VehiclePage(BasePage):
         btn = self.waitForElementClickable(self.BIND_OK)
         self.driver.execute_script("arguments[0].click();", btn)
         return self
+    # ================= P2 表单校验追加（2026-11-21） =================
+    NEW_VEHICLE_BTN = (By.XPATH, "//button[contains(.,'新增车辆')]")
+    V_TOAST = (By.XPATH, "//div[contains(@style,'position:fixed') and contains(@style,'right:20px')]")
+
+    def open_new_modal(self):
+        """点「新增车辆」打开弹窗（原生 JS 弹窗，id 定位）"""
+        self.click(self.NEW_VEHICLE_BTN)
+        self.waitForElementVisible((By.ID, "modalPlateNo"))
+
+    def fill_new_vehicle(self, plate=None, vtype=None):
+        """必填：车牌/车型——传 None 表示保持为空（必填缺失场景）"""
+        if plate:
+            self.input((By.ID, "modalPlateNo"), plate)
+        if vtype:
+            self.input((By.ID, "modalVehicleType"), vtype)
+
+    def submit_vehicle_modal(self):
+        self.click((By.ID, "modalSubmitBtn"))
+
+    def cancel_vehicle_modal(self):
+        try:
+            self.click((By.XPATH, "//button[contains(.,'取消')]"))
+        except Exception:
+            pass
+
+    def get_vehicle_toast(self):
+        self.waitForElementVisible(self.V_TOAST)
+        return self.findElement(self.V_TOAST).text

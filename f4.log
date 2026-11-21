@@ -1,0 +1,131 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 1 item
+
+script\test_14_form_validation.py 2026-11-21 20:32:47,139 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-21 20:32:47,140 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-21 20:32:47,184 - INFO - tools - 输入内容：admin
+2026-11-21 20:32:47,196 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-21 20:32:47,196 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-21 20:32:47,237 - INFO - tools - 输入内容：123456
+2026-11-21 20:32:47,249 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-21 20:32:47,276 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-21 20:32:47,800 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-21 20:32:47,901 - INFO - tools - 等待元素存在DOM：('id', 'vehicleTableBody')
+2026-11-21 20:32:47,994 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-21 20:32:48,036 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-21 20:32:48,049 - INFO - tools - 等待元素可见：('id', 'modalPlateNo')
+2026-11-21 20:32:48,063 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-21 20:32:48,089 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-21 20:32:58,267 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_f4_vehicle_required_missing_1795264378.png
+F
+
+================================== FAILURES ===================================
+______________________ test_f4_vehicle_required_missing _______________________
+Traceback (most recent call last):
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\runner.py", line 361, in from_call
+    result: TResult | None = func()
+                             ~~~~^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\runner.py", line 250, in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\logging.py", line 865, in pytest_runtest_call
+    yield
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\capture.py", line 900, in pytest_runtest_call
+    return (yield)
+            ^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+    teardown.throw(exception)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\skipping.py", line 268, in pytest_runtest_call
+    return (yield)
+            ^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\runner.py", line 184, in pytest_runtest_call
+    item.runtest()
+    ~~~~~~~~~~~~^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\python.py", line 1707, in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+    raise exception
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\_pytest\python.py", line 167, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "D:\py_all_project\coldchain\script\test_14_form_validation.py", line 107, in test_f4_vehicle_required_missing
+    toast = page.get_vehicle_toast()
+  File "D:\py_all_project\coldchain\page\bk_vehicle_page.py", line 76, in get_vehicle_toast
+    self.waitForElementVisible(self.V_TOAST)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\py_all_project\coldchain\base\base_page.py", line 25, in waitForElementVisible
+    ele = self.wait.until(EC.visibility_of_element_located(locator))
+  File "D:\py_all_project\coldchain\.venv\Lib\site-packages\selenium\webdriver\support\wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6372cd655]
+	(No symbol) [0x7ff6371c4790]
+	(No symbol) [0x7ff637032fb3]
+	(No symbol) [0x7ff6378761e1]
+	(No symbol) [0x7ff63787643c]
+	(No symbol) [0x7ff6378a4337]
+	(No symbol) [0x7ff637066bf1]
+	(No symbol) [0x7ff63704c109]
+	(No symbol) [0x7ff63704d433]
+	(No symbol) [0x7ff637767041]
+	(No symbol) [0x7ff637785c76]
+	(No symbol) [0x7ff63777c340]
+	(No symbol) [0x7ff6373fc9be]
+	(No symbol) [0x7ff6371d2fa5]
+	(No symbol) [0x7ff6371ce2d4]
+	(No symbol) [0x7ff6371ce464]
+	(No symbol) [0x7ff6371b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素存在DOM：('id', 'vehicleTableBody')
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'新增车辆')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(.,'新增车辆')]")
+INFO     tools:tools.py:98 等待元素可见：('id', 'modalPlateNo')
+INFO     tools:tools.py:98 等待元素可点击：('id', 'modalSubmitBtn')
+INFO     tools:tools.py:98 点击元素 ('id', 'modalSubmitBtn')
+=========================== short test summary info ===========================
+FAILED script/test_14_form_validation.py::test_f4_vehicle_required_missing - ...
+============================= 1 failed in 15.10s ==============================
