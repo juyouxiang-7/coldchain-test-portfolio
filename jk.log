@@ -1,0 +1,164 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 5 items
+
+script\test_17_p3_recycle_notice.py 2026-11-22 00:18:46,299 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:18:46,300 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:18:46,339 - INFO - tools - 输入内容：admin
+2026-11-22 00:18:46,349 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:18:46,349 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:18:46,383 - INFO - tools - 输入内容：123456
+2026-11-22 00:18:46,394 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:18:46,421 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:18:46,945 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:18:49,546 - INFO - tools - 等待元素可见：('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:18:49,546 - INFO - tools - 定位元素成功 ('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:18:49,587 - INFO - tools - 输入内容：UISEED-P3回收站测试商品
+2026-11-22 00:18:49,604 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+2026-11-22 00:18:49,635 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+2026-11-22 00:18:50,847 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+2026-11-22 00:18:50,847 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+2026-11-22 00:18:51,672 - INFO - tools - 等待元素可见：('id', 'confirmDelete')
+2026-11-22 00:18:51,672 - INFO - tools - 定位元素成功 ('id', 'confirmDelete')
+2026-11-22 00:18:52,986 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:18:53,012 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:18:53,819 - INFO - tools - 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+2026-11-22 00:18:53,870 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_j1_soft_delete_into_recycle_1795277933.png
+F2026-11-22 00:18:57,618 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:18:57,618 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:18:57,669 - INFO - tools - 输入内容：admin
+2026-11-22 00:18:57,680 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:18:57,681 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:18:57,719 - INFO - tools - 输入内容：123456
+2026-11-22 00:18:57,734 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:18:57,759 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:18:58,282 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:18:58,419 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:18:58,444 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:18:59,250 - INFO - tools - 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+2026-11-22 00:18:59,305 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_j2_restore_back_to_list_1795277939.png
+F2026-11-22 00:19:02,985 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:19:02,985 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:19:03,024 - INFO - tools - 输入内容：admin
+2026-11-22 00:19:03,033 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:19:03,034 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:19:03,083 - INFO - tools - 输入内容：123456
+2026-11-22 00:19:03,096 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:19:03,122 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:19:03,644 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:19:03,751 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_j4_supplier_with_orders_delete_blocked_1795277943.png
+F2026-11-22 00:19:07,385 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:19:07,385 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:19:07,428 - INFO - tools - 输入内容：admin
+2026-11-22 00:19:07,440 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:19:07,440 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:19:07,478 - INFO - tools - 输入内容：123456
+2026-11-22 00:19:07,491 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:19:07,530 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:19:08,053 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+E2026-11-22 00:19:11,682 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:19:11,682 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:19:11,722 - INFO - tools - 输入内容：admin
+2026-11-22 00:19:11,733 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:19:11,733 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:19:11,768 - INFO - tools - 输入内容：123456
+2026-11-22 00:19:11,782 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:19:11,808 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:19:12,330 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+E
+
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_k1_notice_badge_appears ________________
+E   pymysql.err.IntegrityError: (1048, "Column 'exception_id' cannot be null")
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+_________ ERROR at setup of test_k2_notice_badge_decreases_after_read _________
+E   pymysql.err.IntegrityError: (1048, "Column 'exception_id' cannot be null")
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+================================== FAILURES ===================================
+E   AssertionError: 回收站商品分类未显示已删商品
+    assert False
+     +  where False = has_row('UISEED-P3回收站测试商品')
+     +    where has_row = <page.bk_recycle_page.BkRecyclePage object at 0x0000016B5FBBFA10>.has_row
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+INFO     tools:tools.py:98 输入内容：UISEED-P3回收站测试商品
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+INFO     tools:tools.py:98 等待元素可见：('id', 'confirmDelete')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'confirmDelete')
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+D:\py_all_project\coldchain\script\test_17_p3_recycle_notice.py:75: AssertionError: 回收站商品分类未显示已删商品
+E   AssertionError: 前置：回收站应先可见
+    assert False
+     +  where False = has_row('UISEED-P3回收站测试商品')
+     +    where has_row = <page.bk_recycle_page.BkRecyclePage object at 0x0000016B600FEC10>.has_row
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+D:\py_all_project\coldchain\script\test_17_p3_recycle_notice.py:86: AssertionError: 前置：回收站应先可见
+E   NameError: name 'BackendSupplier' is not defined
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+D:\py_all_project\coldchain\script\test_17_p3_recycle_notice.py:109: NameError: name 'BackendSupplier' is not defined
+=========================== short test summary info ===========================
+FAILED script/test_17_p3_recycle_notice.py::test_j1_soft_delete_into_recycle
+FAILED script/test_17_p3_recycle_notice.py::test_j2_restore_back_to_list - As...
+FAILED script/test_17_p3_recycle_notice.py::test_j4_supplier_with_orders_delete_blocked
+ERROR script/test_17_p3_recycle_notice.py::test_k1_notice_badge_appears - pym...
+ERROR script/test_17_p3_recycle_notice.py::test_k2_notice_badge_decreases_after_read
+======================== 3 failed, 2 errors in 29.87s =========================

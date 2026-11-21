@@ -48,6 +48,7 @@ def test_f1_purchase_required_missing(bk):
     assert not _success_toast(toast), "必填缺失不应成功: %s" % toast
     assert _table_count("purchase_order") == before, "必填缺失仍产生订单"
     page.click_cancel()
+    bk.refresh()  # 双保险：刷新必关弹窗，防残留污染后续 purchase 用例
 
 
 def _dynamic_toast(driver):
@@ -80,6 +81,7 @@ def test_f2_customs_required_missing(bk):
     assert not _success_toast(toast), "必填缺失不应成功: %s" % toast
     assert _table_count("customs_declaration") == before, "必填缺失仍产生通关单"
     page.click_cancel()
+    bk.refresh()  # 双保险：刷新必关弹窗，防残留污染后续 customs 用例
 
 
 def test_f3_route_required_missing(bk):

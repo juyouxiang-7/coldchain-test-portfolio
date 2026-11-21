@@ -1,0 +1,99 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 5 items
+
+script\test_17_p3_recycle_notice.py 2026-11-22 00:21:37,435 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:21:37,435 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:21:37,478 - INFO - tools - 输入内容：admin
+2026-11-22 00:21:37,487 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:21:37,487 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:21:37,517 - INFO - tools - 输入内容：123456
+2026-11-22 00:21:37,529 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:21:37,556 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:21:38,076 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:21:40,674 - INFO - tools - 等待元素可见：('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:21:40,674 - INFO - tools - 定位元素成功 ('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:21:40,715 - INFO - tools - 输入内容：UISEED-P3回收站测试商品
+2026-11-22 00:21:40,731 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+2026-11-22 00:21:40,761 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+2026-11-22 00:21:41,973 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+2026-11-22 00:21:41,973 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[contains(.,'UISEED-P3回收站测试商品')]")
+2026-11-22 00:21:42,796 - INFO - tools - 等待元素可见：('id', 'confirmDelete')
+2026-11-22 00:21:42,796 - INFO - tools - 定位元素成功 ('id', 'confirmDelete')
+2026-11-22 00:21:44,086 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:21:44,112 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:21:44,920 - INFO - tools - 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+.2026-11-22 00:21:48,655 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:21:48,655 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:21:48,696 - INFO - tools - 输入内容：admin
+2026-11-22 00:21:48,706 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:21:48,706 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:21:48,739 - INFO - tools - 输入内容：123456
+2026-11-22 00:21:48,752 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:21:48,776 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:21:49,298 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:21:49,423 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:21:49,448 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'商品') and contains(@class,'btn-sm')]")
+2026-11-22 00:21:50,255 - INFO - tools - 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr")
+2026-11-22 00:21:50,280 - INFO - tools - 等待元素可见：('xpath', "//table[@class='data-table']//tbody/tr[td[2][contains(.,'UISEED-P3回收站测试商品')]]")
+2026-11-22 00:21:50,280 - INFO - tools - 定位元素成功 ('xpath', "//table[@class='data-table']//tbody/tr[td[2][contains(.,'UISEED-P3回收站测试商品')]]")
+2026-11-22 00:21:53,407 - INFO - tools - 等待元素可见：('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:21:53,407 - INFO - tools - 定位元素成功 ('xpath', "//input[@placeholder='搜索商品名称或编号'] | //input[contains(@placeholder,'搜索')]")
+2026-11-22 00:21:53,446 - INFO - tools - 输入内容：UISEED-P3回收站测试商品
+2026-11-22 00:21:53,462 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+2026-11-22 00:21:53,492 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询') or contains(.,'搜索')]")
+.2026-11-22 00:21:58,465 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:21:58,465 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:21:58,518 - INFO - tools - 输入内容：admin
+2026-11-22 00:21:58,529 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:21:58,529 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:21:58,570 - INFO - tools - 输入内容：123456
+2026-11-22 00:21:58,585 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:21:58,615 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:21:59,183 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 00:22:01,385 - INFO - tools - 等待元素可见：('xpath', "//tr[contains(.,'泰国尖竹汶榴莲合作社')] | //div[contains(@class,'card')][contains(.,'泰国尖竹汶榴莲合作社')]")
+2026-11-22 00:22:01,385 - INFO - tools - 定位元素成功 ('xpath', "//tr[contains(.,'泰国尖竹汶榴莲合作社')] | //div[contains(@class,'card')][contains(.,'泰国尖竹汶榴莲合作社')]")
+2026-11-22 00:22:03,998 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_j4_supplier_with_orders_delete_blocked_1795278123.png
+F2026-11-22 00:22:07,705 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:22:07,706 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:22:07,757 - INFO - tools - 输入内容：admin
+2026-11-22 00:22:07,767 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:22:07,768 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:22:07,804 - INFO - tools - 输入内容：123456
+2026-11-22 00:22:07,816 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:22:07,841 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:22:08,366 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.2026-11-22 00:22:12,292 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 00:22:12,292 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 00:22:12,344 - INFO - tools - 输入内容：admin
+2026-11-22 00:22:12,362 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 00:22:12,362 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 00:22:12,400 - INFO - tools - 输入内容：123456
+2026-11-22 00:22:12,413 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 00:22:12,440 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 00:22:12,962 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+.
+
+================================== FAILURES ===================================
+E   AssertionError: 删除被拦提示缺失，实际 toast: ''
+    assert ('无法删除' in '' or '引用' in '')
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//tr[contains(.,'泰国尖竹汶榴莲合作社')] | //div[contains(@class,'card')][contains(.,'泰国尖竹汶榴莲合作社')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//tr[contains(.,'泰国尖竹汶榴莲合作社')] | //div[contains(@class,'card')][contains(.,'泰国尖竹汶榴莲合作社')]")
+D:\py_all_project\coldchain\script\test_17_p3_recycle_notice.py:130: AssertionError: 删除被拦提示缺失，实际 toast: ''
+=========================== short test summary info ===========================
+FAILED script/test_17_p3_recycle_notice.py::test_j4_supplier_with_orders_delete_blocked
+======================== 1 failed, 4 passed in 42.73s =========================
