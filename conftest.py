@@ -74,3 +74,11 @@ def pytest_runtest_makereport(item, call):
                 Tools.takeScreenshot(driver, filename)
             except Exception as e:
                 print(f"失败截图异常：{e}")
+
+# ================= H5（m/ 目录）移动端基建（P1 批次 2026-11-21） =================
+@pytest.fixture(scope="function")
+def m_driver(get_driver):
+    """H5 移动端视口（430px 一档）：复用同一 Chrome，仅改窗口尺寸"""
+    driver = get_driver
+    driver.set_window_size(430, 930)
+    return driver

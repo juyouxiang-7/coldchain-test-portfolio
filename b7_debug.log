@@ -1,0 +1,5 @@
+order: C20261121175424662
+task: 793 TK1795254864179
+t1: 400
+t2: 400
+trace api: 200 200 {'code': 200, 'msg': '查询成功', 'data': {'task': {'id': 793, 'deleted': 0, 'taskNo': 'TK1795254864179', 'routeId': 5, 'vehicleId': 1, 'driverId': 1, 'customsDriverId': None, 'customsVehicleId': None, 'or
