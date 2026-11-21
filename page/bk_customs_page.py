@@ -221,10 +221,18 @@ class BackendCustoms(BasePage):
         self.input_remark(remark)
         self.click_save()
 
-    def update_status_by_order_no(self, order_no, status_text):
-        """按订单号打开编辑弹窗，改通关状态后保存"""
-        edit_btn = (By.XPATH,
-                    "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='编辑']" % order_no)
+    def update_status_by_order_no(self, order_no, status_text, decl_no=None):
+        """按订单号打开编辑弹窗，改通关状态后保存。
+        decl_no 提供时按报关单号（td[3]）精确定位——同订单号多单场景
+        （共享 SEED_ORDER_NO）下 order_no 定位会撞残留行，必须用 decl_no 隔离"""
+        if decl_no:
+            edit_btn = (By.XPATH,
+                        "//tbody/tr[td[3][normalize-space(.)='%s']]/td[7]//button[@title='编辑']"
+                        % decl_no)
+        else:
+            edit_btn = (By.XPATH,
+                        "//tbody/tr[td[2][normalize-space(.)='%s']]/td[7]//button[@title='编辑']"
+                        % order_no)
         self.waitForElementClickable(edit_btn)
         self.driver.execute_script("arguments[0].click();", self.findElement(edit_btn))
         self.select_customs_status(status_text)

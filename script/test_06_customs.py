@@ -27,6 +27,34 @@ from page.bk_customs_page import BackendCustoms
 # 种子采购单（通关下拉的数据源，只引用不修改）
 SEED_ORDER_NO = "PO-20260515-001"
 
+
+@pytest.fixture(autouse=True)
+def _clean_shared_order_decls():
+    """共享单号自清：本文件所有用例前后删除 SEED_ORDER_NO 名下报关单。
+    该单号被 test_04 链路用例共用，其失败残留会让「搜索应返回 1 行」与
+    同号定位撞行——文件内自清是隔离的最小实现（test_01~05 不建该号报关单，
+    test_07+ 在本文件之后）。"""
+    from script.h5_helper import ex
+    ex("delete from customs_declaration where order_no=%s", (SEED_ORDER_NO,))
+    yield
+    ex("delete from customs_declaration where order_no=%s", (SEED_ORDER_NO,))
+
+def _my_decl_no(remark):
+    """DB 勾稽：取本用例自建报关单的 declaration_no（remark 隔离同号多单）"""
+    from script.h5_helper import q1
+    row = q1("select declaration_no n from customs_declaration where order_no=%s "
+             "and remark=%s order by id desc limit 1", (SEED_ORDER_NO, remark))
+    assert row, "自建报关单不存在（remark=%s）" % remark
+    return row["n"]
+
+
+def _db_status_of(decl_no):
+    """DB 勾稽：报关单当前状态值"""
+    from script.h5_helper import q1
+    return q1("select customs_status s from customs_declaration where declaration_no=%s",
+              (decl_no,))["s"]
+
+
 def _assert_deleted_by_api(order_no):
     """API 验证通关记录已删除。清理断言不依赖 toast：
     删除按钮点击 -> toast 弹出存在渲染时序竞态（偶发读空，purchase 页同款坑），
@@ -178,12 +206,15 @@ class TestBkCustoms:
         assert customs_page.get_toast() == "添加成功"
         time.sleep(1)
 
-        customs_page.update_status_by_order_no(SEED_ORDER_NO, "已申报")
+        my_decl = _my_decl_no("状态推进测试")  # DB 隔离：同号多单防撞残留行
+        customs_page.update_status_by_order_no(SEED_ORDER_NO, "已申报", decl_no=my_decl)
         assert customs_page.get_toast() == "修改成功", \
             f"合法流转被拒: {customs_page.get_toast()}"
         time.sleep(1)
         assert customs_page.get_status_by_order_no(SEED_ORDER_NO) == "已申报", \
             f"状态应为已申报，实际: {customs_page.get_status_by_order_no(SEED_ORDER_NO)}"
+        assert _db_status_of(my_decl) == 1, \
+            f"DB 勾稽: 该单状态应为 1(已申报)，实际 {_db_status_of(my_decl)}"
 
         customs_page.delete_by_order_no(SEED_ORDER_NO)
         _assert_deleted_by_api(SEED_ORDER_NO)
@@ -217,11 +248,12 @@ class TestBkCustoms:
         assert customs_page.get_toast() == "添加成功"
         time.sleep(1)
 
-        customs_page.update_status_by_order_no(SEED_ORDER_NO, "已申报")
+        my_decl = _my_decl_no("回退测试")
+        customs_page.update_status_by_order_no(SEED_ORDER_NO, "已申报", decl_no=my_decl)
         assert customs_page.get_toast() == "修改成功"
         time.sleep(1)
 
-        customs_page.update_status_by_order_no(SEED_ORDER_NO, "待申报")
+        customs_page.update_status_by_order_no(SEED_ORDER_NO, "待申报", decl_no=my_decl)
         toast = customs_page.get_toast()
         assert "非法流转" in toast, f"回退应被拒绝，实际提示: {toast}"
         time.sleep(1)
