@@ -50,6 +50,9 @@ class BackendPurchase(BasePage):
     # ================= 表格相关元素 =================
     LAST_ROW_ORDER_NO = (By.XPATH, "//tbody/tr[last()]/td[1]/strong")
     LAST_ROW_STATUS = (By.XPATH, "//tbody/tr[last()]/td[6]/span")
+    # RQ-04 B 起列表按 id desc 排序（最新在前）→ 新建单在首行，读末行的用例需改用首行
+    FIRST_ROW_ORDER_NO = (By.XPATH, "//tbody/tr[1]/td[1]/strong")
+    FIRST_ROW_STATUS = (By.XPATH, "//tbody/tr[1]/td[6]/span")
     ROW_STATUS_TEXTS = (By.XPATH, "//tbody/tr/td[6]/span")
 
     # ================= 确认删除层 =================
@@ -277,6 +280,14 @@ class BackendPurchase(BasePage):
         loc = (By.XPATH, "//tbody/tr[td[1][contains(.,'%s')]]/td[6]/span" % order_no)
         return self.findElement(loc).text.strip()
 
+    def get_first_row_order_no(self):
+        """列表首行订单编号（id desc 排序下 = 最新创建的订单）"""
+        return self.findElement(self.FIRST_ROW_ORDER_NO).text.strip()
+
+    def get_first_row_status(self):
+        """列表首行状态（id desc 排序下 = 最新创建的订单）"""
+        return self.findElement(self.FIRST_ROW_STATUS).text.strip()
+
     def get_last_row_status(self):
         return self.findElement(self.LAST_ROW_STATUS).text.strip()
 
@@ -317,3 +328,66 @@ if __name__ == "__main__":
     print("新建按钮存在:", p.isElementExist(p.NEW_ORDER_BTN))
     print("行数:", p.get_order_row_count())
     p.driver.quit()
+
+
+# ================= RQ-04 A 服务端分页（2026-11-22） =================
+PAGE_INFO = (By.XPATH, "//div[contains(.,'条 · 第') and contains(.,'页')]")
+PREV_BTN = (By.XPATH, "//button[contains(.,'上一页')]")
+NEXT_BTN = (By.XPATH, "//button[contains(.,'下一页')]")
+SIZE_SELECT = (By.XPATH, "//select[option[contains(.,'条/页')]]")
+
+
+def pagination_info(self):
+    """读分页条文本，返回 (total, page, pages)"""
+    import re
+    txt = self.findElement(PAGE_INFO).text
+    m = re.search(r"共\s*(\d+)\s*条.*?第\s*(\d+)\s*/\s*(\d+)\s*页", txt)
+    assert m, "分页条文本解析失败: %r" % txt
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def click_next(self):
+    from selenium.webdriver.support.ui import WebDriverWait
+    _, before, _ = self.pagination_info()
+    self.driver.execute_script("arguments[0].click();",
+                               self.findElement(NEXT_BTN))
+    WebDriverWait(self.driver, 10).until(
+        lambda d: self.pagination_info()[1] == before + 1)
+
+
+def click_prev(self):
+    from selenium.webdriver.support.ui import WebDriverWait
+    _, before, _ = self.pagination_info()
+    self.driver.execute_script("arguments[0].click();",
+                               self.findElement(PREV_BTN))
+    WebDriverWait(self.driver, 10).until(
+        lambda d: self.pagination_info()[1] == before - 1)
+
+
+def change_page_size(self, size):
+    """切换每页条数（JS 遍历找含目标 option 的 select → 赋值 + change）"""
+    self.driver.execute_script(
+        "var target=String(arguments[0]);"
+        "var all=document.querySelectorAll('select');"
+        "for(var i=0;i<all.length;i++){"
+        "  if(all[i].querySelector(\"option[value='\"+target+\"']\")){"
+        "    all[i].value=target;"
+        "    all[i].dispatchEvent(new Event('change',{bubbles:true}));"
+        "    return 'ok';"
+        "  }"
+        "}"
+        "throw new Error('size select not found');", str(size))
+    _time.sleep(1.2)
+
+
+def is_next_disabled(self):
+    return self.findElement(NEXT_BTN).get_attribute("disabled") is not None
+
+
+def is_prev_disabled(self):
+    return self.findElement(PREV_BTN).get_attribute("disabled") is not None
+
+
+for _fn in (pagination_info, click_next, click_prev, change_page_size,
+            is_next_disabled, is_prev_disabled):
+    setattr(BackendPurchase, _fn.__name__, _fn)

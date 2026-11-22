@@ -89,9 +89,9 @@ class TestBkPurchase:
         toast = purchase_page.get_toast()
         assert toast == "添加成功", f"新建采购单失败，提示: {toast}"
 
-        # 列表刷新后取末行订单编号（新订单按主键序排在末尾）
+        # 列表刷新后取首行订单编号（RQ-04 B 起列表按 id desc 排序，最新在前）
         time.sleep(1)
-        assert purchase_page.get_last_row_order_no() == order_no, "末行订单编号与新建不一致"
+        assert purchase_page.get_first_row_order_no() == order_no, "首行订单编号与新建不一致"
 
         # 按订单编号搜索，应精确命中 1 行（computed 实时过滤，无需点查询）
         purchase_page.search(order_no)
@@ -131,7 +131,7 @@ class TestBkPurchase:
         purchase_page.create_order(order_status="待确认", remark="筛选测试订单")
         assert purchase_page.get_toast() == "添加成功"
         time.sleep(1)
-        order_no = purchase_page.get_last_row_order_no()
+        order_no = purchase_page.get_first_row_order_no()
 
         purchase_page.filter_status("待确认")
         time.sleep(1)

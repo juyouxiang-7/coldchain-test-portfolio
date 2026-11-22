@@ -71,6 +71,14 @@ class BackendTemperature(BasePage):
         el = self.findElement(self.STAT_ABNORMAL)
         return int((el.text or "0").strip() or 0)
 
+    def set_stat_range(self, days):
+        """RQ-06② 设置统计时间范围：''=全部 / 1=今日 / 7 / 30（JS 赋值 + change 触发重渲染）"""
+        self.driver.execute_script(
+            "var el=document.getElementById('statRange');"
+            "el.value=arguments[0];"
+            "el.dispatchEvent(new Event('change',{bubbles:true}));", str(days))
+        _time.sleep(0.8)
+
     def get_stat_normal(self):
         """读取顶部'正常记录'统计数值（P4 N1 统计对账用）"""
         el = self.findElement((By.ID, "statNormal"))

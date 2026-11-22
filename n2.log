@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 2 items
+
+script\test_20_p4_stats.py 2026-11-22 10:18:38,160 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:18:38,161 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:18:38,285 - INFO - tools - 输入内容：admin
+2026-11-22 10:18:38,299 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:18:38,299 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:18:38,339 - INFO - tools - 输入内容：123456
+2026-11-22 10:18:38,354 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:18:38,393 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:18:39,439 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:18:40,062 - INFO - tools - 等待元素可见：('id', 'filterTaskNo')
+2026-11-22 10:18:40,062 - INFO - tools - 定位元素成功 ('id', 'filterTaskNo')
+2026-11-22 10:18:40,138 - INFO - tools - 输入内容：TK1795313919599
+2026-11-22 10:18:40,148 - INFO - tools - 等待元素可见：('id', 'statAbnormal')
+2026-11-22 10:18:40,148 - INFO - tools - 定位元素成功 ('id', 'statAbnormal')
+2026-11-22 10:18:40,165 - INFO - tools - 等待元素可见：('id', 'statNormal')
+2026-11-22 10:18:40,165 - INFO - tools - 定位元素成功 ('id', 'statNormal')
+2026-11-22 10:18:40,177 - INFO - tools - 等待元素可见：('id', 'statNormal')
+2026-11-22 10:18:40,177 - INFO - tools - 定位元素成功 ('id', 'statNormal')
+2026-11-22 10:18:40,189 - INFO - tools - 等待元素可见：('id', 'statAbnormal')
+2026-11-22 10:18:40,189 - INFO - tools - 定位元素成功 ('id', 'statAbnormal')
+.2026-11-22 10:18:44,219 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:18:44,219 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:18:44,268 - INFO - tools - 输入内容：admin
+2026-11-22 10:18:44,284 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:18:44,284 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:18:44,328 - INFO - tools - 输入内容：123456
+2026-11-22 10:18:44,344 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:18:44,372 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:18:44,894 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:18:45,421 - INFO - tools - 等待元素可见：('id', 'filterTaskNo')
+2026-11-22 10:18:45,421 - INFO - tools - 定位元素成功 ('id', 'filterTaskNo')
+2026-11-22 10:18:45,539 - INFO - tools - 输入内容：TK1795313925015
+2026-11-22 10:18:45,736 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_n2_stat_range_switching_1795313925.png
+F
+
+================================== FAILURES ===================================
+E   NameError: name 'time' is not defined. Did you forget to import 'time'?
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'filterTaskNo')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'filterTaskNo')
+INFO     tools:tools.py:98 输入内容：TK1795313925015
+D:\py_all_project\coldchain\page\bk_temperature_page.py:80: NameError: name 'time' is not defined. Did you forget to import 'time'?
+=========================== short test summary info ===========================
+FAILED script/test_20_p4_stats.py::test_n2_stat_range_switching - NameError: ...
+======================== 1 failed, 1 passed in 12.11s =========================

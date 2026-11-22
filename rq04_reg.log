@@ -1,0 +1,74 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 4 items
+
+script\test_16_p3_customs_filter.py 2026-11-22 10:13:58,778 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:13:58,778 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:13:58,820 - INFO - tools - 输入内容：admin
+2026-11-22 10:13:58,830 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:13:58,831 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:13:58,864 - INFO - tools - 输入内容：123456
+2026-11-22 10:13:58,877 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:13:58,901 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:13:59,423 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:14:01,159 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:01,183 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:01,794 - INFO - tools - 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:01,794 - INFO - tools - 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:01,831 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:01,859 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:03,068 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]//h4]')
+.2026-11-22 10:14:07,116 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:14:07,116 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:14:07,158 - INFO - tools - 输入内容：admin
+2026-11-22 10:14:07,168 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:14:07,169 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:14:07,203 - INFO - tools - 输入内容：123456
+2026-11-22 10:14:07,214 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:14:07,238 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:14:07,761 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:14:09,475 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:09,502 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:10,113 - INFO - tools - 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:10,113 - INFO - tools - 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:10,142 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:10,169 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:11,377 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]//h4]')
+.2026-11-22 10:14:15,156 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:14:15,156 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:14:15,203 - INFO - tools - 输入内容：admin
+2026-11-22 10:14:15,214 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:14:15,214 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:14:15,254 - INFO - tools - 输入内容：123456
+2026-11-22 10:14:15,267 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:14:15,293 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:14:15,814 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:14:17,511 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:17,538 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:18,149 - INFO - tools - 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:18,149 - INFO - tools - 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:18,182 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:18,208 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:19,414 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]//h4]')
+.2026-11-22 10:14:23,149 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:14:23,150 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:14:23,192 - INFO - tools - 输入内容：admin
+2026-11-22 10:14:23,203 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:14:23,204 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:14:23,238 - INFO - tools - 输入内容：123456
+2026-11-22 10:14:23,250 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:14:23,275 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:14:23,795 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:14:25,534 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:25,560 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'重置')]")
+2026-11-22 10:14:26,170 - INFO - tools - 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:26,171 - INFO - tools - 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:14:26,203 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:26,227 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:14:27,435 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]//h4]')
+.
+
+============================= 4 passed in 32.73s ==============================

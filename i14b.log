@@ -1,0 +1,139 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 4 items
+
+script\test_21_rq04_paging.py 2026-11-22 10:23:16,386 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:23:16,386 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:23:16,435 - INFO - tools - 输入内容：admin
+2026-11-22 10:23:16,448 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:23:16,448 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:23:16,486 - INFO - tools - 输入内容：123456
+2026-11-22 10:23:16,499 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:23:16,524 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:23:17,046 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:23:17,241 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]/strong]')
+2026-11-22 10:23:17,254 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:17,254 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:17,344 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'上一页')]")
+2026-11-22 10:23:17,344 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'上一页')]")
+.2026-11-22 10:23:21,034 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:23:21,035 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:23:21,078 - INFO - tools - 输入内容：admin
+2026-11-22 10:23:21,090 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:23:21,090 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:23:21,127 - INFO - tools - 输入内容：123456
+2026-11-22 10:23:21,139 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:23:21,166 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:23:21,691 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:23:21,846 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:21,846 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:21,932 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:21,933 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:21,951 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:21,951 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,014 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,014 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,078 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,078 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,098 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,098 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,160 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,161 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,222 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,223 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,243 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,243 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,306 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,306 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,369 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,369 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,383 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,383 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,417 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]/strong]')
+2026-11-22 10:23:22,424 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,425 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:22,458 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:22,459 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+.2026-11-22 10:23:26,104 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:23:26,104 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:23:26,154 - INFO - tools - 输入内容：admin
+2026-11-22 10:23:26,167 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:23:26,167 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:23:26,209 - INFO - tools - 输入内容：123456
+2026-11-22 10:23:26,223 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:23:26,249 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:23:26,772 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:23:26,996 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:26,997 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,078 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,078 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,097 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,097 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,160 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,160 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,223 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,223 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,241 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,241 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,306 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,306 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,368 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,368 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,388 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,388 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,453 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,453 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,515 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,516 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,530 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,531 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:27,566 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:27,566 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+.2026-11-22 10:23:31,214 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:23:31,214 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:23:31,262 - INFO - tools - 输入内容：admin
+2026-11-22 10:23:31,273 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:23:31,273 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:23:31,314 - INFO - tools - 输入内容：123456
+2026-11-22 10:23:31,327 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:23:31,352 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:23:31,874 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:23:32,097 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,097 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,176 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:32,176 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+2026-11-22 10:23:32,196 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,197 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,263 - INFO - tools - 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,263 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+2026-11-22 10:23:32,390 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_i4_page_size_switch_1795314212.png
+F
+
+================================== FAILURES ===================================
+E   NameError: name 'time' is not defined. Did you forget to import 'time'?
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//button[contains(.,'下一页')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//button[contains(.,'下一页')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(.,'条 · 第') and contains(.,'页')]")
+D:\py_all_project\coldchain\page\bk_purchase_page.py:369: NameError: name 'time' is not defined. Did you forget to import 'time'?
+=========================== short test summary info ===========================
+FAILED script/test_21_rq04_paging.py::test_i4_page_size_switch - NameError: n...
+======================== 1 failed, 3 passed in 19.79s =========================

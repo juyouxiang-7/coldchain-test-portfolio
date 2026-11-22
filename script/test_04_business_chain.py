@@ -99,7 +99,7 @@ class TestBusinessChain:
         po.update_status_by_no(order_no, "已确认")
         toast = po.get_toast()
         assert "尚未支付" in toast, f"未支付采购单确认应被拒绝并提示原因，实际提示: {toast}"
-        assert po.get_last_row_status() == "待确认", "被拒后采购单状态应仍为待确认"
+        assert po.get_first_row_status() == "待确认", "被拒后采购单状态应仍为待确认"
         po.click_cancel()  # 保存失败分支弹窗不自动关闭，需手动取消
 
         # ---- 3. 运输任务页：新建任务并关联该订单号 ----

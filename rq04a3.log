@@ -1,0 +1,189 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 8 items
+
+script\test_14_form_validation.py 2026-11-22 10:40:29,615 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:29,615 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:29,664 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:29,675 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:29,675 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:29,712 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:29,725 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:29,751 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:30,280 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:30,409 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:40:30,450 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:40:30,460 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:40:30,460 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:40:30,525 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:40:30,552 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:40:31,382 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:40:31,404 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+.2026-11-22 10:40:35,056 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:35,056 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:35,100 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:35,111 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:35,111 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:35,174 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:35,188 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:35,216 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:35,738 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:35,844 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:40:35,890 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:40:35,902 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:40:35,927 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:40:36,758 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:40:36,785 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+.2026-11-22 10:40:40,443 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:40,443 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:40,495 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:40,510 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:40,510 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:40,548 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:40,559 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:40,584 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:41,106 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:41,217 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:40:41,251 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:40:41,261 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:40:41,268 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:40:41,268 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:40:41,320 - INFO - tools - 输入内容：UISEED-F3路线
+2026-11-22 10:40:41,328 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:40:41,328 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:40:41,353 - INFO - tools - 输入内容：
+2026-11-22 10:40:41,364 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:40:41,364 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:40:41,403 - INFO - tools - 输入内容：昆明
+2026-11-22 10:40:41,420 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:40:41,452 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:40:41,970 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:41,977 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:41,977 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:42,006 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:40:42,030 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.2026-11-22 10:40:45,634 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:45,635 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:45,677 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:45,689 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:45,689 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:45,734 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:45,746 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:45,772 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:46,293 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:46,342 - INFO - tools - 等待元素存在DOM：('id', 'vehicleTableBody')
+2026-11-22 10:40:46,385 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-22 10:40:46,425 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-22 10:40:46,434 - INFO - tools - 等待元素可见：('id', 'modalPlateNo')
+2026-11-22 10:40:46,446 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-22 10:40:46,469 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-22 10:40:47,501 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'取消')]")
+2026-11-22 10:40:47,524 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'取消')]")
+.2026-11-22 10:40:51,139 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:51,139 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:51,186 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:51,201 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:51,201 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:51,240 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:51,254 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:51,279 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:51,801 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:51,873 - INFO - tools - 等待元素存在DOM：('id', 'driverTableBody')
+2026-11-22 10:40:51,900 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增司机')]")
+2026-11-22 10:40:51,928 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增司机')]")
+2026-11-22 10:40:51,952 - INFO - tools - 等待元素可见：('id', 'modalDriverName')
+2026-11-22 10:40:51,961 - INFO - tools - 等待元素可见：('id', 'modalLicenseNo')
+2026-11-22 10:40:51,961 - INFO - tools - 定位元素成功 ('id', 'modalLicenseNo')
+2026-11-22 10:40:51,994 - INFO - tools - 输入内容：LIC-F5-001
+2026-11-22 10:40:52,004 - INFO - tools - 等待元素可见：('id', 'modalPhone')
+2026-11-22 10:40:52,004 - INFO - tools - 定位元素成功 ('id', 'modalPhone')
+2026-11-22 10:40:52,044 - INFO - tools - 输入内容：13800000001
+2026-11-22 10:40:52,062 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-22 10:40:52,102 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-22 10:40:53,134 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'取消')]")
+2026-11-22 10:40:53,157 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'取消')]")
+.2026-11-22 10:40:56,792 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:40:56,793 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:40:56,842 - INFO - tools - 输入内容：admin
+2026-11-22 10:40:56,854 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:40:56,854 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:40:56,892 - INFO - tools - 输入内容：123456
+2026-11-22 10:40:56,904 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:40:56,929 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:40:57,451 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:40:57,631 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:40:57,680 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:40:57,691 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:40:57,700 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:40:57,700 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:40:57,728 - INFO - tools - 输入内容：
+2026-11-22 10:40:57,740 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:40:57,740 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:40:57,789 - INFO - tools - 输入内容：张三
+2026-11-22 10:40:57,803 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:40:57,803 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:40:57,851 - INFO - tools - 输入内容：13800000002
+2026-11-22 10:40:57,866 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:40:57,899 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:40:58,417 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:58,424 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:58,425 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:40:58,455 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:40:58,478 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.2026-11-22 10:41:02,106 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:41:02,106 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:41:02,157 - INFO - tools - 输入内容：admin
+2026-11-22 10:41:02,169 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:41:02,169 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:41:02,207 - INFO - tools - 输入内容：123456
+2026-11-22 10:41:02,220 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:41:02,246 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:41:02,770 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:41:02,883 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:41:02,923 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:41:02,943 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:41:02,950 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:41:02,950 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:41:03,013 - INFO - tools - 输入内容：UISEED-F7路线228123
+2026-11-22 10:41:03,022 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:41:03,022 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:41:03,049 - INFO - tools - 输入内容：北京
+2026-11-22 10:41:03,058 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:41:03,058 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:41:03,099 - INFO - tools - 输入内容：上海
+2026-11-22 10:41:03,117 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:41:03,151 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+.2026-11-22 10:41:07,623 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:41:07,623 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:41:07,670 - INFO - tools - 输入内容：admin
+2026-11-22 10:41:07,682 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:41:07,682 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:41:07,721 - INFO - tools - 输入内容：123456
+2026-11-22 10:41:07,734 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:41:07,769 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:41:08,310 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:41:08,413 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:41:08,453 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:41:08,466 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:41:08,477 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:41:08,477 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:41:08,512 - INFO - tools - 输入内容：
+2026-11-22 10:41:08,527 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:41:08,527 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:41:08,566 - INFO - tools - 输入内容：李四
+2026-11-22 10:41:08,577 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:41:08,577 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:41:08,625 - INFO - tools - 输入内容：13800000003
+2026-11-22 10:41:08,639 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:41:08,675 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:41:08,687 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:41:08,695 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:41:08,695 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:41:08,714 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:41:08,746 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.
+
+============================= 8 passed in 42.99s ==============================

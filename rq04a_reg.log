@@ -1,0 +1,2290 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 21 items
+
+script\test_03_purchase.py 2026-11-22 10:24:18,168 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:24:18,168 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:24:18,213 - INFO - tools - 输入内容：admin
+2026-11-22 10:24:18,225 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:24:18,225 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:24:18,261 - INFO - tools - 输入内容：123456
+2026-11-22 10:24:18,276 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:24:18,305 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:24:18,825 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:24:18,904 - INFO - tools - 等待元素可见：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:18,904 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+.2026-11-22 10:24:22,232 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:24:22,232 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:24:22,273 - INFO - tools - 输入内容：admin
+2026-11-22 10:24:22,283 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:24:22,283 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:24:22,314 - INFO - tools - 输入内容：123456
+2026-11-22 10:24:22,326 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:24:22,352 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:24:22,873 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:24:22,960 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:23,003 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:23,012 - INFO - tools - 等待元素可见：('xpath', "//span[contains(.,'采购单')]")
+2026-11-22 10:24:23,013 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(.,'采购单')]")
+.2026-11-22 10:24:26,314 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:24:26,315 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:24:26,354 - INFO - tools - 输入内容：admin
+2026-11-22 10:24:26,364 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:24:26,364 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:24:26,408 - INFO - tools - 输入内容：123456
+2026-11-22 10:24:26,423 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:24:26,447 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:24:26,970 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:24:27,055 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:27,097 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:27,106 - INFO - tools - 等待元素可见：('xpath', "//span[contains(.,'采购单')]")
+2026-11-22 10:24:27,106 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(.,'采购单')]")
+2026-11-22 10:24:27,117 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:24:27,139 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:24:37,781 - INFO - tools - 定位元素失败 ('xpath', "//span[contains(.,'采购单')]"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:24:37,878 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.2026-11-22 10:24:41,339 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:24:41,339 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:24:41,379 - INFO - tools - 输入内容：admin
+2026-11-22 10:24:41,389 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:24:41,389 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:24:41,422 - INFO - tools - 输入内容：123456
+2026-11-22 10:24:41,435 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:24:41,459 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:24:41,981 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:24:42,065 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:42,102 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:24:42,110 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:24:42,127 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:24:42,140 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:24:42,158 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:24:42,179 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:24:42,179 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:24:42,236 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:24:42,236 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:24:42,284 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:24:42,294 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:24:42,294 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:24:42,333 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:24:42,343 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:24:42,343 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:24:42,360 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:24:42,360 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:24:42,378 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:24:42,378 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:24:42,391 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="3580480c3e209106d8266dc17d8003b1", element="f.FA42129B40D9D0E988522C818D73BB37.d.E1A98A1EE1EFCCE3FA8674E79321E6B3.e.136")>
+2026-11-22 10:24:42,401 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="3580480c3e209106d8266dc17d8003b1", element="f.FA42129B40D9D0E988522C818D73BB37.d.E1A98A1EE1EFCCE3FA8674E79321E6B3.e.136")>
+2026-11-22 10:24:42,716 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:24:42,716 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:24:42,768 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:24:42,798 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:24:43,314 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,314 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,527 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,527 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,741 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,741 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,955 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:43,955 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,169 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,169 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,383 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,383 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,598 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,598 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,810 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:44,810 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,024 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,024 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,237 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,237 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,452 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:45,452 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:24:55,791 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:24:55,866 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:24:57,078 - INFO - tools - 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:24:57,078 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:24:57,153 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_create_order_success_and_cleanup_1795314297.png
+F2026-11-22 10:25:00,607 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:25:00,607 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:25:00,650 - INFO - tools - 输入内容：admin
+2026-11-22 10:25:00,659 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:25:00,659 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:25:00,691 - INFO - tools - 输入内容：123456
+2026-11-22 10:25:00,702 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:25:00,730 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:25:01,252 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:25:01,333 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:01,373 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:01,383 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:01,384 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:01,432 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:01,457 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:01,979 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:01,980 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,195 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,195 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,409 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,409 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,623 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,623 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,835 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:02,835 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,050 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,050 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,264 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,264 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,479 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,479 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,690 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,691 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,904 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:03,904 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:04,118 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:04,118 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:14,459 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:25:14,536 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:25:14,753 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:25:14,782 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+.2026-11-22 10:25:18,246 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:25:18,246 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:25:18,286 - INFO - tools - 输入内容：admin
+2026-11-22 10:25:18,294 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:25:18,294 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:25:18,326 - INFO - tools - 输入内容：123456
+2026-11-22 10:25:18,338 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:25:18,365 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:25:18,885 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:25:18,974 - INFO - tools - 等待元素可见：('xpath', "//input[@placeholder='搜索订单编号或供应商...']")
+2026-11-22 10:25:18,975 - INFO - tools - 定位元素成功 ('xpath', "//input[@placeholder='搜索订单编号或供应商...']")
+2026-11-22 10:25:19,036 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:25:19,064 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:25:20,573 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[td[1]/strong]')
+.2026-11-22 10:25:23,896 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:25:23,896 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:25:23,937 - INFO - tools - 输入内容：admin
+2026-11-22 10:25:23,946 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:25:23,947 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:25:23,980 - INFO - tools - 输入内容：123456
+2026-11-22 10:25:23,991 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:25:24,022 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:25:24,543 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:25:24,622 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:24,661 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:24,668 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:25:24,685 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:25:24,698 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:25:24,715 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:25:24,737 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:24,737 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:24,796 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:25:24,796 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:25:24,844 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:25:24,853 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:25:24,853 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:25:24,891 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:25:24,901 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:25:24,901 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:25:24,920 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:25:24,920 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:25:24,939 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:25:24,939 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:25:24,953 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="f54e7fc3a23aa9a41e07edf1b0d8ab83", element="f.4EE3CA4E41795F759D1EBF90AC6FC28E.d.832C24BA37F4EEC9972C371EA964DC48.e.136")>
+2026-11-22 10:25:24,962 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="f54e7fc3a23aa9a41e07edf1b0d8ab83", element="f.4EE3CA4E41795F759D1EBF90AC6FC28E.d.832C24BA37F4EEC9972C371EA964DC48.e.136")>
+2026-11-22 10:25:25,278 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:25:25,278 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:25:25,332 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:25,364 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:25,882 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:25,882 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,096 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,097 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,310 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,310 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,524 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,524 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,737 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,737 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,951 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:26,951 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,164 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,164 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,378 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,379 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,592 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,592 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,806 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:27,807 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:28,020 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:28,020 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:38,364 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:25:38,445 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:25:39,658 - INFO - tools - 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:25:39,658 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:25:39,673 - INFO - tools - 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:25:39,673 - INFO - tools - 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+2026-11-22 10:25:39,710 - INFO - tools - 下拉选择：待确认
+2026-11-22 10:25:39,727 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:25:39,759 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+2026-11-22 10:25:41,267 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr/td[6]/span')
+2026-11-22 10:25:41,280 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:41,285 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:51,502 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_filter_status_pending_1795314351.png
+F2026-11-22 10:25:55,000 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:25:55,000 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:25:55,049 - INFO - tools - 输入内容：admin
+2026-11-22 10:25:55,058 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:25:55,058 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:25:55,089 - INFO - tools - 输入内容：123456
+2026-11-22 10:25:55,102 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:25:55,128 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:25:55,649 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:25:55,741 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:55,783 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:25:55,790 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:25:55,807 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:25:55,820 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:25:55,839 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:25:55,862 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:55,862 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:25:55,931 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:25:55,931 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:25:55,979 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:25:55,990 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:25:55,990 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:25:56,031 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:25:56,042 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:25:56,042 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:25:56,061 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:25:56,062 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:25:56,079 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:25:56,079 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:25:56,093 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="f4bd4b588f67cbe79a30430246e80434", element="f.524B923346D2A459768BD19BE186F33F.d.CB2AC0889AFA49D3F0121340989C1D5D.e.136")>
+2026-11-22 10:25:56,103 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="f4bd4b588f67cbe79a30430246e80434", element="f.524B923346D2A459768BD19BE186F33F.d.CB2AC0889AFA49D3F0121340989C1D5D.e.136")>
+2026-11-22 10:25:56,418 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:25:56,418 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:25:56,475 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:56,507 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:25:57,024 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,024 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,240 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,240 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,455 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,455 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,669 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,669 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,883 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:57,883 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,095 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,095 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,310 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,310 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,524 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,524 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,737 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,738 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,952 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:58,952 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:59,167 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:25:59,167 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:09,504 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:26:09,578 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:26:10,795 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:10,804 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:10,804 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:10,827 - INFO - tools - 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:10,835 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:26:10,835 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:26:10,848 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="f4bd4b588f67cbe79a30430246e80434", element="f.524B923346D2A459768BD19BE186F33F.d.CB2AC0889AFA49D3F0121340989C1D5D.e.646")>
+2026-11-22 10:26:10,858 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="f4bd4b588f67cbe79a30430246e80434", element="f.524B923346D2A459768BD19BE186F33F.d.CB2AC0889AFA49D3F0121340989C1D5D.e.646")>
+2026-11-22 10:26:11,175 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:11,198 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:11,715 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:11,715 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:11,930 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:11,930 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,145 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,146 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,359 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,360 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,576 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,576 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,791 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:12,791 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,006 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,006 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,222 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,222 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,437 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,437 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,652 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,652 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,867 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:13,867 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:24,211 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:26:24,295 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:26:25,509 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1][contains(.,'PO1795314355783')]]/td[6]/span")
+2026-11-22 10:26:25,509 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1][contains(.,'PO1795314355783')]]/td[6]/span")
+2026-11-22 10:26:25,572 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:26:25,600 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:26:25,606 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:25,620 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='删除']")
+2026-11-22 10:26:25,628 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='删除']")
+2026-11-22 10:26:25,628 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314355783']]/td[8]//button[@title='删除']")
+2026-11-22 10:26:25,650 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:26:25,658 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:26:25,658 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:26:26,178 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,178 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,392 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,393 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,608 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,608 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,822 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:26,822 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,038 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,038 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,253 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,253 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,467 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,467 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,680 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,681 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,895 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:27,896 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:28,110 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:28,110 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:28,325 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:28,325 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:38,668 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:26:38,746 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.2026-11-22 10:26:41,894 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:26:41,894 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:26:41,936 - INFO - tools - 输入内容：admin
+2026-11-22 10:26:41,946 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:26:41,946 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:26:41,978 - INFO - tools - 输入内容：123456
+2026-11-22 10:26:41,990 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:26:42,018 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:26:42,539 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:26:42,617 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:26:42,657 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:26:42,663 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:26:42,681 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:26:42,694 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:26:42,715 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:26:42,738 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:26:42,738 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:26:42,801 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:26:42,802 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:26:42,850 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:26:42,862 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:26:42,862 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:26:42,904 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:26:42,913 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:26:42,913 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:26:42,931 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:26:42,931 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:26:42,950 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:26:42,951 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:26:42,966 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="231e75cdc853c4501bd28e60abf999bc", element="f.D7B2AFA2910A4672981DA7DFE36032FC.d.B7FDAA4523B01075168F95A0BB8A12FB.e.138")>
+2026-11-22 10:26:42,978 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="231e75cdc853c4501bd28e60abf999bc", element="f.D7B2AFA2910A4672981DA7DFE36032FC.d.B7FDAA4523B01075168F95A0BB8A12FB.e.138")>
+2026-11-22 10:26:43,293 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:26:43,293 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:26:43,347 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:43,381 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:43,899 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:43,899 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,113 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,113 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,327 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,327 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,541 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,541 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,756 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,756 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,969 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:44,969 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,183 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,183 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,398 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,398 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,613 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,613 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,828 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:45,828 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:46,042 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:46,042 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:56,379 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:26:56,452 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:26:57,669 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:57,678 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:57,678 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='编辑']")
+2026-11-22 10:26:57,696 - INFO - tools - 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:57,705 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:26:57,705 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:26:57,772 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:57,803 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:26:58,319 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,319 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,535 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,535 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,750 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,750 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,965 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:58,965 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,181 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,181 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,396 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,396 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,611 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,611 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,826 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:26:59,826 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,041 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,041 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,257 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,257 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,471 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:00,471 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:10,813 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:27:10,891 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:27:12,112 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1][contains(.,'PO1795314402657')]]/td[6]/span")
+2026-11-22 10:27:12,112 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1][contains(.,'PO1795314402657')]]/td[6]/span")
+2026-11-22 10:27:12,154 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:12,168 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='删除']")
+2026-11-22 10:27:12,177 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='删除']")
+2026-11-22 10:27:12,177 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314402657']]/td[8]//button[@title='删除']")
+2026-11-22 10:27:12,197 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:27:12,207 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:27:12,207 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:27:12,725 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:12,726 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:12,940 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:12,940 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,156 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,156 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,371 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,371 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,585 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,585 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,798 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:13,798 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,013 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,013 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,228 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,228 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,443 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,444 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,659 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,659 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,873 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:14,874 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:25,214 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:27:25,288 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.
+script\test_04_business_chain.py 2026-11-22 10:27:28,947 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:27:28,947 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:27:28,990 - INFO - tools - 输入内容：admin
+2026-11-22 10:27:29,000 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:27:29,000 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:27:29,031 - INFO - tools - 输入内容：123456
+2026-11-22 10:27:29,045 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:27:29,070 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:27:29,595 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:27:29,678 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:27:29,716 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:27:29,723 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:27:29,741 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:27:29,755 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:27:29,772 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:27:29,793 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:27:29,793 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:27:29,854 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:27:29,854 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:27:29,903 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:27:29,915 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:27:29,916 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:27:29,954 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:27:29,966 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:27:29,966 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:27:29,984 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:27:29,984 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:27:30,001 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:27:30,001 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:27:30,014 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.136")>
+2026-11-22 10:27:30,023 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.136")>
+2026-11-22 10:27:30,338 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:27:30,338 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:27:30,396 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:27:30,427 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:27:30,945 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:30,945 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,159 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,159 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,372 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,372 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,586 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,586 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,801 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:31,801 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,013 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,013 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,227 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,227 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,442 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,442 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,657 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,657 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,871 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:32,872 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:33,085 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:33,086 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:43,428 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:27:43,525 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:27:44,745 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+2026-11-22 10:27:44,754 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+2026-11-22 10:27:44,754 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+2026-11-22 10:27:44,771 - INFO - tools - 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:27:44,780 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:27:44,781 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:27:44,794 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.646")>
+2026-11-22 10:27:44,806 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.646")>
+2026-11-22 10:27:45,124 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:27:45,151 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:27:45,668 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:45,668 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:45,883 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:45,883 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,099 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,099 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,314 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,314 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,528 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,528 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,743 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,743 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,959 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:46,959 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,174 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,174 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,388 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,389 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,603 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,603 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,818 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:47,818 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:27:58,164 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:27:58,237 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:27:58,450 - INFO - tools - 等待元素可见：('xpath', '//tbody/tr[last()]/td[6]/span')
+2026-11-22 10:27:58,450 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[last()]/td[6]/span')
+2026-11-22 10:27:58,529 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_full_business_chain_1795314478.png
+F2026-11-22 10:28:01,976 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:28:01,976 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:28:02,014 - INFO - tools - 输入内容：admin
+2026-11-22 10:28:02,023 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:28:02,023 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:28:02,054 - INFO - tools - 输入内容：123456
+2026-11-22 10:28:02,065 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:28:02,093 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:28:02,616 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:28:02,703 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:28:02,743 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:28:02,752 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:28:02,771 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:28:02,785 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:28:02,804 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:28:02,829 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:28:02,829 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:28:02,909 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:28:02,909 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:28:02,959 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:28:02,970 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:28:02,971 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:28:03,010 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:28:03,022 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:28:03,022 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:28:03,041 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:28:03,041 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:28:03,062 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:28:03,062 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:28:03,075 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="e6c28e15022d00ed1cbcd703d47cc987", element="f.E69762A80FC2713BF7E547AA4C18B0C3.d.3DD0800EAB47F8678D7E1C49552D04F0.e.137")>
+2026-11-22 10:28:03,084 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="e6c28e15022d00ed1cbcd703d47cc987", element="f.E69762A80FC2713BF7E547AA4C18B0C3.d.3DD0800EAB47F8678D7E1C49552D04F0.e.137")>
+2026-11-22 10:28:03,399 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:28:03,399 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:28:03,454 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:28:03,486 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:28:04,003 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,003 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,217 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,217 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,433 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,433 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,648 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,648 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,862 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:04,862 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,074 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,074 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,289 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,289 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,503 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,503 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,717 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,717 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,931 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:05,931 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:06,145 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:06,145 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:16,486 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:28:16,589 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:28:17,892 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:28:17,942 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:28:17,952 - INFO - tools - 等待元素可见：('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:28:17,953 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:28:17,995 - INFO - tools - 下拉选择：PO1795314482744
+2026-11-22 10:28:18,010 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:28:18,043 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:28:28,695 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'modal-overlay')]//div[contains(text(),'新建任务')]"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:28:28,776 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:28:28,834 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:28,839 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:28,853 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314482744']]/td[8]//button[@title='删除']")
+2026-11-22 10:28:28,864 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314482744']]/td[8]//button[@title='删除']")
+2026-11-22 10:28:28,864 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314482744']]/td[8]//button[@title='删除']")
+2026-11-22 10:28:28,886 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:28:28,896 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:28:28,896 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:28:29,415 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:29,415 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:29,631 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:29,631 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:29,848 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:29,848 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,062 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,062 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,277 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,277 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,492 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,492 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,707 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,707 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,922 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:30,922 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,138 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,138 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,354 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,354 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,570 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:31,570 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:41,912 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:28:41,986 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.2026-11-22 10:28:45,646 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:28:45,646 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:28:45,688 - INFO - tools - 输入内容：admin
+2026-11-22 10:28:45,698 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:28:45,698 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:28:45,733 - INFO - tools - 输入内容：123456
+2026-11-22 10:28:45,745 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:28:45,775 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:28:46,299 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:28:46,385 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:28:46,424 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:28:46,431 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:28:46,447 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:28:46,461 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:28:46,479 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:28:46,500 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:28:46,500 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:28:46,570 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:28:46,570 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:28:46,619 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:28:46,629 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:28:46,629 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:28:46,672 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:28:46,683 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:28:46,683 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:28:46,702 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:28:46,702 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:28:46,720 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:28:46,720 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:28:46,734 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.F9BB394EE55D80E4FC8918C90426233A.e.137")>
+2026-11-22 10:28:46,744 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.F9BB394EE55D80E4FC8918C90426233A.e.137")>
+2026-11-22 10:28:47,060 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:28:47,060 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:28:47,114 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:28:47,145 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:28:47,662 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:47,662 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:47,875 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:47,875 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,089 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,089 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,302 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,302 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,517 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,517 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,730 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,730 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,944 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:48,944 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,158 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,158 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,371 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,372 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,585 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,586 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,800 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:28:49,800 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:00,142 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:29:00,242 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:29:01,458 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='编辑']")
+2026-11-22 10:29:01,465 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='编辑']")
+2026-11-22 10:29:01,465 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='编辑']")
+2026-11-22 10:29:01,481 - INFO - tools - 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:01,490 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:29:01,490 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:29:01,501 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.F9BB394EE55D80E4FC8918C90426233A.e.646")>
+2026-11-22 10:29:01,511 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.F9BB394EE55D80E4FC8918C90426233A.e.646")>
+2026-11-22 10:29:01,829 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:01,854 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:02,372 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:02,373 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:02,588 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:02,588 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:02,802 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:02,803 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,018 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,018 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,232 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,232 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,448 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,448 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,663 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,663 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,878 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:03,878 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,093 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,094 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,307 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,307 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,522 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:04,522 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:14,865 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:29:14,951 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:29:15,167 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:29:15,195 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:29:16,294 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:29:16,332 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:29:16,341 - INFO - tools - 等待元素可见：('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:29:16,341 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:29:16,380 - INFO - tools - 下拉选择：PO1795314526424
+2026-11-22 10:29:16,392 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'运输路线')]/following-sibling::select")
+2026-11-22 10:29:16,409 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'运输车辆')]/following-sibling::select")
+2026-11-22 10:29:16,430 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'境外司机')]/following-sibling::select")
+2026-11-22 10:29:16,447 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货物类型')]/following-sibling::select")
+2026-11-22 10:29:16,447 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物类型')]/following-sibling::select")
+2026-11-22 10:29:16,484 - INFO - tools - 下拉选择：金枕头榴莲
+2026-11-22 10:29:16,496 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'要求温度')]/following-sibling::input")
+2026-11-22 10:29:16,496 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'要求温度')]/following-sibling::input")
+2026-11-22 10:29:16,516 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'计划开始时间')]/following-sibling::input")
+2026-11-22 10:29:16,516 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'计划开始时间')]/following-sibling::input")
+2026-11-22 10:29:16,535 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'计划结束时间')]/following-sibling::input")
+2026-11-22 10:29:16,535 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'计划结束时间')]/following-sibling::input")
+2026-11-22 10:29:16,555 - INFO - tools - 等待元素可见：('xpath', "//label[text()='任务状态']/following-sibling::select")
+2026-11-22 10:29:16,555 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='任务状态']/following-sibling::select")
+2026-11-22 10:29:16,581 - INFO - tools - 下拉选择：待出发
+2026-11-22 10:29:16,593 - INFO - tools - 等待元素可见：('xpath', "//label[text()='备注']/following-sibling::textarea")
+2026-11-22 10:29:16,593 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='备注']/following-sibling::textarea")
+2026-11-22 10:29:16,656 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:16,688 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:17,207 - INFO - tools - 等待元素可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:17,207 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:18,224 - INFO - tools - 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:29:18,224 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:29:18,317 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:29:18,358 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:29:18,365 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物名称')]/following-sibling::select/option")
+2026-11-22 10:29:18,392 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单号')]/following-sibling::select")
+2026-11-22 10:29:18,392 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单号')]/following-sibling::select")
+2026-11-22 10:29:18,430 - INFO - tools - 下拉选择：PO1795314526424
+2026-11-22 10:29:18,444 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货物名称')]/following-sibling::select")
+2026-11-22 10:29:18,444 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物名称')]/following-sibling::select")
+2026-11-22 10:29:18,489 - INFO - tools - 下拉选择：金枕头榴莲
+2026-11-22 10:29:18,502 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'原产国')]/following-sibling::input")
+2026-11-22 10:29:18,502 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'原产国')]/following-sibling::input")
+2026-11-22 10:29:18,566 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'口岸')]/following-sibling::input")
+2026-11-22 10:29:18,566 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'口岸')]/following-sibling::input")
+2026-11-22 10:29:18,636 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'重量')]/following-sibling::input")
+2026-11-22 10:29:18,636 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'重量')]/following-sibling::input")
+2026-11-22 10:29:18,660 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货值')]/following-sibling::input")
+2026-11-22 10:29:18,660 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货值')]/following-sibling::input")
+2026-11-22 10:29:18,680 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'申报时间')]/following-sibling::input")
+2026-11-22 10:29:18,680 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'申报时间')]/following-sibling::input")
+2026-11-22 10:29:18,701 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:29:18,701 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:29:18,716 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.89AA95FE3C677C32C2BE10D1164A7AFC.e.1164")>
+2026-11-22 10:29:18,726 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.89AA95FE3C677C32C2BE10D1164A7AFC.e.1164")>
+2026-11-22 10:29:19,043 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:29:19,043 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:29:19,113 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:19,156 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:19,672 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:19,673 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:20,689 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[3]")
+2026-11-22 10:29:20,690 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[3]")
+2026-11-22 10:29:20,708 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='编辑']")
+2026-11-22 10:29:20,716 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='编辑']")
+2026-11-22 10:29:20,716 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='编辑']")
+2026-11-22 10:29:20,742 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:29:20,742 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:29:20,764 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.89AA95FE3C677C32C2BE10D1164A7AFC.e.2113")>
+2026-11-22 10:29:20,784 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="32e0e31cd8bc791e9899f647b7eeee76", element="f.E8D81929B9710249F2C96E1846139FF7.d.89AA95FE3C677C32C2BE10D1164A7AFC.e.2113")>
+2026-11-22 10:29:21,105 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:21,136 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:21,152 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:21,153 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:22,175 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[6]/span")
+2026-11-22 10:29:22,175 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[6]/span")
+2026-11-22 10:29:22,185 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:22,190 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:22,205 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='删除']")
+2026-11-22 10:29:22,220 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='删除']")
+2026-11-22 10:29:22,220 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]/td[7]//button[@title='删除']")
+2026-11-22 10:29:22,244 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:22,255 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:22,255 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:23,270 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:23,270 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:34,913 - INFO - tools - 定位元素失败 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314526424']]"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:29:34,980 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:29:35,033 - INFO - tools - 等待元素不可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:35,038 - INFO - tools - 等待元素不可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:35,054 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314556684']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,065 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314556684']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,065 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314556684']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,086 - INFO - tools - 等待元素可点击：('id', 'confirmDelete')
+2026-11-22 10:29:35,095 - INFO - tools - 等待元素可见：('id', 'confirmDelete')
+2026-11-22 10:29:35,095 - INFO - tools - 定位元素成功 ('id', 'confirmDelete')
+2026-11-22 10:29:35,616 - INFO - tools - 等待元素可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:35,617 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:29:35,666 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:35,670 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:35,685 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,698 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,698 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314526424']]/td[8]//button[@title='删除']")
+2026-11-22 10:29:35,715 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:35,724 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:35,724 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:29:36,241 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,241 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,456 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,456 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,672 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,672 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,887 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:36,888 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,103 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,103 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,318 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,318 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,533 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,534 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,749 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,749 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,964 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:37,964 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:38,179 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:38,179 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:38,394 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:38,394 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:48,738 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:29:48,808 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.2026-11-22 10:29:52,480 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:29:52,480 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:29:52,519 - INFO - tools - 输入内容：admin
+2026-11-22 10:29:52,529 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:29:52,529 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:29:52,562 - INFO - tools - 输入内容：123456
+2026-11-22 10:29:52,573 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:29:52,601 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:29:53,120 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:29:53,199 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:29:53,239 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:29:53,247 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:29:53,263 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:29:53,277 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+2026-11-22 10:29:53,293 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+2026-11-22 10:29:53,316 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:29:53,316 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:29:53,378 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:29:53,378 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+2026-11-22 10:29:53,427 - INFO - tools - 下拉选择：R4-33795-SUP
+2026-11-22 10:29:53,439 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:29:53,439 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+2026-11-22 10:29:53,476 - INFO - tools - 下拉选择：磨憨口岸冷链仓
+2026-11-22 10:29:53,486 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:29:53,486 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+2026-11-22 10:29:53,504 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:29:53,504 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+2026-11-22 10:29:53,524 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:29:53,525 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:29:53,539 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.5C9E52411D2C51822FB393BCFC8B1347.e.137")>
+2026-11-22 10:29:53,548 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.5C9E52411D2C51822FB393BCFC8B1347.e.137")>
+2026-11-22 10:29:53,862 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:29:53,862 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:29:53,912 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:53,940 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:29:54,457 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:54,457 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:54,670 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:54,671 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:54,885 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:54,885 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,100 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,100 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,314 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,314 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,526 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,527 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,741 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,741 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,955 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:55,955 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,168 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,168 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,382 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,382 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,596 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:29:56,596 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:06,936 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:30:07,037 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:30:08,254 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='编辑']")
+2026-11-22 10:30:08,263 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='编辑']")
+2026-11-22 10:30:08,263 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='编辑']")
+2026-11-22 10:30:08,280 - INFO - tools - 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:08,289 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:30:08,289 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+2026-11-22 10:30:08,302 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.5C9E52411D2C51822FB393BCFC8B1347.e.646")>
+2026-11-22 10:30:08,313 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.5C9E52411D2C51822FB393BCFC8B1347.e.646")>
+2026-11-22 10:30:08,631 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:08,658 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:09,175 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,175 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,389 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,389 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,605 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,605 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,820 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:09,820 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,036 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,036 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,252 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,252 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,467 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,467 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,681 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,682 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,897 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:10,897 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:11,111 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:11,111 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:11,327 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:11,327 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:21,672 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:30:21,754 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:30:21,970 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:30:21,998 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:30:23,080 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:30:23,119 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建任务')]")
+2026-11-22 10:30:23,131 - INFO - tools - 等待元素可见：('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:30:23,131 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='订单号']/following-sibling::select")
+2026-11-22 10:30:23,169 - INFO - tools - 下拉选择：PO1795314593240
+2026-11-22 10:30:23,179 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'运输路线')]/following-sibling::select")
+2026-11-22 10:30:23,195 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'运输车辆')]/following-sibling::select")
+2026-11-22 10:30:23,215 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'境外司机')]/following-sibling::select")
+2026-11-22 10:30:23,233 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货物类型')]/following-sibling::select")
+2026-11-22 10:30:23,233 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物类型')]/following-sibling::select")
+2026-11-22 10:30:23,271 - INFO - tools - 下拉选择：金枕头榴莲
+2026-11-22 10:30:23,284 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'要求温度')]/following-sibling::input")
+2026-11-22 10:30:23,284 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'要求温度')]/following-sibling::input")
+2026-11-22 10:30:23,305 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'计划开始时间')]/following-sibling::input")
+2026-11-22 10:30:23,305 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'计划开始时间')]/following-sibling::input")
+2026-11-22 10:30:23,327 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'计划结束时间')]/following-sibling::input")
+2026-11-22 10:30:23,327 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'计划结束时间')]/following-sibling::input")
+2026-11-22 10:30:23,347 - INFO - tools - 等待元素可见：('xpath', "//label[text()='任务状态']/following-sibling::select")
+2026-11-22 10:30:23,347 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='任务状态']/following-sibling::select")
+2026-11-22 10:30:23,374 - INFO - tools - 下拉选择：待出发
+2026-11-22 10:30:23,386 - INFO - tools - 等待元素可见：('xpath', "//label[text()='备注']/following-sibling::textarea")
+2026-11-22 10:30:23,387 - INFO - tools - 定位元素成功 ('xpath', "//label[text()='备注']/following-sibling::textarea")
+2026-11-22 10:30:23,450 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:23,481 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:24,000 - INFO - tools - 等待元素可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:24,000 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:25,017 - INFO - tools - 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:30:25,017 - INFO - tools - 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+2026-11-22 10:30:25,289 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:30:25,333 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:30:25,340 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物名称')]/following-sibling::select/option")
+2026-11-22 10:30:25,367 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单号')]/following-sibling::select")
+2026-11-22 10:30:25,367 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单号')]/following-sibling::select")
+2026-11-22 10:30:25,409 - INFO - tools - 下拉选择：PO1795314593240
+2026-11-22 10:30:25,420 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货物名称')]/following-sibling::select")
+2026-11-22 10:30:25,420 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货物名称')]/following-sibling::select")
+2026-11-22 10:30:25,467 - INFO - tools - 下拉选择：金枕头榴莲
+2026-11-22 10:30:25,480 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'原产国')]/following-sibling::input")
+2026-11-22 10:30:25,480 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'原产国')]/following-sibling::input")
+2026-11-22 10:30:25,543 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'口岸')]/following-sibling::input")
+2026-11-22 10:30:25,543 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'口岸')]/following-sibling::input")
+2026-11-22 10:30:25,607 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'重量')]/following-sibling::input")
+2026-11-22 10:30:25,607 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'重量')]/following-sibling::input")
+2026-11-22 10:30:25,630 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'货值')]/following-sibling::input")
+2026-11-22 10:30:25,630 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'货值')]/following-sibling::input")
+2026-11-22 10:30:25,654 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'申报时间')]/following-sibling::input")
+2026-11-22 10:30:25,654 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'申报时间')]/following-sibling::input")
+2026-11-22 10:30:25,677 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:30:25,677 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'通关状态')]/following-sibling::select")
+2026-11-22 10:30:25,695 - INFO - tools - 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.F8B9D4FF721F0D0750117C8717DCC3C6.e.1162")>
+2026-11-22 10:30:25,709 - INFO - tools - 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="12128d8603c4eb787d012f4d23239b9d", element="f.D1657C37BF5A57A41749642A65F58AA8.d.F8B9D4FF721F0D0750117C8717DCC3C6.e.1162")>
+2026-11-22 10:30:26,026 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:30:26,027 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+2026-11-22 10:30:26,088 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:26,123 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:30:26,643 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:26,643 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:27,660 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]/td[3]")
+2026-11-22 10:30:27,660 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]/td[3]")
+2026-11-22 10:30:28,764 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'录入温湿度')]")
+2026-11-22 10:30:28,808 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'录入温湿度')]")
+2026-11-22 10:30:28,818 - INFO - tools - 等待元素可见：('id', 'addTaskSelect')
+2026-11-22 10:30:28,818 - INFO - tools - 定位元素成功 ('id', 'addTaskSelect')
+2026-11-22 10:30:28,876 - INFO - tools - 等待元素可见：('id', 'addVehiclePlate')
+2026-11-22 10:30:28,876 - INFO - tools - 定位元素成功 ('id', 'addVehiclePlate')
+2026-11-22 10:30:28,891 - INFO - tools - 等待元素可见：('id', 'addNode')
+2026-11-22 10:30:28,891 - INFO - tools - 定位元素成功 ('id', 'addNode')
+2026-11-22 10:30:28,940 - INFO - tools - 等待元素可见：('id', 'addCurrentTemp')
+2026-11-22 10:30:28,940 - INFO - tools - 定位元素成功 ('id', 'addCurrentTemp')
+2026-11-22 10:30:28,976 - INFO - tools - 输入内容：-18.0
+2026-11-22 10:30:28,987 - INFO - tools - 等待元素可见：('id', 'addCurrentHumidity')
+2026-11-22 10:30:28,987 - INFO - tools - 定位元素成功 ('id', 'addCurrentHumidity')
+2026-11-22 10:30:29,024 - INFO - tools - 输入内容：90.0
+2026-11-22 10:30:29,036 - INFO - tools - 等待元素可见：('id', 'addRemark')
+2026-11-22 10:30:29,036 - INFO - tools - 定位元素成功 ('id', 'addRemark')
+2026-11-22 10:30:29,077 - INFO - tools - 输入内容：四跳链路温湿度
+2026-11-22 10:30:29,093 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认录入')]")
+2026-11-22 10:30:29,125 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'确认录入')]")
+2026-11-22 10:30:29,132 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:29,345 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:29,557 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:29,769 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:29,981 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:30,192 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:30,403 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:30,615 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:30,827 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:31,038 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:31,249 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:31,459 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:31,671 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:31,882 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:32,093 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:32,300 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:32,507 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:32,713 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:32,919 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:33,124 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:33,331 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:33,537 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:33,743 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:33,949 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:34,155 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:34,362 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:34,569 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:34,776 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:34,983 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:35,190 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:35,396 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:35,603 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:35,810 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:36,016 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:36,223 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:36,430 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:36,637 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:36,843 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:37,050 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:37,257 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:37,464 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:37,671 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:37,877 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:38,084 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:38,291 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:38,497 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:38,704 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:38,910 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:39,116 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:40,330 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]")
+2026-11-22 10:30:40,330 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]")
+2026-11-22 10:30:40,337 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]/following-sibling::div[contains(@class,'matrix-container')]//td[contains(@class,'cell-normal')]")
+2026-11-22 10:30:40,351 - INFO - tools - 等待元素可点击：('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]/following-sibling::div[contains(@class,'matrix-container')]//td[contains(@class,'cell-')]")
+2026-11-22 10:30:40,360 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]/following-sibling::div[contains(@class,'matrix-container')]//td[contains(@class,'cell-')]")
+2026-11-22 10:30:40,360 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'task-section-header')][contains(.,'TK1795314623476')]/following-sibling::div[contains(@class,'matrix-container')]//td[contains(@class,'cell-')]")
+2026-11-22 10:30:40,904 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'删除')]")
+2026-11-22 10:30:40,912 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'删除')]")
+2026-11-22 10:30:40,913 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'删除')]")
+2026-11-22 10:30:40,934 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认执行')]")
+2026-11-22 10:30:40,943 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认执行')]")
+2026-11-22 10:30:40,943 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认执行')]")
+2026-11-22 10:30:40,954 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:41,162 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:41,373 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:41,584 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:41,795 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:42,006 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:42,217 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:42,427 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:42,638 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:42,849 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:43,059 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:43,270 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:43,481 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:43,692 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:43,903 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:44,110 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:44,316 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:44,522 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:44,727 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:44,934 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:45,141 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:45,348 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:45,554 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:45,761 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:45,967 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:46,174 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:46,382 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:46,589 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:46,795 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:47,001 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:47,208 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:47,415 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:47,621 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:47,828 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:48,035 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:48,241 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:48,448 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:48,654 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:48,862 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:49,068 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:49,275 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:49,482 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:49,688 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:49,895 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:50,102 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:50,308 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:50,515 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:50,722 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:50,928 - INFO - tools - 定位元素成功 ('xpath', "//body/div[contains(@style,'top')][contains(@style,'right')]")
+2026-11-22 10:30:51,184 - INFO - tools - 等待元素不可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:51,188 - INFO - tools - 等待元素不可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:51,202 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314623476']]/td[8]//button[@title='删除']")
+2026-11-22 10:30:51,211 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314623476']]/td[8]//button[@title='删除']")
+2026-11-22 10:30:51,211 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='TK1795314623476']]/td[8]//button[@title='删除']")
+2026-11-22 10:30:51,239 - INFO - tools - 等待元素可点击：('id', 'confirmDelete')
+2026-11-22 10:30:51,248 - INFO - tools - 等待元素可见：('id', 'confirmDelete')
+2026-11-22 10:30:51,248 - INFO - tools - 定位元素成功 ('id', 'confirmDelete')
+2026-11-22 10:30:51,768 - INFO - tools - 等待元素可见：('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:51,768 - INFO - tools - 定位元素成功 ('xpath', "//span[contains(@class,'toast-message')]")
+2026-11-22 10:30:51,833 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:51,838 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:51,853 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]/td[7]//button[@title='删除']")
+2026-11-22 10:30:51,862 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]/td[7]//button[@title='删除']")
+2026-11-22 10:30:51,862 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]/td[7]//button[@title='删除']")
+2026-11-22 10:30:51,882 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:30:51,892 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:30:51,892 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:30:52,908 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:30:52,908 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:04,559 - INFO - tools - 定位元素失败 ('xpath', "//tbody/tr[td[2][normalize-space(.)='PO1795314593240']]"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:31:04,632 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+2026-11-22 10:31:04,689 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:04,695 - INFO - tools - 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:04,709 - INFO - tools - 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='删除']")
+2026-11-22 10:31:04,718 - INFO - tools - 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='删除']")
+2026-11-22 10:31:04,718 - INFO - tools - 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314593240']]/td[8]//button[@title='删除']")
+2026-11-22 10:31:04,736 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:31:04,745 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:31:04,746 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'确认删除')]")
+2026-11-22 10:31:05,265 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,265 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,480 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,480 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,695 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,695 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,913 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:05,913 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,128 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,128 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,343 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,343 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,558 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,558 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,773 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,774 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,989 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:06,989 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:07,205 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:07,205 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:07,420 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:07,420 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+2026-11-22 10:31:17,763 - INFO - tools - 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+2026-11-22 10:31:17,835 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+.
+script\test_14_form_validation.py 2026-11-22 10:31:21,828 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:21,829 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:21,871 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:21,881 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:21,881 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:21,916 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:21,928 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:21,954 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:22,475 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:22,594 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:31:22,635 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+2026-11-22 10:31:22,645 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:31:22,645 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+2026-11-22 10:31:22,709 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:31:22,741 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:31:23,578 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:31:23,599 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+.2026-11-22 10:31:27,306 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:27,306 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:27,353 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:27,366 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:27,366 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:27,404 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:27,416 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:27,441 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:27,962 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:28,080 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:31:28,122 - INFO - tools - 点击元素 ('xpath', "//button[contains(normalize-space(.),'新增通关')]")
+2026-11-22 10:31:28,137 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:31:28,163 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+2026-11-22 10:31:28,996 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(text(),'取消')]")
+2026-11-22 10:31:29,020 - INFO - tools - 点击元素 ('xpath', "//button[contains(text(),'取消')]")
+.2026-11-22 10:31:32,704 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:32,704 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:32,746 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:32,756 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:32,756 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:32,794 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:32,808 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:32,833 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:33,356 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:33,469 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:31:33,508 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:31:33,519 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:33,526 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:33,526 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:33,574 - INFO - tools - 输入内容：UISEED-F3路线
+2026-11-22 10:31:33,584 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:31:33,584 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:31:33,610 - INFO - tools - 输入内容：
+2026-11-22 10:31:33,618 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:31:33,619 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:31:33,650 - INFO - tools - 输入内容：昆明
+2026-11-22 10:31:33,666 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:33,699 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:33,710 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:33,718 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:33,718 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:33,751 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:31:33,784 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.2026-11-22 10:31:37,392 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:37,392 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:37,433 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:37,444 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:37,444 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:37,478 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:37,491 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:37,516 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:38,041 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:38,087 - INFO - tools - 等待元素存在DOM：('id', 'vehicleTableBody')
+2026-11-22 10:31:38,130 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-22 10:31:38,174 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增车辆')]")
+2026-11-22 10:31:38,183 - INFO - tools - 等待元素可见：('id', 'modalPlateNo')
+2026-11-22 10:31:38,196 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-22 10:31:38,220 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-22 10:31:39,252 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'取消')]")
+2026-11-22 10:31:39,275 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'取消')]")
+.2026-11-22 10:31:42,907 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:42,908 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:42,954 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:42,968 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:42,968 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:43,007 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:43,019 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:43,045 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:43,564 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:43,641 - INFO - tools - 等待元素存在DOM：('id', 'driverTableBody')
+2026-11-22 10:31:43,669 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增司机')]")
+2026-11-22 10:31:43,696 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增司机')]")
+2026-11-22 10:31:43,725 - INFO - tools - 等待元素可见：('id', 'modalDriverName')
+2026-11-22 10:31:43,734 - INFO - tools - 等待元素可见：('id', 'modalLicenseNo')
+2026-11-22 10:31:43,734 - INFO - tools - 定位元素成功 ('id', 'modalLicenseNo')
+2026-11-22 10:31:43,765 - INFO - tools - 输入内容：LIC-F5-001
+2026-11-22 10:31:43,779 - INFO - tools - 等待元素可见：('id', 'modalPhone')
+2026-11-22 10:31:43,779 - INFO - tools - 定位元素成功 ('id', 'modalPhone')
+2026-11-22 10:31:43,817 - INFO - tools - 输入内容：13800000001
+2026-11-22 10:31:43,835 - INFO - tools - 等待元素可点击：('id', 'modalSubmitBtn')
+2026-11-22 10:31:43,881 - INFO - tools - 点击元素 ('id', 'modalSubmitBtn')
+2026-11-22 10:31:44,924 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'取消')]")
+2026-11-22 10:31:44,948 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'取消')]")
+.2026-11-22 10:31:48,609 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:48,610 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:48,657 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:48,669 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:48,670 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:48,709 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:48,721 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:48,746 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:49,266 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:49,385 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:31:49,419 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:31:49,431 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:49,440 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:49,440 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:49,472 - INFO - tools - 输入内容：
+2026-11-22 10:31:49,481 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:31:49,481 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:31:49,518 - INFO - tools - 输入内容：张三
+2026-11-22 10:31:49,530 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:31:49,530 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:31:49,580 - INFO - tools - 输入内容：13800000002
+2026-11-22 10:31:49,594 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:49,626 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:50,145 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:50,152 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:50,152 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:50,183 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:31:50,205 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.2026-11-22 10:31:53,383 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:53,383 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:53,428 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:53,440 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:53,440 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:53,479 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:53,491 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:53,516 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:54,037 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:54,126 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:31:54,161 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增路线')]")
+2026-11-22 10:31:54,170 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:54,179 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:54,179 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'路线名称')]/following-sibling::input")
+2026-11-22 10:31:54,230 - INFO - tools - 输入内容：UISEED-F7路线257035
+2026-11-22 10:31:54,240 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:31:54,240 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'起点')]/following-sibling::input")
+2026-11-22 10:31:54,274 - INFO - tools - 输入内容：北京
+2026-11-22 10:31:54,283 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:31:54,283 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'终点')]/following-sibling::input")
+2026-11-22 10:31:54,321 - INFO - tools - 输入内容：上海
+2026-11-22 10:31:54,336 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:54,369 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+.2026-11-22 10:31:58,858 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:31:58,858 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:31:58,899 - INFO - tools - 输入内容：admin
+2026-11-22 10:31:58,909 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:31:58,910 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:31:58,946 - INFO - tools - 输入内容：123456
+2026-11-22 10:31:58,959 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:31:58,984 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:31:59,507 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:31:59,618 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:31:59,656 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'新增供应商')]")
+2026-11-22 10:31:59,669 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:59,677 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:59,677 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'供应商名称')]/following-sibling::input")
+2026-11-22 10:31:59,713 - INFO - tools - 输入内容：
+2026-11-22 10:31:59,728 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:31:59,729 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系人')]/following-sibling::input")
+2026-11-22 10:31:59,766 - INFO - tools - 输入内容：李四
+2026-11-22 10:31:59,776 - INFO - tools - 等待元素可见：('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:31:59,777 - INFO - tools - 定位元素成功 ('xpath', "//label[contains(.,'联系电话')]/following-sibling::input")
+2026-11-22 10:31:59,829 - INFO - tools - 输入内容：13800000003
+2026-11-22 10:31:59,844 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:59,873 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-primary') and contains(.,'保存')]")
+2026-11-22 10:31:59,886 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:59,893 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:59,893 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'toast')]")
+2026-11-22 10:31:59,910 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+2026-11-22 10:31:59,937 - INFO - tools - 点击元素 ('xpath', "//button[contains(@class,'btn-secondary') and contains(.,'取消')]")
+.
+
+================================== FAILURES ===================================
+E   AssertionError: 末行订单编号与新建不一致
+    assert 'PO1795243812166' == 'PO1795314282103'
+      
+      - PO1795314282103
+      + PO1795243812166
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：R4-33795-SUP
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：磨憨口岸冷链仓
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="3580480c3e209106d8266dc17d8003b1", element="f.FA42129B40D9D0E988522C818D73BB37.d.E1A98A1EE1EFCCE3FA8674E79321E6B3.e.136")>
+INFO     tools:tools.py:98 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="3580480c3e209106d8266dc17d8003b1", element="f.FA42129B40D9D0E988522C818D73BB37.d.E1A98A1EE1EFCCE3FA8674E79321E6B3.e.136")>
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+INFO     tools:tools.py:105 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+INFO     tools:tools.py:98 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+INFO     tools:tools.py:98 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+D:\py_all_project\coldchain\script\test_03_purchase.py:94: AssertionError: 末行订单编号与新建不一致
+E   selenium.common.exceptions.TimeoutException: Message: 
+    Stacktrace:
+    Symbols not available. Dumping unresolved backtrace:
+    	(No symbol) [0x7ff6c52cd655]
+    	(No symbol) [0x7ff6c51c4790]
+    	(No symbol) [0x7ff6c5032fb3]
+    	(No symbol) [0x7ff6c58761e1]
+    	(No symbol) [0x7ff6c587643c]
+    	(No symbol) [0x7ff6c58a4337]
+    	(No symbol) [0x7ff6c5066bf1]
+    	(No symbol) [0x7ff6c504c109]
+    	(No symbol) [0x7ff6c504d433]
+    	(No symbol) [0x7ff6c5767041]
+    	(No symbol) [0x7ff6c5785c76]
+    	(No symbol) [0x7ff6c577c340]
+    	(No symbol) [0x7ff6c53fc9be]
+    	(No symbol) [0x7ff6c51d2fa5]
+    	(No symbol) [0x7ff6c51ce2d4]
+    	(No symbol) [0x7ff6c51ce464]
+    	(No symbol) [0x7ff6c51b731c]
+    	(No symbol) [0x7ffb3b4f259d]
+    	(No symbol) [0x7ffb3c44af38]
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：R4-33795-SUP
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：磨憨口岸冷链仓
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="f54e7fc3a23aa9a41e07edf1b0d8ab83", element="f.4EE3CA4E41795F759D1EBF90AC6FC28E.d.832C24BA37F4EEC9972C371EA964DC48.e.136")>
+INFO     tools:tools.py:98 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="f54e7fc3a23aa9a41e07edf1b0d8ab83", element="f.4EE3CA4E41795F759D1EBF90AC6FC28E.d.832C24BA37F4EEC9972C371EA964DC48.e.136")>
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+INFO     tools:tools.py:105 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+INFO     tools:tools.py:98 等待元素可见：('xpath', '//tbody/tr[last()]/td[1]/strong')
+INFO     tools:tools.py:98 定位元素成功 ('xpath', '//tbody/tr[last()]/td[1]/strong')
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//select[option[text()='全部状态']]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//select[option[text()='全部状态']]")
+INFO     tools:tools.py:98 下拉选择：待确认
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(text(),'查询')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(text(),'查询')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', '//tbody/tr/td[6]/span')
+INFO     tools:tools.py:98 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素不可见：('xpath', "//div[contains(@class,'toast')]/span")
+D:\py_all_project\coldchain\.venv\Lib\site-packages\selenium\webdriver\support\wait.py:121: selenium.common.exceptions.TimeoutException: Message:
+E   AssertionError: 被拒后采购单状态应仍为待确认
+    assert '已确认' == '待确认'
+      
+      - 待确认
+      + 已确认
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(normalize-space(.),'新建采购单')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select/option")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select/option")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单编号')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'供应商')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：R4-33795-SUP
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'入库仓库')]/following-sibling::select")
+INFO     tools:tools.py:98 下拉选择：磨憨口岸冷链仓
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'订单金额')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'下单时间')]/following-sibling::input")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.136")>
+INFO     tools:tools.py:98 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.136")>
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'备注')]/following-sibling::textarea")
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+INFO     tools:tools.py:105 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//tbody/tr[td[1]/strong[text()='PO1795314449716']]/td[8]//button[@title='编辑']")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//label[contains(.,'状态')]/following-sibling::select")
+INFO     tools:tools.py:98 等待元素可点击：<selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.646")>
+INFO     tools:tools.py:98 点击元素 <selenium.webdriver.remote.webelement.WebElement (session="9dd3f6443e30d09567c324af6024b3d5", element="f.3FCBE0D687F47A010444E90FFEE76AB8.d.2F7A49D0F1743580DA0334DCB70010DC.e.646")>
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 点击元素 ('xpath', "//button[contains(text(),'保存')]")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//div[contains(@class,'toast')]/span")
+INFO     tools:tools.py:98 定位元素失败 ('xpath', "//div[contains(@class,'toast')]/span"), 异常:Message: 
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff6c52cd655]
+	(No symbol) [0x7ff6c51c4790]
+	(No symbol) [0x7ff6c5032fb3]
+	(No symbol) [0x7ff6c58761e1]
+	(No symbol) [0x7ff6c587643c]
+	(No symbol) [0x7ff6c58a4337]
+	(No symbol) [0x7ff6c5066bf1]
+	(No symbol) [0x7ff6c504c109]
+	(No symbol) [0x7ff6c504d433]
+	(No symbol) [0x7ff6c5767041]
+	(No symbol) [0x7ff6c5785c76]
+	(No symbol) [0x7ff6c577c340]
+	(No symbol) [0x7ff6c53fc9be]
+	(No symbol) [0x7ff6c51d2fa5]
+	(No symbol) [0x7ff6c51ce2d4]
+	(No symbol) [0x7ff6c51ce464]
+	(No symbol) [0x7ff6c51b731c]
+	(No symbol) [0x7ffb3b4f259d]
+	(No symbol) [0x7ffb3c44af38]
+
+INFO     tools:tools.py:105 截图保存：D:\py_all_project\coldchain\img\find_element_error.png
+INFO     tools:tools.py:98 等待元素可见：('xpath', '//tbody/tr[last()]/td[6]/span')
+INFO     tools:tools.py:98 定位元素成功 ('xpath', '//tbody/tr[last()]/td[6]/span')
+D:\py_all_project\coldchain\script\test_04_business_chain.py:102: AssertionError: 被拒后采购单状态应仍为待确认
+=========================== short test summary info ===========================
+FAILED script/test_03_purchase.py::TestBkPurchase::test_create_order_success_and_cleanup
+FAILED script/test_03_purchase.py::TestBkPurchase::test_filter_status_pending
+FAILED script/test_04_business_chain.py::TestBusinessChain::test_full_business_chain
+================== 3 failed, 18 passed in 465.44s (0:07:45) ===================
