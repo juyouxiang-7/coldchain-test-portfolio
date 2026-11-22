@@ -7,7 +7,7 @@ import pytest
 from analyse_case import analyse_case
 from asserts import http_assert, sql_assert
 from extractor import get_json, get_sql
-from send_request import send_http_request
+from send_request import send_http_request, send_jdbc_execute
 from session_mgr import reset_sessions
 from testcases import g_variable
 from utils.allure_util import allure_init
@@ -22,6 +22,10 @@ def test_api(case):
     allure_init(case)
     # 1.解析请求数据并按角色选会话
     request_data, session, rendered = analyse_case(case)
+    # 1.1 前置 SQL（用例隔离：把被测记录置到预期起始态，不依赖前序步骤副作用）
+    #     多条用 ;; 分隔（同一用例常需同时复位任务状态与车辆状态）
+    if rendered.get("pre_sql"):
+        send_jdbc_execute([s for s in rendered["pre_sql"].split(";;") if s.strip()])
     # 2.发起请求（带角色会话 Cookie）
     request_data.setdefault("timeout", 15)
     res = session.request(**request_data)

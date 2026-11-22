@@ -8,7 +8,7 @@ LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 # 用例数据（jkzdh 列格式，由 convert_cases.py 从 docs/test-cases.xlsx 生成）
 WORKBOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "测试数据.xlsx")
-WORKSHEET = "批D_全量API"   # 可切：批B_行为确认 / 批C_P0场景 / 批D_全量
+WORKSHEET = os.getenv("WORKSHEET", "批D_全量API")   # 可切：批A_权限与会话 / 批B / 批C / 批D / 批E
 
 # 测试账号（种子数据，密码统一 123456）
 USERS = {
