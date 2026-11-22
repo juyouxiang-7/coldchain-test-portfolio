@@ -1,0 +1,149 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 7 items
+
+script\test_18_p4_audit.py 2026-11-22 09:47:50,651 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:47:50,651 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:47:50,698 - INFO - tools - 输入内容：admin
+2026-11-22 09:47:50,710 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:47:50,711 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:47:50,747 - INFO - tools - 输入内容：123456
+2026-11-22 09:47:50,760 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:47:50,787 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:47:51,310 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:47:53,249 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 09:47:53,249 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 09:47:53,506 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 09:47:53,506 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 09:47:53,542 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:47:53,607 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:47:55,336 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']/tr[td]")
+2026-11-22 09:47:55,696 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 09:47:55,696 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 09:47:55,743 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 09:47:55,743 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 09:47:55,767 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:47:55,789 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:47:58,603 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']/tr[td]")
+.2026-11-22 09:51:34,151 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:51:34,151 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:51:34,207 - INFO - tools - 输入内容：admin
+2026-11-22 09:51:34,221 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:51:34,221 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:51:34,263 - INFO - tools - 输入内容：123456
+2026-11-22 09:51:34,276 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:51:34,305 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:51:34,867 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:51:36,767 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 09:51:36,767 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 09:51:37,028 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 09:51:37,028 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 09:51:37,063 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:51:37,125 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 09:51:38,335 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='auditBody']//td[contains(.,'暂无审计记录')]")
+2026-11-22 09:51:38,336 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']//td[contains(.,'暂无审计记录')]")
+.
+script\test_19_p4_exception.py 2026-11-22 09:51:41,989 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:51:41,989 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:51:42,038 - INFO - tools - 输入内容：admin
+2026-11-22 09:51:42,052 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:51:42,052 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:51:42,090 - INFO - tools - 输入内容：123456
+2026-11-22 09:51:42,103 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:51:42,130 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:51:42,651 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:51:44,732 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td]")
+.2026-11-22 09:51:49,701 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:51:49,701 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:51:49,747 - INFO - tools - 输入内容：admin
+2026-11-22 09:51:49,762 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:51:49,762 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:51:49,802 - INFO - tools - 输入内容：123456
+2026-11-22 09:51:49,815 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:51:49,842 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:51:50,364 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:51:52,450 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='532']]//button[contains(.,'处理')]")
+2026-11-22 09:51:52,451 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='532']]//button[contains(.,'处理')]")
+2026-11-22 09:51:52,513 - INFO - tools - 等待元素可见：('id', 'procStatus')
+2026-11-22 09:51:52,513 - INFO - tools - 定位元素成功 ('id', 'procStatus')
+2026-11-22 09:51:52,540 - INFO - tools - 等待元素可见：('id', 'procResult')
+2026-11-22 09:51:52,540 - INFO - tools - 定位元素成功 ('id', 'procResult')
+2026-11-22 09:51:52,599 - INFO - tools - 等待元素可点击：('id', 'procSubmit')
+2026-11-22 09:51:52,632 - INFO - tools - 点击元素 ('id', 'procSubmit')
+2026-11-22 09:51:54,178 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:51:54,178 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:51:55,399 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td]")
+.2026-11-22 09:52:00,479 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:52:00,480 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:52:00,522 - INFO - tools - 输入内容：admin
+2026-11-22 09:52:00,536 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:52:00,536 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:52:00,573 - INFO - tools - 输入内容：123456
+2026-11-22 09:52:00,585 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:52:00,610 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:52:01,130 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:52:03,316 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='533']]//button[contains(.,'处理')]")
+2026-11-22 09:52:03,316 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='533']]//button[contains(.,'处理')]")
+2026-11-22 09:52:03,377 - INFO - tools - 等待元素可见：('id', 'procStatus')
+2026-11-22 09:52:03,377 - INFO - tools - 定位元素成功 ('id', 'procStatus')
+2026-11-22 09:52:03,403 - INFO - tools - 等待元素可见：('id', 'procResult')
+2026-11-22 09:52:03,403 - INFO - tools - 定位元素成功 ('id', 'procResult')
+2026-11-22 09:52:03,454 - INFO - tools - 等待元素可点击：('id', 'procSubmit')
+2026-11-22 09:52:03,488 - INFO - tools - 点击元素 ('id', 'procSubmit')
+2026-11-22 09:52:05,100 - INFO - tools - 等待元素可见：('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:52:05,101 - INFO - tools - 定位元素成功 ('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:52:06,320 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td]")
+.2026-11-22 09:52:11,305 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:52:11,306 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:52:11,355 - INFO - tools - 输入内容：admin
+2026-11-22 09:52:11,369 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:52:11,369 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:52:11,409 - INFO - tools - 输入内容：123456
+2026-11-22 09:52:11,423 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:52:11,450 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:52:11,972 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:52:12,469 - INFO - tools - 等待元素可点击：('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:52:12,546 - INFO - tools - 点击元素 ('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:52:12,556 - INFO - tools - 等待元素可见：('id', 'abnormalModal')
+2026-11-22 09:52:12,556 - INFO - tools - 定位元素成功 ('id', 'abnormalModal')
+2026-11-22 09:52:12,565 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,565 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,578 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,578 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,592 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,592 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,812 - INFO - tools - 等待元素可点击：('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:52:12,847 - INFO - tools - 点击元素 ('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:52:12,856 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,857 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,868 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,868 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,880 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:52:12,880 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+.
+script\test_20_p4_stats.py 2026-11-22 09:52:16,723 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:52:16,723 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:52:16,764 - INFO - tools - 输入内容：admin
+2026-11-22 09:52:16,775 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:52:16,775 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:52:16,812 - INFO - tools - 输入内容：123456
+2026-11-22 09:52:16,824 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:52:16,849 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:52:17,372 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:52:17,800 - INFO - tools - 等待元素可见：('id', 'filterTaskNo')
+2026-11-22 09:52:17,800 - INFO - tools - 定位元素成功 ('id', 'filterTaskNo')
+2026-11-22 09:52:17,870 - INFO - tools - 输入内容：TK1795312337491
+2026-11-22 09:52:17,882 - INFO - tools - 等待元素可见：('id', 'statAbnormal')
+2026-11-22 09:52:17,883 - INFO - tools - 定位元素成功 ('id', 'statAbnormal')
+2026-11-22 09:52:17,896 - INFO - tools - 等待元素可见：('id', 'statNormal')
+2026-11-22 09:52:17,896 - INFO - tools - 定位元素成功 ('id', 'statNormal')
+2026-11-22 09:52:17,907 - INFO - tools - 等待元素可见：('id', 'statNormal')
+2026-11-22 09:52:17,907 - INFO - tools - 定位元素成功 ('id', 'statNormal')
+2026-11-22 09:52:17,918 - INFO - tools - 等待元素可见：('id', 'statAbnormal')
+2026-11-22 09:52:17,919 - INFO - tools - 定位元素成功 ('id', 'statAbnormal')
+.
+
+======================== 7 passed in 271.18s (0:04:31) ========================

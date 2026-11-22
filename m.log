@@ -1,0 +1,187 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 4 items
+
+script\test_19_p4_exception.py 2026-11-22 09:45:23,478 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:45:23,479 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:45:23,520 - INFO - tools - 输入内容：admin
+2026-11-22 09:45:23,532 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:45:23,532 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:45:23,566 - INFO - tools - 输入内容：123456
+2026-11-22 09:45:23,577 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:45:23,602 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:45:24,126 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:45:26,304 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td]")
+.2026-11-22 09:45:31,245 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:45:31,246 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:45:31,288 - INFO - tools - 输入内容：admin
+2026-11-22 09:45:31,299 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:45:31,299 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:45:31,333 - INFO - tools - 输入内容：123456
+2026-11-22 09:45:31,345 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:45:31,368 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:45:31,888 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:45:33,984 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='514']]//button[contains(.,'处理')]")
+2026-11-22 09:45:33,984 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='514']]//button[contains(.,'处理')]")
+2026-11-22 09:45:34,546 - INFO - tools - 等待元素可见：('id', 'procStatus')
+2026-11-22 09:45:34,546 - INFO - tools - 定位元素成功 ('id', 'procStatus')
+2026-11-22 09:45:34,574 - INFO - tools - 等待元素可见：('id', 'procResult')
+2026-11-22 09:45:34,574 - INFO - tools - 定位元素成功 ('id', 'procResult')
+2026-11-22 09:45:34,619 - INFO - tools - 等待元素可点击：('id', 'procSubmit')
+2026-11-22 09:45:34,639 - INFO - tools - 点击元素 ('id', 'procSubmit')
+2026-11-22 09:45:36,186 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:45:37,405 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_m2_process_via_ui_updates_db_1795311937.png
+F2026-11-22 09:45:41,060 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:45:41,060 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:45:41,107 - INFO - tools - 输入内容：admin
+2026-11-22 09:45:41,120 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:45:41,120 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:45:41,159 - INFO - tools - 输入内容：123456
+2026-11-22 09:45:41,173 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:45:41,200 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:45:41,721 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:45:43,937 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='515']]//button[contains(.,'处理')]")
+2026-11-22 09:45:43,937 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='515']]//button[contains(.,'处理')]")
+2026-11-22 09:45:44,001 - INFO - tools - 等待元素可见：('id', 'procStatus')
+2026-11-22 09:45:44,001 - INFO - tools - 定位元素成功 ('id', 'procStatus')
+2026-11-22 09:45:44,029 - INFO - tools - 等待元素可见：('id', 'procResult')
+2026-11-22 09:45:44,029 - INFO - tools - 定位元素成功 ('id', 'procResult')
+2026-11-22 09:45:44,089 - INFO - tools - 等待元素可点击：('id', 'procSubmit')
+2026-11-22 09:45:44,119 - INFO - tools - 点击元素 ('id', 'procSubmit')
+2026-11-22 09:45:45,739 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'刷新')]")
+2026-11-22 09:45:46,954 - INFO - tools - 截图保存：D:\py_all_project\coldchain\img\FAIL_test_m3_dedup_then_realert_after_process_1795311946.png
+F2026-11-22 09:45:50,594 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 09:45:50,594 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 09:45:50,643 - INFO - tools - 输入内容：admin
+2026-11-22 09:45:50,657 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 09:45:50,657 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 09:45:50,696 - INFO - tools - 输入内容：123456
+2026-11-22 09:45:50,709 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 09:45:50,735 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 09:45:51,258 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 09:45:51,756 - INFO - tools - 等待元素可点击：('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:45:51,835 - INFO - tools - 点击元素 ('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:45:51,843 - INFO - tools - 等待元素可见：('id', 'abnormalModal')
+2026-11-22 09:45:51,843 - INFO - tools - 定位元素成功 ('id', 'abnormalModal')
+2026-11-22 09:45:51,851 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:51,852 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:51,864 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:51,864 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:51,877 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:51,877 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,094 - INFO - tools - 等待元素可点击：('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:45:52,131 - INFO - tools - 点击元素 ('xpath', "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]")
+2026-11-22 09:45:52,140 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,140 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card temp')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,150 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,150 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card humidity')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,161 - INFO - tools - 等待元素可见：('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+2026-11-22 09:45:52,161 - INFO - tools - 定位元素成功 ('xpath', "//div[contains(@class,'mini-stat-card both')]/div[contains(@class,'mini-stat-value')]")
+.
+
+================================== FAILURES ===================================
+E   selenium.common.exceptions.ElementClickInterceptedException: Message: element click intercepted: Element <button class="btn btn-secondary" onclick="loadList()">...</button> is not clickable at point (327, 25). Other element would receive the click: <div style="position: fixed; top: 20px; right: 20px; padding: 14px 20px; background: rgb(232, 245, 238); border-left: 4px solid rgb(39, 103, 73); border-radius: 8px; z-index: 9999; font-size: 15px; font-weight: 500; color: rgb(39, 103, 73); min-width: 200px;">...</div>
+      (Session info: chrome=157.0.8103.80); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception
+    Stacktrace:
+    Symbols not available. Dumping unresolved backtrace:
+    	(No symbol) [0x7ff6c096d655]
+    	(No symbol) [0x7ff6c0864790]
+    	(No symbol) [0x7ff6c06d2fb3]
+    	(No symbol) [0x7ff6c0f1c0d2]
+    	(No symbol) [0x7ff6c0f1a6f3]
+    	(No symbol) [0x7ff6c0f18647]
+    	(No symbol) [0x7ff6c0f17dce]
+    	(No symbol) [0x7ff6c0f0c9fa]
+    	(No symbol) [0x7ff6c0f290da]
+    	(No symbol) [0x7ff6c0f0c439]
+    	(No symbol) [0x7ff6c0f0c3d0]
+    	(No symbol) [0x7ff6c0706bf1]
+    	(No symbol) [0x7ff6c06ec109]
+    	(No symbol) [0x7ff6c06ed433]
+    	(No symbol) [0x7ff6c0e07041]
+    	(No symbol) [0x7ff6c0e25c76]
+    	(No symbol) [0x7ff6c0e1c340]
+    	(No symbol) [0x7ff6c0a9c9be]
+    	(No symbol) [0x7ff6c0872fa5]
+    	(No symbol) [0x7ff6c086e2d4]
+    	(No symbol) [0x7ff6c086e464]
+    	(No symbol) [0x7ff6c085731c]
+    	(No symbol) [0x7ffb3b4f259d]
+    	(No symbol) [0x7ffb3c44af38]
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='514']]//button[contains(.,'处理')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='514']]//button[contains(.,'处理')]")
+INFO     tools:tools.py:98 等待元素可见：('id', 'procStatus')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'procStatus')
+INFO     tools:tools.py:98 等待元素可见：('id', 'procResult')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'procResult')
+INFO     tools:tools.py:98 等待元素可点击：('id', 'procSubmit')
+INFO     tools:tools.py:98 点击元素 ('id', 'procSubmit')
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'刷新')]")
+D:\py_all_project\coldchain\.venv\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:232: selenium.common.exceptions.ElementClickInterceptedException: Message: element click intercepted: Element <button class="btn btn-secondary" onclick="loadList()">...</button> is not clickable at point (327, 25). Other element would receive the click: <div style="position: fixed; top: 20px; right: 20px; padding: 14px 20px; background: rgb(232, 245, 238); border-left: 4px solid rgb(39, 103, 73); border-radius: 8px; z-index: 9999; font-size: 15px; font-weight: 500; color: rgb(39, 103, 73); min-width: 200px;">...</div>
+E   selenium.common.exceptions.ElementClickInterceptedException: Message: element click intercepted: Element <button class="btn btn-secondary" onclick="loadList()">...</button> is not clickable at point (327, 25). Other element would receive the click: <div style="position: fixed; top: 20px; right: 20px; padding: 14px 20px; background: rgb(232, 245, 238); border-left: 4px solid rgb(39, 103, 73); border-radius: 8px; z-index: 9999; font-size: 15px; font-weight: 500; color: rgb(39, 103, 73); min-width: 200px; opacity: 0;">...</div>
+      (Session info: chrome=157.0.8103.80); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementclickinterceptedexception
+    Stacktrace:
+    Symbols not available. Dumping unresolved backtrace:
+    	(No symbol) [0x7ff6c096d655]
+    	(No symbol) [0x7ff6c0864790]
+    	(No symbol) [0x7ff6c06d2fb3]
+    	(No symbol) [0x7ff6c0f1c0d2]
+    	(No symbol) [0x7ff6c0f1a6f3]
+    	(No symbol) [0x7ff6c0f18647]
+    	(No symbol) [0x7ff6c0f17dce]
+    	(No symbol) [0x7ff6c0f0c9fa]
+    	(No symbol) [0x7ff6c0f290da]
+    	(No symbol) [0x7ff6c0f0c439]
+    	(No symbol) [0x7ff6c0f0c3d0]
+    	(No symbol) [0x7ff6c0706bf1]
+    	(No symbol) [0x7ff6c06ec109]
+    	(No symbol) [0x7ff6c06ed433]
+    	(No symbol) [0x7ff6c0e07041]
+    	(No symbol) [0x7ff6c0e25c76]
+    	(No symbol) [0x7ff6c0e1c340]
+    	(No symbol) [0x7ff6c0a9c9be]
+    	(No symbol) [0x7ff6c0872fa5]
+    	(No symbol) [0x7ff6c086e2d4]
+    	(No symbol) [0x7ff6c086e464]
+    	(No symbol) [0x7ff6c085731c]
+    	(No symbol) [0x7ffb3b4f259d]
+    	(No symbol) [0x7ffb3c44af38]
+----------------------------- Captured log setup ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('id', 'username')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'username')
+INFO     tools:tools.py:98 输入内容：admin
+INFO     tools:tools.py:98 等待元素可见：('id', 'password')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'password')
+INFO     tools:tools.py:98 输入内容：123456
+INFO     tools:tools.py:98 等待元素可点击：('class name', 'login-btn')
+INFO     tools:tools.py:98 点击元素 ('class name', 'login-btn')
+INFO     tools:tools.py:98 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+------------------------------ Captured log call ------------------------------
+INFO     tools:tools.py:98 等待元素可见：('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='515']]//button[contains(.,'处理')]")
+INFO     tools:tools.py:98 定位元素成功 ('xpath', "//tbody[@id='exceptionBody']/tr[td[1][normalize-space(.)='515']]//button[contains(.,'处理')]")
+INFO     tools:tools.py:98 等待元素可见：('id', 'procStatus')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'procStatus')
+INFO     tools:tools.py:98 等待元素可见：('id', 'procResult')
+INFO     tools:tools.py:98 定位元素成功 ('id', 'procResult')
+INFO     tools:tools.py:98 等待元素可点击：('id', 'procSubmit')
+INFO     tools:tools.py:98 点击元素 ('id', 'procSubmit')
+INFO     tools:tools.py:98 等待元素可点击：('xpath', "//button[contains(.,'刷新')]")
+D:\py_all_project\coldchain\.venv\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:232: selenium.common.exceptions.ElementClickInterceptedException: Message: element click intercepted: Element <button class="btn btn-secondary" onclick="loadList()">...</button> is not clickable at point (327, 25). Other element would receive the click: <div style="position: fixed; top: 20px; right: 20px; padding: 14px 20px; background: rgb(232, 245, 238); border-left: 4px solid rgb(39, 103, 73); border-radius: 8px; z-index: 9999; font-size: 15px; font-weight: 500; color: rgb(39, 103, 73); min-width: 200px; opacity: 0;">...</div>
+=========================== short test summary info ===========================
+FAILED script/test_19_p4_exception.py::test_m2_process_via_ui_updates_db - se...
+FAILED script/test_19_p4_exception.py::test_m3_dedup_then_realert_after_process
+======================== 2 failed, 2 passed in 32.73s =========================

@@ -71,6 +71,11 @@ class BackendTemperature(BasePage):
         el = self.findElement(self.STAT_ABNORMAL)
         return int((el.text or "0").strip() or 0)
 
+    def get_stat_normal(self):
+        """读取顶部'正常记录'统计数值（P4 N1 统计对账用）"""
+        el = self.findElement((By.ID, "statNormal"))
+        return int((el.text or "0").strip() or 0)
+
     def click_abnormal_analysis(self):
         """点击'异常记录'统计卡片打开异常分析弹窗"""
         self.click((By.XPATH, "//div[contains(@class,'stat-card')][.//*[@id='statAbnormal']]"))
