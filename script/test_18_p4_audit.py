@@ -52,9 +52,10 @@ DEFAULT_WINDOW_SQL = "create_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)"
 
 
 def test_l1_operator_filter_matches_db(bk_admin):
-    """L1 按操作人过滤：同时间窗口内页面行数 == DB 该操作人数；抽样行操作人全等。
-    口径说明：RQ-06① 落地后页面默认近 7 天，DB 对账必须同窗口（否则 7 天后
-    旧记录移出窗口会造成假失败——断言口径必须与页面口径一致）"""
+    """L1 按操作人过滤：同时间窗口内页面行数与 DB 该操作人数对账；抽样行操作人全等。
+    口径说明：RQ-06① 落地后页面默认近 7 天，DB 对账必须同窗口；RQ-07 后审计页改
+    真分页（20 条/页），行数对账口径 = 首页行数 == min(20, DB total)，
+    总数对账读分页条「共 N 条」与 DB 比对（翻页累加不稳定，以服务端 total 为准）"""
     page = BkAuditPage(bk_admin)
     page.open_url()
 
@@ -63,17 +64,26 @@ def test_l1_operator_filter_matches_db(bk_admin):
     n_ui = _wait_rows_stable(bk_admin)
     n_db = q1("select count(*) c from sys_audit_log where operator='dispatcher1' and "
               + DEFAULT_WINDOW_SQL)["c"]
-    assert n_ui == n_db, "操作人过滤行数不符（近7天窗口）: UI=%d DB=%d" % (n_ui, n_db)
+    # 真分页口径：首页渲染 min(20, total) 行
+    assert n_ui == min(20, n_db), \
+        "操作人过滤首页行数不符（近7天窗口）: UI=%d DB=%d" % (n_ui, n_db)
     ops = {r["operator"] for r in page.row_records(limit=100)}
     assert ops <= {"dispatcher1"}, "页面混入其他操作人: %s" % ops
 
-    # ② admin（窗口内仍有大量数据）：行数与 DB 对齐 + 抽样操作人全为 admin
+    # ② admin（窗口内仍有大量数据）：首页行数 = 每页上限 + 分页条总数与 DB 对齐（容差 5）
     page.search(operator="admin")
     n_ui2 = _wait_rows_stable(bk_admin)
     n_db2 = q1("select count(*) c from sys_audit_log where operator='admin' and "
                + DEFAULT_WINDOW_SQL)["c"]
-    # 两次查询之间可能新增审计（页面加载本身是 GET 不记账），允许 5 条容差
-    assert abs(n_ui2 - n_db2) <= 5, "admin 行数偏差过大: UI=%d DB=%d" % (n_ui2, n_db2)
+    assert n_ui2 == 20, "admin 首页应渲染满 20 条（真分页）: UI=%d" % n_ui2
+    # 分页条 total 与 DB 对账（两次查询之间可能新增审计，允许 5 条容差）
+    total_txt = bk_admin.execute_script(
+        "return (document.getElementById('auditPageInfo')||{}).textContent || ''")
+    import re as _re
+    m = _re.search(r'共 (\d+) 条', total_txt or '')
+    assert m, "分页条未渲染总数: %r" % total_txt
+    assert abs(int(m.group(1)) - n_db2) <= 5, \
+        "分页条总数与 DB 不符: pagebar=%s DB=%d" % (m.group(1), n_db2)
     sample = page.row_records(limit=20)
     assert sample and all(r["operator"] == "admin" for r in sample), \
         "admin 检索混入其他操作人: %s" % {r["operator"] for r in sample}
