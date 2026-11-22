@@ -41,7 +41,18 @@ class BkUserPage(BasePage):
 
     def delete_user(self, username):
         """点击指定用户卡片删除按钮，并在页面内确认弹层点确认。返回 toast 文本。
-        user.html 为卡片布局（user-card），username 显示为 @username"""
+        user.html 为卡片布局（user-card），username 显示为 @username
+
+        2026-11-22 修正：F-05 之后用户列表是**服务端分页**（pageSize=10），
+        新用户一旦不落在第 1 页，卡片根本不渲染，XPath 必然 10s 超时
+        （实测 17 个用户时新用户在第 2 页 → H2 失败）。
+        所以先用页面搜索框按用户名收窄，再定位卡片，与用户总数无关。
+        """
+        box = self.findElement((By.ID, "searchKey"))
+        box.clear()
+        box.send_keys(username)
+        self.findElement((By.XPATH, "//button[contains(text(),'查询')]")).click()
+        time.sleep(1.5)
         card = self.findElement((By.XPATH,
             "//div[contains(@class,'user-card')][.//span[contains(.,'@%s ')]]" % username))
         btn = card.find_element(By.XPATH, ".//button[contains(@onclick,'deleteUser')]")

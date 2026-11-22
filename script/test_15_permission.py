@@ -120,11 +120,18 @@ def test_g4_role_permission_change_effective(bk_admin):
 
 
 def test_g5_expired_session_guides_relogin(bk):
-    """G5 会话过期后数据接口 → 401 拒绝（页面骨架仍渲染，无 500 白屏）。
-    修正说明：goods.html 为静态骨架+fetch，无自动跳登录逻辑——预期对齐为「接口 401、页面不崩」。"""
+    """G5 会话过期后直达受限页 → 接口 401 且页面被送回 login.html（BUG-126 修复后口径）。
+
+    历史说明：BUG-126 修复前 auth.js 的 apply() 在 cached 为空时直接 return，
+    三条守卫全不执行，页面停在原地址渲染空壳（导航齐全、按钮可点），
+    当时的预期被"对齐"成「接口 401、页面不崩」——那其实是在将就缺陷。
+    修复后恢复本用例的原始意图：会话不可用应引导重新登录。
+    """
     bk.delete_all_cookies()
     bk.get("http://localhost:8084/goods.html")
-    time.sleep(2)
+    time.sleep(2.5)
+    assert bk.current_url.split("/")[-1].split("?")[0] == "login.html", \
+        "会话过期直达 goods.html 应被送回 login.html，实际停在 %s" % bk.current_url
     r = bk.execute_script("""
         return fetch('/goods/list', {credentials:'include'}).then(r2 => r2.json())
             .then(j => JSON.stringify({code: j.code, msg: j.msg}));
