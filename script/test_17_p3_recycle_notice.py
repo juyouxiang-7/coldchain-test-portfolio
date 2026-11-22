@@ -6,7 +6,7 @@ J 组依据（BUG-115 链，源码事实）：
   - supplier 删除拦截：被采购单引用时抛「该供应商被【N】张采购订单引用，无法删除」
   - /recycle/list 仅实现 supplier/goods 两类；restore 端点在
   - ⚠️ J3（彻底删除）未落用例：回收站无 purge 端点（RecycleController 仅
-    list/restore）——不可达路径，转 RQ-03 需求确认项
+    list/restore）——不可达路径，转 RQ-05 需求确认项
 
 K 组依据（notice-badge.js）：
   - 徽标数 = /notice/unread-count 的 data.count，页面加载 mount() 时拉取 + 30s 轮询

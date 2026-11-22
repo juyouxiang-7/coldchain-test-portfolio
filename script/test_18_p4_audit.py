@@ -5,7 +5,7 @@ L1 操作人精确过滤与 DB 勾稽（P1）
 L3 检索空结果空态（P2）
 ⚠️ L2（按时间范围检索、边界含头含尾）未落用例：audit.html 无时间范围控件，
    后端 /audit/list 仅 operator + endpoint 两参数 —— 不可达路径，按裁决惯例
-   转 RQ-04 需求确认项（审计检索是否需要时间范围由产品裁决）。
+   转 RQ-06 需求确认项（审计检索是否需要时间范围由产品裁决）。
 
 数据现状（2026-11-22）：sys_audit_log operator 分布 admin 8409 / dispatcher1 16 /
 dispatcher2 8；审计页 @RequirePermission system:manage，仅 admin 可访问。

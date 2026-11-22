@@ -4,7 +4,7 @@
 N1 统计卡（正常/异常记录）与 DB 该任务 status 分布精确对账（P1，数错账最贵）
 ⚠️ N2（统计页时间范围切换口径一致）未落用例：temperature.html 统计卡无时间范围
    控件（口径为「页面显示任务范围内的全部温度记录」，无时间维度）——不可达，
-   与 L2 合并转 RQ-04（报表/统计是否需要时间维度由产品裁决）。
+   与 L2 合并转 RQ-06（报表/统计是否需要时间维度由产品裁决）。
 
 口径（源码 temperature.html renderAllMatrices）：
   statNormal = displayTasks 范围内 status=1 记录数
