@@ -20,6 +20,8 @@ class BkAuditPage(BasePage):
     URL = BASE_URL + "audit.html"
 
     F_OPERATOR = (By.ID, "fOperator")
+    F_START = (By.ID, "fStart")   # RQ-06① 时间范围控件
+    F_END = (By.ID, "fEnd")
     F_ENDPOINT = (By.ID, "fEndpoint")
     QUERY_BTN = (By.XPATH, "//button[contains(.,'查询')]")
     RESET_BTN = (By.XPATH, "//button[contains(.,'重置')]")
@@ -29,6 +31,18 @@ class BkAuditPage(BasePage):
     def open_url(self):
         self.driver.get(self.URL)
         time.sleep(1.5)
+
+    def set_time_range(self, start, end):
+        """设置时间范围（yyyy-MM-dd）。date input 用 JS 赋值 + 触发 change，
+        规避 send_keys 在某些 Chrome 版本对 date 控件的兼容问题"""
+        for el_id, val in (("fStart", start), ("fEnd", end)):
+            self.driver.execute_script(
+                "var el=document.getElementById(arguments[0]);"
+                "el.value=arguments[1];"
+                "el.dispatchEvent(new Event('input',{bubbles:true}));"
+                "el.dispatchEvent(new Event('change',{bubbles:true}));",
+                el_id, val)
+        time.sleep(0.2)
 
     def search(self, operator="", endpoint=""):
         """设置筛选条件并查询（清空后输入，避免上次条件残留）"""
@@ -43,10 +57,19 @@ class BkAuditPage(BasePage):
         self.click(self.QUERY_BTN)
         time.sleep(1.2)
 
-    def row_records(self):
-        """返回每行 dict：id/operator/endpoint/method/code"""
+    def row_count(self):
+        """JS 快速读行数（避免 XPath 全量遍历，8409 行场景快一个量级）"""
+        return self.driver.execute_script(
+            "return document.querySelectorAll('#auditBody tr td').length"
+            " ? document.querySelectorAll('#auditBody tr').length : 0")
+
+    def row_records(self, limit=None):
+        """返回每行 dict：id/operator/endpoint/method/code；limit 只读前 N 行"""
         out = []
-        for tr in self.findElements(self.ROWS):
+        rows = self.findElements(self.ROWS)
+        if limit:
+            rows = rows[:limit]
+        for tr in rows:
             tds = tr.find_elements(By.TAG_NAME, "td")
             if len(tds) < 7:
                 continue

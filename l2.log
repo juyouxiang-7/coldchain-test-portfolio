@@ -1,0 +1,66 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\py_all_project\coldchain
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collected 3 items
+
+script\test_18_p4_audit.py 2026-11-22 10:01:45,580 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:01:45,580 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:01:45,626 - INFO - tools - 输入内容：admin
+2026-11-22 10:01:45,637 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:01:45,637 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:01:45,674 - INFO - tools - 输入内容：123456
+2026-11-22 10:01:45,687 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:01:45,713 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:01:46,237 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:01:48,295 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 10:01:48,295 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 10:01:48,557 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 10:01:48,557 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 10:01:48,591 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:01:48,656 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:01:50,397 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']/tr[td]")
+2026-11-22 10:01:50,771 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 10:01:50,771 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 10:01:50,860 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 10:01:50,860 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 10:01:50,894 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:01:50,918 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:01:53,577 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']/tr[td]")
+.2026-11-22 10:05:32,294 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:05:32,294 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:05:32,336 - INFO - tools - 输入内容：admin
+2026-11-22 10:05:32,346 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:05:32,346 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:05:32,378 - INFO - tools - 输入内容：123456
+2026-11-22 10:05:32,391 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:05:32,417 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:05:32,942 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:05:35,439 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 10:05:35,439 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 10:05:35,740 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 10:05:35,740 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 10:05:35,777 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:05:35,836 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:05:37,043 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']/tr[td]")
+.2026-11-22 10:05:40,742 - INFO - tools - 等待元素可见：('id', 'username')
+2026-11-22 10:05:40,742 - INFO - tools - 定位元素成功 ('id', 'username')
+2026-11-22 10:05:40,784 - INFO - tools - 输入内容：admin
+2026-11-22 10:05:40,794 - INFO - tools - 等待元素可见：('id', 'password')
+2026-11-22 10:05:40,794 - INFO - tools - 定位元素成功 ('id', 'password')
+2026-11-22 10:05:40,826 - INFO - tools - 输入内容：123456
+2026-11-22 10:05:40,838 - INFO - tools - 等待元素可点击：('class name', 'login-btn')
+2026-11-22 10:05:40,863 - INFO - tools - 点击元素 ('class name', 'login-btn')
+2026-11-22 10:05:41,389 - INFO - tools - 元素 ('xpath', "//*[text()=' 退出登录 ']") 中出现文本：退出登录
+2026-11-22 10:05:43,363 - INFO - tools - 等待元素可见：('id', 'fOperator')
+2026-11-22 10:05:43,363 - INFO - tools - 定位元素成功 ('id', 'fOperator')
+2026-11-22 10:05:43,622 - INFO - tools - 等待元素可见：('id', 'fEndpoint')
+2026-11-22 10:05:43,622 - INFO - tools - 定位元素成功 ('id', 'fEndpoint')
+2026-11-22 10:05:43,658 - INFO - tools - 等待元素可点击：('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:05:43,720 - INFO - tools - 点击元素 ('xpath', "//button[contains(.,'查询')]")
+2026-11-22 10:05:44,931 - INFO - tools - 等待元素可见：('xpath', "//tbody[@id='auditBody']//td[contains(.,'暂无审计记录')]")
+2026-11-22 10:05:44,931 - INFO - tools - 定位元素成功 ('xpath', "//tbody[@id='auditBody']//td[contains(.,'暂无审计记录')]")
+.
+
+======================== 3 passed in 243.18s (0:04:03) ========================

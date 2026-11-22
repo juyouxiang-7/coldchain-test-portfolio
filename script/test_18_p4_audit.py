@@ -2,10 +2,11 @@
 """P4 · L 组：审计检索（audit.html，F-06 审计可信度面）
 
 L1 操作人精确过滤与 DB 勾稽（P1）
+L2 按时间范围检索、边界含头含尾（P1）—— RQ-06① 已落地（2026-11-22）：
+   后端 /audit/list 加 startTime/endTime（endTime 侧 +1 天做半开区间，含头含尾），
+   前端加日期控件 + 默认近 7 天（同时解决全表 8409 条渲染慢的性能痛点）
 L3 检索空结果空态（P2）
-⚠️ L2（按时间范围检索、边界含头含尾）未落用例：audit.html 无时间范围控件，
-   后端 /audit/list 仅 operator + endpoint 两参数 —— 不可达路径，按裁决惯例
-   转 RQ-06 需求确认项（审计检索是否需要时间范围由产品裁决）。
+RQ-06 剩余部分：温度统计卡时间口径（N2 来源）仍需产品先定口径，未落地。
 
 数据现状（2026-11-22）：sys_audit_log operator 分布 admin 8409 / dispatcher1 16 /
 dispatcher2 8；审计页 @RequirePermission system:manage，仅 admin 可访问。
@@ -29,40 +30,94 @@ def bk_admin(m_driver):
     return m_driver
 
 
-def _wait_rows_stable(driver, timeout=25):
-    """等 tbody 行数连续 2 次采样一致（8409 行 DOM 拼装需要时间）"""
+def _wait_rows_stable(driver, timeout=40):
+    """等 tbody 行数连续 2 次采样一致（JS 计数，避免 XPath 全量遍历的开销）"""
     last = -1
-    for _ in range(int(timeout / 0.5)):
-        n = len(driver.find_elements(By.XPATH, "//tbody[@id='auditBody']/tr[td]"))
-        if n == last and n > 0:
+    for _ in range(int(timeout / 0.4)):
+        n = driver.execute_script(
+            "return document.querySelectorAll('#auditBody tr').length")
+        # 空表时 rows 可能只有占位行（空态 td），用 td 数判断
+        n_td = driver.execute_script(
+            "return document.querySelectorAll('#auditBody tr td').length")
+        n = n if n_td and n > 0 else 0
+        if n == last and n >= 0:
             return n
         last = n
-        time.sleep(0.5)
-    return last
+        time.sleep(0.4)
+    return max(last, 0)
+
+
+# 页面默认时间窗口 = 近 7 天（含今天），与前端 applyDefaultRange 同口径
+DEFAULT_WINDOW_SQL = "create_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)"
 
 
 def test_l1_operator_filter_matches_db(bk_admin):
-    """L1 按操作人过滤：页面行数 == DB 该操作人总数；抽样行操作人全等"""
+    """L1 按操作人过滤：同时间窗口内页面行数 == DB 该操作人数；抽样行操作人全等。
+    口径说明：RQ-06① 落地后页面默认近 7 天，DB 对账必须同窗口（否则 7 天后
+    旧记录移出窗口会造成假失败——断言口径必须与页面口径一致）"""
     page = BkAuditPage(bk_admin)
     page.open_url()
 
-    # ① dispatcher1（16 条，区分度最好：若过滤失效会混入 admin 8400+ 行）
+    # ① dispatcher1：区分度最好（若过滤失效会混入 admin 数据）
     page.search(operator="dispatcher1")
     n_ui = _wait_rows_stable(bk_admin)
-    n_db = q1("select count(*) c from sys_audit_log where operator='dispatcher1'")["c"]
-    assert n_ui == n_db, "操作人过滤行数不符: UI=%d DB=%d" % (n_ui, n_db)
-    ops = {r["operator"] for r in page.row_records()}
-    assert ops == {"dispatcher1"}, "页面混入其他操作人: %s" % ops
+    n_db = q1("select count(*) c from sys_audit_log where operator='dispatcher1' and "
+              + DEFAULT_WINDOW_SQL)["c"]
+    assert n_ui == n_db, "操作人过滤行数不符（近7天窗口）: UI=%d DB=%d" % (n_ui, n_db)
+    ops = {r["operator"] for r in page.row_records(limit=100)}
+    assert ops <= {"dispatcher1"}, "页面混入其他操作人: %s" % ops
 
-    # ② admin（大数据量）：行数与 DB 对齐 + 前 20 行操作人全为 admin
+    # ② admin（窗口内仍有大量数据）：行数与 DB 对齐 + 抽样操作人全为 admin
     page.search(operator="admin")
     n_ui2 = _wait_rows_stable(bk_admin)
-    n_db2 = q1("select count(*) c from sys_audit_log where operator='admin'")["c"]
+    n_db2 = q1("select count(*) c from sys_audit_log where operator='admin' and "
+               + DEFAULT_WINDOW_SQL)["c"]
     # 两次查询之间可能新增审计（页面加载本身是 GET 不记账），允许 5 条容差
     assert abs(n_ui2 - n_db2) <= 5, "admin 行数偏差过大: UI=%d DB=%d" % (n_ui2, n_db2)
-    sample = page.row_records()[:20]
+    sample = page.row_records(limit=20)
     assert sample and all(r["operator"] == "admin" for r in sample), \
         "admin 检索混入其他操作人: %s" % {r["operator"] for r in sample}
+
+
+@pytest.fixture
+def audit_time_seeds():
+    """插 5 条边界审计（operator=uiseedl2，围绕昨日构造），finally 清理：
+    前日 23:59:59（外）· 当日 00:00:00（头）· 12:00:00（中）· 23:59:59（尾）· 后日 00:00:00（外）"""
+    from datetime import date, timedelta
+    from script.h5_helper import ex
+    op = "uiseedl2"
+    d = (date.today() - timedelta(days=1)).isoformat()      # 昨天
+    prev = (date.today() - timedelta(days=2)).isoformat()
+    nxt = date.today().isoformat()
+    ex("delete from sys_audit_log where operator=%s", (op,))
+    seeds = [(prev + " 23:59:59", "前日边界外"),
+             (d + " 00:00:00", "当日头部"),
+             (d + " 12:00:00", "当日中间"),
+             (d + " 23:59:59", "当日尾部"),
+             (nxt + " 00:00:00", "后日边界外")]
+    for ts, tag in seeds:
+        ex("""insert into sys_audit_log(operator, endpoint, http_method, params_digest,
+              result_code, create_time) values (%s, %s, 'POST', 'seed', 200, %s)""",
+           (op, "/uiseed/" + tag, ts))
+    yield op, d
+    ex("delete from sys_audit_log where operator=%s", (op,))
+
+
+def test_l2_time_range_inclusive_boundaries(bk_admin, audit_time_seeds):
+    """L2 时间范围检索含头含尾：start=end=昨日 → 命中 00:00:00/12:00:00/23:59:59，
+    不含前日 23:59:59 与后日 00:00:00（RQ-06① 回归面）"""
+    op, d = audit_time_seeds
+    page = BkAuditPage(bk_admin)
+    page.open_url()
+    # 填入边界日期（start=end=昨日）后查询
+    page.set_time_range(d, d)
+    page.search(operator=op)
+
+    recs = page.row_records()
+    assert len(recs) == 3, "单日查询应命中 3 条（含头含尾），实际 %d 条: %s" % (
+        len(recs), [r["endpoint"] for r in recs])
+    tags = {r["endpoint"].split("/")[-1] for r in recs}
+    assert tags == {"当日头部", "当日中间", "当日尾部"}, "命中集合不符: %s" % tags
 
 
 def test_l3_audit_empty_state(bk_admin):

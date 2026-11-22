@@ -218,4 +218,4 @@
 |---|---|---|---|---|
 | RQ-04 | 列表分页缺失 | I1~I4（4 条） | purchase/customs/trace 三页全量渲染，`/xxx/list` 无 page/size 参数（现数据量 order 546 / temp 500+，暂不卡） | 待产品裁决 |
 | RQ-05 | 回收站无彻底删除 | J3（1 条） | `/recycle` 仅 list/restore，无 purge 端点；物理清理无入口 | 待产品裁决 |
-| RQ-06 | 报表/审计无时间维度 | L2 + N2（2 条） | `/audit/list` 仅 operator+endpoint（全表 8409 条，前端全量渲染约 3 分钟）；温度统计卡无时间口径开关 | 待产品裁决（audit 部分建议优先做，兼解性能） |
+| RQ-06 | 报表/审计无时间维度 | L2 + N2（2 条） | **①audit 部分已落地（2026-11-22）**：`/audit/list` 加 startTime/endTime（含头含尾），前端默认近 7 天，L2 转 PASS；②温度统计卡时间口径仍需产品先定「记录时间 vs 任务创建时间」 | ①已完成 ②待产品定口径 |
