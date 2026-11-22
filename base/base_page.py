@@ -188,6 +188,35 @@ class BasePage:
             "uploadThroughput": -1,
         })
 
+    # ========== 瞬时提示读取 ==========
+    def read_toast(self, locator, timeout=10, interval=0.2):
+        """观察窗口读取 toast：窗口内持续采样，返回最后一次观察到的文本。
+
+        为什么不用 findElement：它带 10s 显式等待且定位失败会截图，轮询时会在
+        「提示尚未出现 / 已消失」阶段反复空等并刷日志；这里直接 find_elements
+        取当前值（框架未开隐式等待，调用立即返回）。
+
+        为什么不用「首次命中即返回」：toast 由 JS 动态创建、2.5s 后移除，操作
+        前后可能多条并存——上一步「添加成功」还没消失就触发下一步操作时，首
+        命中必然抢读到旧文案（2026-11-22 全量回归 test_04、test_03 均踩过）。
+        取窗口内最后一次观察值 = 最新一条提示。
+
+        新页面一律复用本方法，不要在页面对象里另写轮询。
+        """
+        import time as _time
+        end = _time.time() + timeout
+        last = ""
+        while _time.time() < end:
+            for ele in self.driver.find_elements(*locator):
+                try:
+                    t = (ele.text or "").strip()
+                except Exception:
+                    continue
+                if t:
+                    last = t
+            _time.sleep(interval)
+        return last
+
     # ========== 断言辅助 ==========
     def isElementExist(self, locator):
         try:

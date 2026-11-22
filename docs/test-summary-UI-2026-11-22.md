@@ -27,6 +27,8 @@
 
 失败用例 `test_04::test_full_chain_with_customs`：断言读到上一步「添加成功」的残留 toast，而 DB 显示 `customs_status` 已由 0→1。修复 = `bk_customs_page.get_toast()` 改观察窗口 + 编辑前等旧提示消失。**非产品缺陷。**
 
+后续同类收口（同日 11:48）：抽出 `BasePage.read_toast()` 公共方法，`bk_task_page` 迁移过去（它是静态扫描下唯一「首命中 + 多段连续读」的页面），调用方 test_02/04/05 复验 **16/16 通过**（11m37s）。
+
 ## 三、本轮产出
 
 ### 产品缺陷（3 个，均已修复并回归）
@@ -58,7 +60,7 @@
 
 | 项 | 说明 | 建议 |
 |---|---|---|
-| TD-02 toast 抢读 | 8 个 page 仍为「首命中」get_toast（role/route/supplier/task/trace/user + H5 四页） | 改到哪个 page 就顺手统一成观察窗口，不单独发起重构 |
+| TD-02 toast 抢读（主暴露点已收口） | `BasePage.read_toast()` 提供统一观察窗口；`bk_task_page` 已迁移（调用方 test_02/04/05 回归 16/16）。剩余 6 个 page 仍首命中（role/route/supplier/trace/user + H5 四页），静态扫描无「连续两次读 toast」场景 → 潜在低风险 | 新页面一律用 `read_toast`；老页面改到才迁移，不单独重构 |
 | 移动端兼容 | 仅覆盖 430×930 一档，未做真机/多分辨率 | 单独立项 |
 | 未覆盖页面 | goods/warehouse/node/import（功能薄）、m/customs（页面薄，后端已覆盖） | 有业务关注点时再补 |
 | 逻辑关联校验 | 报关单→订单、轨迹→任务 无 DB 外键，属 TD-01 | 业务层校验补齐 |

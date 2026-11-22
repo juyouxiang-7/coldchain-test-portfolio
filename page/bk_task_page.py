@@ -189,18 +189,9 @@ class BackendTask(BasePage):
 
     # ================= 提示读取 =================
     def get_toast(self, timeout=10):
+        """读取系统提示文案：委托 base 观察窗口实现，返回最新一条。
+
+        原先「首次命中即返回」会抢读到上一步残留提示（同一任务连续操作场景
+        概率高），2026-11-22 收口 TD-02 时统一到 BasePage.read_toast。
         """
-        读取系统提示文案：轮询直到文本非空
-        （toast 出现有渲染时序，直接读会偶发空字符串）
-        """
-        import time as _time
-        end = _time.time() + timeout
-        while _time.time() < end:
-            try:
-                t = self.findElement(self.TOAST_MSG).text.strip()
-                if t:
-                    return t
-            except Exception:
-                pass
-            _time.sleep(0.2)
-        return ""
+        return self.read_toast(self.TOAST_MSG, timeout=timeout)
