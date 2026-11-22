@@ -5,3 +5,4 @@ report/
 *.pyc
 .DS_Store
 demo_archive/
+*.log

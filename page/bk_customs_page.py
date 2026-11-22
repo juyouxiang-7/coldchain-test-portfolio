@@ -285,14 +285,22 @@ class BackendCustoms(BasePage):
 
     # ================= 提示读取 =================
     def get_toast(self, timeout=10):
-        """轮询读取 toast 文本（渲染有时序）"""
+        """轮询读取 toast：持续观察整个窗口期，返回最后一次观察到的文本。
+
+        toast 由 JS 动态创建、2.5s 后自动移除，操作前后可能多条并存
+        （"新增通关"的「添加成功」未消失时触发「编辑→保存」，首次命中即
+        返回会抢读到上一步的残留提示）。2026-11-22 全量回归 test_04
+        三跳链路即因此误判为「修改通关状态失败」，故与采购页统一改为
+        观察窗口模式（取窗口内最后一次观察值 = 最新一条提示）。
+        """
         end = _time.time() + timeout
+        last = ""
         while _time.time() < end:
             try:
                 t = self.findElement(self.TOAST_MSG).text.strip()
                 if t:
-                    return t
+                    last = t
             except Exception:
                 pass
             _time.sleep(0.2)
-        return ""
+        return last
