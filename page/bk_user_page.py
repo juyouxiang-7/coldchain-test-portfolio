@@ -72,3 +72,15 @@ class BkUserPage(BasePage):
         time.sleep(0.8)
         self.waitForElementVisible(self.TOAST)
         return self.get_toast()
+
+    def submit_modal(self):
+        """点新增弹窗的保存按钮：先滚到视口中心再 JS 点击。
+
+        2026-11-23 结项回归实测：弹窗含「角色说明」整块，在 1366×768 一类视口下
+        底部按钮落在视口边缘 → Selenium 原生 click 抛 ElementClickInterceptedException
+        （元素中心点 (386,768) 恰在视口外）。窗口尺寸依赖 --start-maximized 的实际屏幕，
+        不同机器不一致，所以这里不靠调窗口解决，直接滚动后点击。
+        """
+        el = self.driver.find_element(By.ID, "modalSubmitBtn")
+        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+        self.driver.execute_script("arguments[0].click();", el)

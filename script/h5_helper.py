@@ -133,7 +133,10 @@ def seed_task(cargo_suffix="牛奶", driver_id=None, vehicle_id=None, status=Non
         "routeId": route, "vehicleId": v, "driverId": d,
         "cargoType": "%s%s" % (SEED_TAG, cargo_suffix), "requireTemp": 4,
         "planStartTime": "2026-11-25T08:00:00", "planEndTime": "2026-11-26T08:00:00",
-        "remark": tag, "orderNo": order_no or ""}, timeout=10)
+        # orderNo 必须传 null 而不是 ""：前端 task.html 提交的是 `form.orderNo || null`，
+        # 后端 transitionTask 完成门禁用 `orderNo != null` 判「有无关联订单」（BUG-145），
+        # 空串会被当成「订单存在」→ 到 1→2 时抛「订单无报关单」，与真实前端契约背离。
+        "remark": tag, "orderNo": order_no or None}, timeout=10)
     task = q1("select * from transport_task where remark=%s", (tag,))
     assert task, "任务造数失败: %s" % r.text[:120]
     if status is not None:

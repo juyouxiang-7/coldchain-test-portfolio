@@ -183,7 +183,7 @@ def test_h2_delete_other_ok(bk_admin):
     page.input((By.ID, "modalUsername"), uname)
     page.input((By.ID, "modalRealName"), "H2临时")
     page.input((By.ID, "modalPassword"), "uiseed123")
-    page.click((By.ID, "modalSubmitBtn"))
+    page.submit_modal()
     time.sleep(1)
     assert q("select count(*) c from sys_user where username=%s", (uname,))[0]["c"] == 1, "新建用户未落库"
     # UI 删除
