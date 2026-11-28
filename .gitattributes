@@ -6,3 +6,5 @@
 *.png binary
 *.jpg binary
 *.xlsx binary
+*.docx binary
+*.doc binary
