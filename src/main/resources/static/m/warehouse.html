@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 仓库看板</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">🏬 仓库看板</span><span style="font-size:12px">只读</span></div>
+
+  <div class="page-pad">
+    <!-- H5-07：加载失败提示 + 手动重试 -->
+    <div class="card" v-if="loadFailed" style="border:1px solid #f44336;background:#fff5f5">
+      <div class="row">
+        <span style="color:#f44336">⚠️ 看板加载失败：{{ loadError }}</span>
+        <button class="btn small" @click="retry">重试</button>
+      </div>
+    </div>
+
+    <!-- 运输中 -->
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px">🚚 在途任务（即将到仓：{{ inTransit.length }}）</div>
+      <div class="row" v-for="t in inTransit" :key="t.taskNo">
+        <span>{{ t.cargoType }} · {{ t.routeName }}</span>
+        <!-- G6：断档标记 -->
+        <span class="tag" :class="t.gapAlert ? 'bad' : 's2'">{{ t.gapAlert ? '⚠️ 温控断档' : '在途' }}</span>
+      </div>
+      <div class="row" v-for="t in inTransit" :key="'d'+t.taskNo">
+        <span class="label">🚛 {{ t.vehiclePlateNo }} · {{ t.driverName }} · 要求 {{ t.requireTemp }}°C</span>
+        <span class="label">目的地：{{ t.endPoint }}</span>
+      </div>
+      <div class="empty" v-if="inTransit.length===0" style="padding:14px 0">当前无在途任务</div>
+    </div>
+
+    <!-- 待出发 -->
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px">⏳ 待出发任务（{{ departing.length }}）</div>
+      <div class="row" v-for="t in departing" :key="t.taskNo">
+        <span>{{ t.cargoType }} · {{ t.routeName }}</span>
+        <span class="tag s0">待出发</span>
+      </div>
+      <div class="row" v-for="t in departing" :key="'p'+t.taskNo">
+        <span class="label">🚛 {{ t.vehiclePlateNo }} · 要求 {{ t.requireTemp }}°C</span>
+        <span class="label">目的地：{{ t.endPoint }}</span>
+      </div>
+      <div class="empty" v-if="departing.length===0" style="padding:14px 0">当前无待出发任务</div>
+    </div>
+
+    <p class="label" style="text-align:center;margin-top:10px">看板数据免登录只读 · 每 30 秒自动刷新</p>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const departing = ref([]);
+    const inTransit = ref([]);
+    const loadFailed = ref(false);
+    const loadError = ref('');
+
+    async function load() {
+      try {
+        const r = await cApi.get('/m/warehouse/board');
+        departing.value = r.data.departing;
+        inTransit.value = r.data.inTransit;
+        loadFailed.value = false;
+        loadError.value = '';
+      } catch (e) {
+        // H5-07：失败置状态条（不重复弹 toast，30 秒周期内只展示一处）
+        loadFailed.value = true;
+        loadError.value = e.message || '未知错误';
+      }
+    }
+
+    function retry() {
+      loadFailed.value = false;
+      load();
+    }
+
+    onMounted(() => {
+      load();
+      setInterval(load, 30000);
+    });
+    return { departing, inTransit, loadFailed, loadError, retry };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

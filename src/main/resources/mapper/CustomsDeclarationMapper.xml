@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.CustomsDeclarationMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.CustomsDeclaration">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="declaration_no" property="declarationNo"/>
+        <result column="cargo_name" property="cargoName"/>
+        <result column="origin" property="origin"/>
+        <result column="weight" property="weight"/>
+        <result column="value" property="value"/>
+        <result column="port" property="port"/>
+        <result column="customs_status" property="customsStatus"/>
+        <result column="declare_time" property="declareTime"/>
+        <result column="remark" property="remark"/>
+        <result column="reject_reason" property="rejectReason"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,order_no,declaration_no,cargo_name,origin,weight,value,port,customs_status,declare_time,remark,reject_reason,create_time,update_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customs_declaration order by create_time desc
+    </select>
+    <select id="search" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customs_declaration
+        <where>
+            <if test="keyword!=null and keyword!=''">
+                and (order_no like concat('%', #{keyword}, '%') or declaration_no like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="customsStatus!=null and customsStatus!=''">
+                and customs_status = #{customsStatus}
+            </if>
+            <if test="port!=null and port!=''">
+                and port = #{port}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customs_declaration where id=#{id}
+    </select>
+    <select id="getByOrderNo" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customs_declaration where order_no=#{orderNo}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into customs_declaration(order_no,declaration_no,cargo_name,origin,weight,value,port,customs_status,declare_time,remark,create_time,update_time)
+        values(#{orderNo},#{declarationNo},#{cargoName},#{origin},#{weight},#{value},#{port},#{customsStatus},#{declareTime},#{remark},now(),now())
+    </insert>
+    <update id="update">
+        update customs_declaration
+        <set>
+            <if test="orderNo!=null">order_no=#{orderNo},</if>
+            <if test="declarationNo!=null">declaration_no=#{declarationNo},</if>
+            <if test="cargoName!=null">cargo_name=#{cargoName},</if>
+            <if test="origin!=null">origin=#{origin},</if>
+            <if test="weight!=null">weight=#{weight},</if>
+            <if test="value!=null">value=#{value},</if>
+            <if test="port!=null">port=#{port},</if>
+            <if test="customsStatus!=null">customs_status=#{customsStatus},</if>
+            <if test="declareTime!=null">declare_time=#{declareTime},</if>
+            <if test="remark!=null">remark=#{remark},</if>
+            <if test="rejectReason!=null">reject_reason=#{rejectReason},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from customs_declaration where id=#{id}
+    </delete>
+</mapper>

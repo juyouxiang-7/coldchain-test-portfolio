@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>角色管理 - 全链路温控系统</title>
+  <script src="lib/vue.global.prod.js"></script>
+  <script src="lib/axios.min.js"></script>
+  <script src="js/api.js"></script>
+  <style>
+    :root {
+      --color-primary: #1a365d; --color-secondary: #4a4a4a; --color-muted: #8a8a8a; --color-border: #e8e8e8; --color-border-light: #f0f0f0;
+      --color-surface: #fafafa; --color-surface-hover: #f5f5f5; --color-bg: #ffffff; --color-accent: #3182ce; --color-accent-light: #ebf8ff;
+      --color-success: #276749; --color-success-light: #e8f5ee; --color-danger: #c53030; --color-danger-light: #fbe8eb;
+      --color-warning: #c05621; --color-warning-light: #fef7e6;
+      --font-sans: -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+      --text-xs: 14px; --text-sm: 16px; --text-lg: 26px; --text-xl: 34px; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+      --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --radius-md: 8px; --radius-lg: 12px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box} html{font-size:18px}
+    body{font-family:var(--font-sans);color:var(--color-primary);background:var(--color-bg);line-height:1.6}
+    a{color:inherit;text-decoration:none} button{font-family:inherit;cursor:pointer;border:none;background:none} input,select{font-family:inherit;font-size:inherit;outline:none}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:12px 20px;font-size:16px;font-weight:var(--weight-medium);border-radius:var(--radius-md);white-space:nowrap}
+    .btn-primary{background:var(--color-primary);color:#fff} .btn-primary:hover{background:#000}
+    .btn-secondary{background:var(--color-surface);color:var(--color-secondary);border:1px solid var(--color-border)}
+    .btn-ghost{background:transparent;color:var(--color-secondary)} .btn-ghost:hover{background:rgba(26,26,26,.04)}
+    .btn-sm{padding:6px 12px;font-size:13px}
+
+    .form-input{width:100%;padding:12px 16px;font-size:16px;color:var(--color-primary);background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+    .form-input:focus{border-color:var(--color-accent);box-shadow:0 0 0 3px rgba(49,130,206,.08)}
+    .form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:40px}
+
+    .card{background:var(--color-bg);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);overflow:hidden}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;font-size:12px;font-weight:var(--weight-medium);border-radius:20px}
+    .badge-neutral{background:var(--color-surface);color:var(--color-muted)}
+
+    .perm-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:var(--weight-medium);color:var(--color-secondary);background:var(--color-surface);border:1px solid var(--color-border-light);border-radius:4px}
+
+    .perm-checkbox-group{max-height:300px;overflow-y:auto;border:1px solid var(--color-border);border-radius:8px;padding:12px}
+    .perm-checkbox-item{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
+    .perm-checkbox-item input{width:16px;height:16px;accent-color:var(--color-accent)}
+
+    .app-shell{display:flex;min-height:100vh;background:var(--color-surface)}
+    .sidebar{width:240px;background:var(--color-bg);border-right:1px solid var(--color-border);position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+    .sidebar-brand{padding:24px 24px 16px;border-bottom:1px solid var(--color-border-light)}
+    .sidebar-brand-text{font-size:var(--text-lg);font-weight:var(--weight-bold)}
+    .sidebar-nav{flex:1;padding:12px}
+    .sidebar-nav-item{display:flex;align-items:center;gap:12px;padding:14px 20px;margin-bottom:4px;font-size:16px;font-weight:var(--weight-medium);color:var(--color-secondary);border-radius:var(--radius-md);cursor:pointer;text-decoration:none}
+    .sidebar-nav-item:hover{background:var(--color-surface-hover);color:var(--color-primary)}
+    .sidebar-nav-item.is-active{background:linear-gradient(135deg,#1a365d,#2c5282,#3182ce);color:#fff}
+    .sidebar-nav-item.is-active .nav-icon{stroke:#fff}
+    .nav-icon{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .sidebar-footer{padding:16px 24px;border-top:1px solid var(--color-border-light)}
+    .sidebar-user{display:flex;align-items:center;gap:12px}
+    .sidebar-user-avatar{width:32px;height:32px;border-radius:50%;background:var(--color-accent-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--color-accent)}
+    .sidebar-user-name{font-size:15px;font-weight:var(--weight-medium)} .sidebar-user-role{font-size:12px;color:var(--color-muted)}
+
+    .main-content{flex:1;margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+    .topbar{height:64px;background:var(--color-bg);border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:50}
+    .topbar-title{font-size:var(--text-lg);font-weight:var(--weight-semibold)}
+    .page-content{flex:1;padding:32px}
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+    .page-header-title{font-size:var(--text-xl);font-weight:var(--weight-semibold)}
+    .page-header-desc{font-size:14px;color:var(--color-muted);margin-top:4px}
+
+    @keyframes modalSlideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:768px){.sidebar{transform:translateX(-100%)}.main-content{margin-left:0}}
+  </style>
+</head>
+<body>
+<div id="app" class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-brand-text">全链路温控系统</div><div class="sidebar-brand-tagline" style="font-size:12px;color:var(--color-muted);text-transform:uppercase">全程监控 · 溯源可查</div></div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>仪表盘</span></a>
+      <a href="task.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>运输任务</span></a>
+      <a href="route.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>运输路线</span></a>
+            <a href="node.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>物流节点</span></a>
+      <a href="vehicle.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>车辆管理</span></a>
+      <a href="driver.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>司机管理</span></a>
+      <a href="warehouse.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>仓库管理</span></a>
+      <a href="goods.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>货物管理</span></a>
+      <a href="supplier.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>供应商</span></a>
+      <a href="purchase.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>采购订单</span></a>
+      <a href="customs.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>跨境通关</span></a>
+      <a href="temperature.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg><span>温控监控</span></a>
+      <a href="exception.html" class="sidebar-nav-item">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>异常处理</span></a>
+      <a href="trace.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>物流溯源</span></a>
+      <a href="user.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>用户管理</span></a>
+      <a href="role.html" class="sidebar-nav-item is-active"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>角色管理</span></a>
+      <a href="audit.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>审计日志</span></a>
+            <a href="recycle.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span>回收站</span></a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-user-avatar">管</div><div><div class="sidebar-user-name">管理员</div><div class="sidebar-user-role">系统管理员</div></div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar"><div class="topbar-title">角色管理</div><div class="topbar-actions"><button class="btn btn-ghost btn-sm" @click="handleLogout">退出登录</button></div></header>
+    <div class="page-content">
+      <div class="page-header"><div><div class="page-header-title">角色与权限</div><div class="page-header-desc">管理系统角色及其权限配置</div></div><div class="page-header-actions"><button class="btn btn-primary" @click="openModal('create')">➕ 新增角色</button></div></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+        <div class="card" v-for="role in roles" :key="role.id" style="padding:20px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:8px;background:var(--color-accent-light);display:flex;align-items:center;justify-content:center"><svg style="width:20px;height:20px;stroke:var(--color-accent);stroke-width:2;fill:none" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+              <div><div style="font-weight:600">{{ role.name }}</div><div style="font-size:12px;color:var(--color-muted)">{{ role.description||'暂无描述' }}</div></div>
+            </div>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-ghost btn-sm" @click="openModal('edit',role)"><svg style="width:14px;height:14px;stroke:var(--color-muted);stroke-width:2;fill:none" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+              <button class="btn btn-ghost btn-sm" @click="deleteRole(role)" v-if="!role.isSystem"><svg style="width:14px;height:14px;stroke:var(--color-danger);stroke-width:2;fill:none" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+            <span v-for="p in role.permissionNames" :key="p" class="perm-tag"><svg style="width:10px;height:10px;stroke:var(--color-success);stroke-width:3;fill:none" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{{ p }}</span>
+            <span v-if="!role.permissionNames||role.permissionNames.length===0" style="font-size:12px;color:var(--color-muted)">暂无权限</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--color-border-light)">
+            <span style="font-size:12px;color:var(--color-muted)">创建于 {{ role.createdAt }}</span>
+            <span v-if="role.isSystem" class="badge badge-neutral" style="font-size:10px">系统预设</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div v-if="modalVisible" @click.self="closeModal" style="position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200">
+    <div style="background:#fff;border-radius:16px;width:90%;max-width:560px;overflow:hidden;animation:modalSlideUp .25s">
+      <div style="padding:20px 24px;border-bottom:1px solid #e8e8e8;display:flex;justify-content:space-between"><h3 style="font-size:20px;font-weight:600">{{ modalType==='create'?'新增角色':'编辑角色' }}</h3><button @click="closeModal"><svg style="width:24px;height:24px;stroke:#8a8a8a;stroke-width:2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div style="padding:20px 24px;max-height:60vh;overflow-y:auto">
+        <div style="margin-bottom:16px"><label>角色名称 <span style="color:#c53030">*</span></label><input class="form-input" v-model="form.name" placeholder="如：超级管理员"></div>
+        <div style="margin-bottom:16px"><label>角色编码 <span style="font-size:12px;color:var(--color-muted)">(唯一；留空则按名称自动生成)</span></label><input class="form-input" v-model="form.code" :disabled="form.isSystem" placeholder="如：ADMIN，仅大写字母/数字/下划线"></div>
+        <div style="margin-bottom:16px"><label>角色描述</label><input class="form-input" v-model="form.description" placeholder="描述该角色的职责范围"></div>
+        <div style="margin-bottom:8px"><label style="font-weight:600">权限配置</label></div>
+        <div class="perm-checkbox-group">
+          <label v-for="p in allPermissions" :key="p.id" class="perm-checkbox-item">
+            <input type="checkbox" :value="p.id" v-model="form.permissionIds">
+            <span style="font-size:14px">{{ p.permissionName }}</span>
+            <span style="font-size:11px;color:var(--color-muted)">({{ p.permissionCode }})</span>
+          </label>
+          <div v-if="allPermissions.length===0" style="text-align:center;padding:20px;color:var(--color-muted)">暂无权限数据</div>
+        </div>
+      </div>
+      <div style="padding:16px 24px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #e8e8e8"><button class="btn btn-secondary" @click="closeModal">取消</button><button class="btn btn-primary" @click="saveRole" :disabled="saving">{{ saving?'保存中...':'保存' }}</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const { createApp, ref, reactive, onMounted } = Vue;
+  createApp({
+    setup() {
+      const roles = ref([]);
+      const allPermissions = ref([]);
+      const modalVisible = ref(false);
+      const modalType = ref('create');
+      const saving = ref(false);
+      const form = reactive({ id: null, name: '', code: '', description: '', permissionIds: [], isSystem: false });
+
+      const loadRoles = async () => {
+        try {
+          const res = await axios.get('/role/list');
+          const data = res.data.code === 200 ? res.data.data : (Array.isArray(res.data)?res.data:[]);
+          // 加载每个角色的权限名称
+          const rolesWithPerms = await Promise.all(data.map(async r => {
+            let permNames = [];
+            try {
+              const permRes = await axios.get(`/permission/byRole/${r.id}`);
+              const codes = permRes.data.data || [];
+              permNames = codes;
+            } catch(e) {}
+            return {
+              id: r.id, name: r.roleName, description: r.remark||'', roleCode: r.roleCode,
+              permissionNames: permNames, createdAt: r.createTime?r.createTime.split('T')[0]:'-',
+              isSystem: r.roleCode==='ADMIN'||r.roleCode==='admin'
+            };
+          }));
+          roles.value = rolesWithPerms;
+        } catch(e) { console.error('加载失败',e); }
+      };
+
+      const loadPermissions = async () => {
+        try {
+          const res = await axios.get('/permission/list');
+          allPermissions.value = (res.data.code === 200 ? res.data.data : (Array.isArray(res.data)?res.data:[])) || [];
+        } catch(e) { console.error('加载权限失败',e); }
+      };
+
+      const openModal = async (type, role = null) => {
+        await loadPermissions();
+        modalType.value = type;
+        if (role) {
+          form.id = role.id; form.name = role.name; form.description = role.description;
+          form.code = role.roleCode || '';
+          form.isSystem = !!role.isSystem;
+          // 加载该角色已有的权限ID
+          try {
+            const res = await axios.get(`/permission/byRole/${role.id}`);
+            const codes = res.data.data || [];
+            // 根据permissionCode匹配permissionId
+            const ids = allPermissions.value.filter(p => codes.includes(p.permissionCode)).map(p => p.id);
+            form.permissionIds = [...ids];
+          } catch(e) { form.permissionIds = []; }
+        } else {
+          form.id = null; form.name = ''; form.code = ''; form.description = ''; form.permissionIds = [];
+          form.isSystem = false;
+        }
+        modalVisible.value = true;
+      };
+      const closeModal = () => { modalVisible.value = false; };
+
+      // BUG-72 修复：本页原本无任何提示机制（保存/删除失败全静默），补最小 toast
+      const showToast = (text, type = 'success') => {
+        const el = document.createElement('div');
+        el.textContent = text;
+        el.style.cssText = `position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 20px;border-radius:8px;color:#fff;font-size:14px;background:${type === 'error' ? '#c53030' : '#2f855a'};box-shadow:0 4px 12px rgba(0,0,0,.15)`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+      };
+
+      const saveRole = async () => {
+        if (!form.name.trim()) return;
+        // 角色编码：显式输入优先，留空则按名称自动生成（大写+下划线）
+        const autoCode = form.name.toUpperCase().replace(/\s+/g, '_');
+        const code = (form.code || '').trim() || autoCode;
+        saving.value = true;
+        try {
+          const data = {
+            roleName: form.name,
+            roleCode: code,
+            remark: form.description,
+            permissionIds: form.permissionIds
+          };
+          let res;
+          if (modalType.value === 'create') res = await axios.post('/role/add', data);
+          else { data.id = form.id; res = await axios.put('/role/update', data); }
+          // 后端业务拒绝（编码已存在等）返回 HTTP 200 + code 400，axios 会当成功 resolve——必须手动判 code
+          if (res.data && res.data.code !== 200) {
+            showToast(res.data.msg || '保存失败', 'error');
+            return;
+          }
+          closeModal(); loadRoles(); showToast('保存成功');
+        } catch(e) { showToast('保存失败，请检查网络或重试', 'error'); console.error('保存失败',e); } finally { saving.value = false; }
+      };
+
+      const deleteRole = async (role) => {
+        if (role.isSystem) return;
+        if (!confirm(`确认删除「${role.name}」？`)) return;
+        try {
+          // 后端对被引用角色返回 HTTP 200 + code=400 业务拒，axios 会当成功 resolve——必须手动判 code
+          const { data: res } = await axios.delete(`/role/${role.id}`);
+          if (res.code === 200) { showToast(res.msg || '删除成功'); loadRoles(); }
+          else showToast(res.msg || '删除失败', 'error');
+        } catch(e) { showToast('删除失败，请检查网络', 'error'); console.error('删除失败', e); }
+      };
+
+      const handleLogout = () => { if (confirm('确定退出？')) window.location.href = 'login.html'; };
+
+      onMounted(() => loadRoles());
+
+      return { roles, allPermissions, modalVisible, modalType, saving, form, openModal, closeModal, saveRole, deleteRole, handleLogout };
+    }
+  }).mount('#app');
+</script>
+<script src="js/auth.js"></script>
+<script src="/js/notice-badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.TemperatureMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Temperature">
+        <id column="id" property="id" />
+        <result column="task_id" property="taskId" />
+        <result column="vehicle_plate" property="vehiclePlate" />
+        <result column="current_temp" property="currentTemp" />
+        <result column="current_humidity" property="currentHumidity"/>
+        <result column="min_temp" property="minTemp" />
+        <result column="max_temp" property="maxTemp" />
+        <result column="status" property="status" />
+        <result column="record_time" property="recordTime" />
+        <result column="location" property="location" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        ORDER BY record_time DESC
+    </select>
+
+    <select id="searchByTaskId" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        WHERE task_id = #{taskId}
+        ORDER BY record_time ASC
+    </select>
+
+    <!-- G6：任务最近一条温控记录时间 -->
+    <select id="getLatestRecordTime" resultType="java.time.LocalDateTime">
+        SELECT MAX(record_time) FROM temperature WHERE task_id = #{taskId}
+    </select>
+
+    <select id="searchByStatus" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        WHERE status = #{status}
+        ORDER BY record_time DESC
+    </select>
+
+    <select id="searchByVehiclePlate" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        WHERE vehicle_plate = #{vehiclePlate}
+        ORDER BY record_time ASC
+    </select>
+
+    <!-- RQ-02：组合过滤 AND 语义，参数可任意组合（null 条件自动忽略） -->
+    <select id="searchByConditions" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        <where>
+            <if test="taskId != null and taskId != ''">AND task_id = #{taskId}</if>
+            <if test="status != null">AND status = #{status}</if>
+            <if test="vehiclePlate != null and vehiclePlate != ''">AND vehicle_plate = #{vehiclePlate}</if>
+        </where>
+        ORDER BY record_time ASC
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT id, task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+               status, record_time, location, remark
+        FROM temperature
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.coldchain.pojo.Temperature" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO temperature (task_id, vehicle_plate, current_temp, current_humidity, min_temp, max_temp,
+                                 status, record_time, location, remark)
+        VALUES (#{taskId}, #{vehiclePlate}, #{currentTemp}, #{currentHumidity}, #{minTemp}, #{maxTemp},
+                #{status}, #{recordTime}, #{location}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.example.coldchain.pojo.Temperature">
+        UPDATE temperature
+        SET task_id = #{taskId},
+        vehicle_plate = #{vehiclePlate},
+        current_temp = #{currentTemp},
+        <if test="currentHumidity!=null">current_humidity = #{currentHumidity},</if>
+        min_temp = #{minTemp},
+        max_temp = #{maxTemp},
+        status = #{status},
+        record_time = #{recordTime},
+        location = #{location},
+        remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM temperature WHERE id = #{id}
+    </delete>
+
+</mapper>

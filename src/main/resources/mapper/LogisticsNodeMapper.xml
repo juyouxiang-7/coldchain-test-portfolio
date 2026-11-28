@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.LogisticsNodeMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.LogisticsNode">
+        <id column="id" property="id"/>
+        <result column="node_code" property="nodeCode"/>
+        <result column="node_name" property="nodeName"/>
+        <result column="node_type" property="nodeType"/>
+        <result column="location" property="location"/>
+        <result column="remark" property="remark"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        select * from logistics_node order by sort_order asc
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        select * from logistics_node where id=#{id}
+    </select>
+
+    <select id="getByNodeCode" resultMap="BaseResultMap">
+        select * from logistics_node where node_code=#{nodeCode}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into logistics_node(node_code, node_name, node_type, location, remark, sort_order, create_time, update_time)
+        values(#{nodeCode}, #{nodeName}, #{nodeType}, #{location}, #{remark}, #{sortOrder}, now(), now())
+    </insert>
+
+    <update id="update">
+        update logistics_node
+        <set>
+            <if test="nodeCode!=null">node_code=#{nodeCode},</if>
+            <if test="nodeName!=null">node_name=#{nodeName},</if>
+            <if test="nodeType!=null">node_type=#{nodeType},</if>
+            <if test="location!=null">location=#{location},</if>
+            <if test="remark!=null">remark=#{remark},</if>
+            <if test="sortOrder!=null">sort_order=#{sortOrder},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from logistics_node where id=#{id}
+    </delete>
+    <!-- BUG-132 批次·R4 文案对齐：被引用计数 -->
+    <select id="countRouteNodes" resultType="int">
+        select count(*) from transport_route_node where node_id=#{nodeId}
+    </select>
+</mapper>

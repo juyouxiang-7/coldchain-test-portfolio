@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 溯源查询</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">🔍 全链路溯源</span><a href="/m/index.html">首页</a></div>
+
+  <div class="page-pad">
+    <div class="card">
+      <div class="field">
+        <label>运输任务编号</label>
+        <input v-model.trim="taskNo" placeholder="如 T20261114001" @keyup.enter="query">
+      </div>
+      <button class="btn" :disabled="loading" @click="query">{{ loading ? '查询中…' : '查 询' }}</button>
+      <p class="label" style="margin-top:8px">提示：任务号可在「我的订单 → 订单详情」里查看</p>
+    </div>
+
+    <template v-if="result">
+      <div class="card">
+        <div class="row"><span class="label">任务编号</span><span style="font-family:monospace">{{ result.task.taskNo }}</span></div>
+        <div class="row"><span class="label">货物</span><span>{{ result.task.cargoType }}</span></div>
+        <div class="row"><span class="label">要求温度</span><span>{{ result.task.requireTemp }}°C</span></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:10px">❄️ 溯源链（按时间正序）</div>
+        <!-- G10：温度轨迹折线图（≥2 条记录时渲染；合格区间带 + 越界红点，与溯源链同源数据） -->
+        <div id="traceChart" style="width:100%;height:260px;margin-bottom:10px" v-show="result.traces.length>=2"></div>
+        <div class="timeline" v-if="result.traces.length">
+          <div class="node" v-for="(n, i) in result.traces" :key="i" :class="{bad: n.status==='danger'}">
+            <div class="t">{{ n.title || '运输途中' }} <span class="tag" :class="n.status==='success'?'ok':'bad'">{{ n.temperature }}</span></div>
+            <div class="time">{{ n.time }}</div>
+            <div class="desc">{{ n.desc }}</div>
+          </div>
+        </div>
+        <div class="empty" v-else style="padding:14px 0">该任务暂无温控溯源记录</div>
+      </div>
+    </template>
+    <div class="empty" v-if="notFound">未找到该任务或无权查看</div>
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/index.html"><span class="ico">🏠</span>首页</a>
+    <a href="/m/orders.html"><span class="ico">📦</span>订单</a>
+    <a href="/m/trace.html" class="active"><span class="ico">🔍</span>溯源</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/echarts.min.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const taskNo = ref('');
+    const result = ref(null);
+    const loading = ref(false);
+    const notFound = ref(false);
+
+    async function query() {
+      if (!taskNo.value) { cToast('请输入任务编号'); return; }
+      loading.value = true;
+      notFound.value = false;
+      result.value = null;
+      try {
+        const r = await cApi.get('/c/trace/' + encodeURIComponent(taskNo.value));
+        result.value = r.data;
+        // BUG-145：时间线去重——同地点 ±120s 相邻记录合并（出发自动登记 vs 司机首报），
+        // 数据层双记录语义不同（系统快照 vs 司机采集），展示层合并，图与列表同源去重
+        if (result.value && result.value.traces) {
+          result.value.traces = dedupeTraces(result.value.traces);
+        }
+        setTimeout(renderTraceChart, 50); // G10：DOM 更新后渲染
+      } catch (e) {
+        notFound.value = true;
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    // G10：温度轨迹折线图（与溯源链同源 traces 数据；≥2 条渲染，合格区间带 + 越界红点）
+    // BUG-145：同地点 ±120s 相邻溯源节点合并展示（desc 并入「含出发自动登记」说明）
+    function dedupeTraces(list) {
+      const base = s => String(s || '').replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+      const ts = s => new Date(String(s || '').replace(' ', 'T')).getTime();
+      const out = [];
+      for (const n of list) {
+        const prev = out[out.length - 1];
+        const dt = prev ? (ts(n.time) - ts(prev.time)) : Infinity;
+        if (prev && base(prev.title) === base(n.title) && Math.abs(dt) <= 120000) {
+          if (String(prev.desc || '').includes('自动登记')) {
+            const merged = Object.assign({}, n);
+            merged.desc = (n.desc || '温度记录') + '（含出发自动登记）';
+            out[out.length - 1] = merged;
+          }
+          continue;
+        }
+        out.push(Object.assign({}, n));
+      }
+      return out;
+    }
+
+    function renderTraceChart() {
+      const traces = result.value && result.value.traces ? result.value.traces : [];
+      if (traces.length < 2) return; // 少于 2 条降级为列表展示
+      const el = document.getElementById('traceChart');
+      if (!el || !window.echarts) return;
+      const values = traces.map(n => parseFloat(n.temperature));
+      const mins = traces.map(n => n.minTemp != null ? Number(n.minTemp) : null).filter(v => v !== null);
+      const maxs = traces.map(n => n.maxTemp != null ? Number(n.maxTemp) : null).filter(v => v !== null);
+      const series = [{
+        name: '温度(°C)', type: 'line', data: values,
+        symbol: 'circle', symbolSize: 7, smooth: true,
+        itemStyle: { color: p => (traces[p.dataIndex].status === 'success' ? '#3182ce' : '#e53e3e') },
+        lineStyle: { color: '#3182ce' }
+      }];
+      if (mins.length && maxs.length) {
+        series[0].markArea = {
+          silent: true,
+          itemStyle: { color: 'rgba(49,130,206,0.08)' },
+          label: { show: true, position: 'insideTop', fontSize: 10, color: '#718096' },
+          data: [[{ name: '合格区间 ' + Math.min.apply(null, mins) + '~' + Math.max.apply(null, maxs) + '°C', yAxis: Math.min.apply(null, mins) },
+                  { yAxis: Math.max.apply(null, maxs) }]]
+        };
+      }
+      echarts.init(el).setOption({
+        grid: { left: 40, right: 16, top: 30, bottom: 26 },
+        xAxis: { type: 'category', data: traces.map(n => String(n.time || '').slice(11, 16)), axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10, formatter: '{value}°' } },
+        series
+      });
+    }
+
+    async function logout() {
+      try { await cApi.post('/c/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    onMounted(() => {
+      const tn = new URLSearchParams(location.search).get('taskNo');
+      if (tn) { taskNo.value = tn; query(); }
+    });
+    return { taskNo, result, loading, notFound, query, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.WarehouseMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Warehouse">
+        <id column="id" property="id"/>
+        <result column="warehouse_name" property="warehouseName"/>
+        <result column="warehouse_type" property="warehouseType"/>
+        <result column="address" property="address"/>
+        <result column="manager_name" property="managerName"/>
+        <result column="manager_phone" property="managerPhone"/>
+        <result column="min_temp" property="minTemp"/>
+        <result column="max_temp" property="maxTemp"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,warehouse_name,warehouse_type,address,manager_name,manager_phone,min_temp,max_temp,status,create_time,update_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from warehouse order by id asc
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from warehouse where id=#{id}
+    </select>
+    <select id="getByName" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from warehouse where warehouse_name=#{warehouseName}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into warehouse(warehouse_name,warehouse_type,address,manager_name,manager_phone,min_temp,max_temp,status,create_time,update_time)
+        values(#{warehouseName},#{warehouseType},#{address},#{managerName},#{managerPhone},#{minTemp},#{maxTemp},coalesce(#{status},1),now(),now())
+    </insert>
+    <update id="update">
+        update warehouse
+        <set>
+            <if test="warehouseName!=null">warehouse_name=#{warehouseName},</if>
+            <if test="warehouseType!=null">warehouse_type=#{warehouseType},</if>
+            <if test="address!=null">address=#{address},</if>
+            <if test="managerName!=null">manager_name=#{managerName},</if>
+            <if test="managerPhone!=null">manager_phone=#{managerPhone},</if>
+            <if test="minTemp!=null">min_temp=#{minTemp},</if>
+            <if test="maxTemp!=null">max_temp=#{maxTemp},</if>
+            <if test="status!=null">status=#{status},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from warehouse where id=#{id}
+    </delete>
+    <!-- BUG-132 批次·R4 文案对齐：被引用计数，拦截时给出具体引用方与数量 -->
+    <select id="countPurchaseOrders" resultType="int">
+        select count(*) from purchase_order where warehouse_id=#{warehouseId}
+    </select>
+    <select id="countRoutes" resultType="int">
+        select count(*) from transport_route
+        where start_warehouse_id=#{warehouseId} or end_warehouse_id=#{warehouseId}
+    </select>
+    <select id="count" resultType="long">
+        select count(*) from warehouse
+    </select>
+</mapper>

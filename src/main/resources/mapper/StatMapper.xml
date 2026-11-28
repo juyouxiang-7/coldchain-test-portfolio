@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.StatMapper">
+
+    <!-- 统计专用：全部为聚合查询，杜绝全表拉取（BUG-18） -->
+
+    <select id="countUsers" resultType="java.lang.Long">
+        select count(*) from sys_user
+    </select>
+
+    <select id="countGoods" resultType="java.lang.Long">
+        select count(*) from goods where deleted = 0
+    </select>
+
+    <select id="countOrders" resultType="java.lang.Long">
+        select count(*) from purchase_order
+    </select>
+
+    <select id="countTasks" resultType="java.lang.Long">
+        select count(*) from transport_task where deleted = 0
+    </select>
+
+    <select id="countVehiclesByStatus" resultType="java.lang.Long">
+        select count(*) from vehicle where vehicle_status = #{status}
+    </select>
+
+    <select id="orderTrend" resultType="java.util.HashMap">
+        select date_format(order_time, '%Y-%m-%d') as date, count(*) as count
+        from purchase_order
+        where order_time is not null
+        group by date_format(order_time, '%Y-%m-%d')
+        order by date
+    </select>
+
+    <select id="goodsDistribution" resultType="java.util.HashMap">
+        select goods_category as category, count(*) as count
+        from goods
+        where goods_category is not null and goods_category != ''
+        group by goods_category
+        order by count desc
+    </select>
+
+    <select id="countOrdersBetween" resultType="long">
+        select count(*) from purchase_order
+        where order_time &gt;= #{start} and order_time &lt; #{end}
+    </select>
+
+    <select id="taskCompletionBetween" resultType="java.util.HashMap">
+        select count(*) as total,
+               sum(case when task_status = 2 then 1 else 0 end) as completed
+        from transport_task
+        where create_time &gt;= #{start} and create_time &lt; #{end}
+    </select>
+
+    <select id="countAbnormalTempBetween" resultType="long">
+        select count(*) from temperature
+        where status = 0
+          and record_time &gt;= #{start} and record_time &lt; #{end}
+    </select>
+</mapper>

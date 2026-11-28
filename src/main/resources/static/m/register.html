@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 开通账号</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">🔑 开通 H5 账号</span><a href="/m/login.html">返回登录</a></div>
+
+  <div class="card">
+    <div class="field">
+      <label>角色</label>
+      <select v-model.number="form.refRole">
+        <option value="driver">司机</option>
+        <option value="supplier">供应商</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>{{ form.refRole === 'driver' ? '司机ID' : '供应商ID' }}（管理端列表里查）</label>
+      <input v-model.number="form.refId" type="number" min="1" placeholder="如 1">
+    </div>
+    <div class="field">
+      <label>用户名</label>
+      <input v-model.trim="form.username" placeholder="3-20位字符">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input v-model="form.password" type="password" placeholder="6-20位">
+    </div>
+    <button class="btn" :disabled="loading" @click="submit">{{ loading ? '开通中…' : '开通账号' }}</button>
+    <p class="label" style="text-align:center;margin-top:12px">开通后到登录页选对应角色登录<br>⚠️ 无鉴权开通属已知设计缺陷（测试点）</p>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, reactive, ref } = Vue;
+createApp({
+  setup() {
+    const loading = ref(false);
+    const q = new URLSearchParams(location.search);
+    const form = reactive({
+      refRole: q.get('role') === 'supplier' ? 'supplier' : 'driver',
+      refId: null,
+      username: '',
+      password: ''
+    });
+
+    async function submit() {
+      if (loading.value) return;
+      loading.value = true;
+      try {
+        await cApi.post('/m/auth/register', {
+          roleType: form.refRole,
+          refId: form.refId,
+          username: form.username,
+          password: form.password
+        });
+        cToast('开通成功，去登录');
+        setTimeout(() => location.href = '/m/login.html?role=' + form.refRole, 1000);
+      } catch (e) {
+        cToast(e.message);
+      } finally {
+        loading.value = false;
+      }
+    }
+    return { form, loading, submit };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

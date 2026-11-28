@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.TransportTaskMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.TransportTask">
+        <id column="id" property="id"/>
+        <result column="task_no" property="taskNo"/>
+        <result column="route_id" property="routeId"/>
+        <result column="vehicle_id" property="vehicleId"/>
+        <result column="driver_id" property="driverId"/>
+        <result column="customs_driver_id" property="customsDriverId"/>
+        <result column="customs_vehicle_id" property="customsVehicleId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="cargo_type" property="cargoType"/>
+        <result column="require_temp" property="requireTemp"/>
+        <result column="plan_start_time" property="planStartTime"/>
+        <result column="plan_end_time" property="planEndTime"/>
+        <result column="actual_start_time" property="actualStartTime"/>
+        <result column="actual_end_time" property="actualEndTime"/>
+        <result column="task_status" property="taskStatus"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="driver_name" property="driverName"/>
+        <result column="customs_driver_name" property="customsDriverName"/>
+        <result column="plate_no" property="vehiclePlateNo"/>
+        <result column="customs_plate_no" property="customsVehiclePlateNo"/>
+        <result column="route_name" property="routeName"/>
+        <result column="start_point" property="startPoint"/>
+        <result column="end_point" property="endPoint"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">id,deleted,task_no,route_id,vehicle_id,driver_id,customs_driver_id,customs_vehicle_id,order_no,cargo_type,require_temp,plan_start_time,plan_end_time,actual_start_time,actual_end_time,task_status,remark,create_time,update_time</sql>
+
+    <sql id="Join_Clause">
+        left join driver d on t.driver_id = d.id
+        left join driver cd on t.customs_driver_id = cd.id
+        left join vehicle v on t.vehicle_id = v.id
+        left join vehicle cv on t.customs_vehicle_id = cv.id
+        left join transport_route r on t.route_id = r.id
+    </sql>
+
+    <sql id="Select_Columns">
+        t.*, d.driver_name, cd.driver_name as customs_driver_name,
+        v.plate_no, cv.plate_no as customs_plate_no,
+        r.route_name, r.start_point, r.end_point
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0
+    </select>
+
+    <select id="listByDriverId" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and t.driver_id = #{driverId}
+        <if test="taskStatus != null">
+            and t.task_status = #{taskStatus}
+        </if>
+        order by t.id
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and t.id = #{id}
+    </select>
+
+    <!-- BUG-80：按单号的业务查询过滤软删数据 -->
+    <select id="getByTaskNo" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and t.task_no = #{taskNo}
+    </select>
+
+    <select id="getByOrderNo" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and t.order_no = #{orderNo}
+        order by t.id desc
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into transport_task(task_no, route_id, vehicle_id, driver_id, customs_driver_id, customs_vehicle_id, order_no, cargo_type,
+                                   require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time,
+                                   task_status, remark, create_time, update_time)
+        values (#{taskNo}, #{routeId}, #{vehicleId}, #{driverId}, #{customsDriverId}, #{customsVehicleId}, #{orderNo}, #{cargoType},
+                #{requireTemp}, #{planStartTime}, #{planEndTime}, #{actualStartTime}, #{actualEndTime},
+                #{taskStatus}, #{remark}, now(), now())
+    </insert>
+
+    <update id="update">
+        update transport_task
+        <set>
+            <if test="taskNo!=null">task_no=#{taskNo},</if>
+            <if test="routeId!=null">route_id=#{routeId},</if>
+            <if test="vehicleId!=null">vehicle_id=#{vehicleId},</if>
+            <if test="driverId!=null">driver_id=#{driverId},</if>
+            <if test="customsDriverId!=null">customs_driver_id=#{customsDriverId},</if>
+            <if test="customsVehicleId!=null">customs_vehicle_id=#{customsVehicleId},</if>
+            <if test="orderNo!=null">order_no=#{orderNo},</if>
+            <if test="cargoType!=null">cargo_type=#{cargoType},</if>
+            <if test="requireTemp!=null">require_temp=#{requireTemp},</if>
+            <if test="planStartTime!=null">plan_start_time=#{planStartTime},</if>
+            <if test="planEndTime!=null">plan_end_time=#{planEndTime},</if>
+            <if test="actualStartTime!=null">actual_start_time=#{actualStartTime},</if>
+            <if test="actualEndTime!=null">actual_end_time=#{actualEndTime},</if>
+            <if test="taskStatus!=null">task_status=#{taskStatus},</if>
+            <if test="remark!=null">remark=#{remark},</if>
+            update_time=now()
+        </set>
+        where deleted = 0 and id=#{id}
+    </update>
+
+    <!-- BUG-83：按司机+状态查询任务（补缺失 statement；状态为 task_status 数值） -->
+    <select id="getByDriverIdAndStatus" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and t.driver_id = #{driverId}
+        <if test="statuses != null and statuses.length > 0">
+            and t.task_status in
+            <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+        </if>
+    </select>
+
+    <!-- BUG-83：按车牌+状态查询任务（经 vehicle 表关联车牌） -->
+    <select id="getByVehiclePlateAndStatus" resultMap="BaseResultMap">
+        select <include refid="Select_Columns"/>
+        from transport_task t
+        <include refid="Join_Clause"/>
+        where t.deleted = 0 and v.plate_no = #{plateNo}
+        <if test="statuses != null and statuses.length > 0">
+            and t.task_status in
+            <foreach collection="statuses" item="s" open="(" separator="," close=")">#{s}</foreach>
+        </if>
+    </select>
+
+    <!-- F-08：软删除 -->
+    <update id="deleteById">
+        update transport_task set deleted = 1 where id = #{id}
+    </update>
+
+    <!-- F-08 回收站 -->
+    <select id="listDeleted" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM transport_task WHERE deleted = 1 ORDER BY id DESC
+    </select>
+    <update id="restore">
+        UPDATE transport_task SET deleted = 0 WHERE id = #{id} AND deleted = 1
+    </update>
+</mapper>

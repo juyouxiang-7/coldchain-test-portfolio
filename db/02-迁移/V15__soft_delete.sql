@@ -1,0 +1,5 @@
+-- V15__soft_delete.sql — F-08 核心数据软删除（2026-11-20）
+
+ALTER TABLE supplier ADD COLUMN deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0-在用 1-已删除';
+ALTER TABLE goods ADD COLUMN deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0-在用 1-已删除';
+ALTER TABLE transport_task ADD COLUMN deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0-在用 1-已删除';

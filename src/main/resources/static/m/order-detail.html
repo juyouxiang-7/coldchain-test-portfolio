@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 订单详情</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">📄 订单详情</span><a href="/m/orders.html">返回列表</a></div>
+
+  <div class="page-pad" v-if="detail">
+    <!-- 订单信息 -->
+    <div class="card">
+      <div class="row">
+        <span class="label">订单编号</span>
+        <span style="font-family:monospace">{{ detail.order.orderNo }}</span>
+      </div>
+      <div class="row">
+        <span class="label">状态</span>
+        <span class="tag" :class="'s' + detail.order.orderStatus">{{ statusText(detail.order.orderStatus) }}</span>
+      </div>
+      <div class="row">
+        <span class="label">下单时间</span>
+        <span>{{ formatTime(detail.order.orderTime) }}</span>
+      </div>
+      <div class="row">
+        <span class="label">金额</span>
+        <span style="color:#f44336;font-weight:600">¥{{ detail.order.totalAmount }} {{ detail.order.currency }}</span>
+      </div>
+      <div class="row">
+        <span class="label">结算状态</span>
+        <span class="tag" :class="payTagClass(detail.order.paymentStatus)">{{ payText(detail.order.paymentStatus) }}</span>
+      </div>
+      <div class="row" v-if="detail.order.payTime">
+        <span class="label">支付时间</span>
+        <span>{{ formatTime(detail.order.payTime) }}</span>
+      </div>
+    </div>
+
+    <!-- 支付入口 -->
+    <div class="card" style="text-align:center" v-if="detail.order.paymentStatus===0 && detail.order.orderStatus!==4">
+      <button class="btn" :disabled="paying" @click="payOrder">{{ paying ? '支付中…' : '立即支付 ¥' + detail.order.totalAmount + '（模拟）' }}</button>
+      <p class="label" style="margin-top:8px">后台确认发货前需完成支付</p>
+    </div>
+
+    <!-- 商品明细 -->
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px">🧾 商品明细</div>
+      <div class="row" v-for="it in detail.items" :key="it.id">
+        <span>{{ goodsName(it.goodsId) }}</span>
+        <span class="label">{{ it.goodsNum }} × ¥{{ it.unitPrice }} = ¥{{ it.subtotal }}</span>
+      </div>
+      <div class="empty" v-if="detail.items.length===0" style="padding:12px 0">无明细</div>
+    </div>
+
+    <!-- 运输任务 -->
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px">🚚 运输跟踪</div>
+      <template v-if="detail.task">
+        <div class="row"><span class="label">任务编号</span><span style="font-family:monospace">{{ detail.task.taskNo }}</span></div>
+        <div class="row"><span class="label">货物</span><span>{{ detail.task.cargoType }}</span></div>
+        <div class="row"><span class="label">要求温度</span><span>{{ detail.task.requireTemp }}°C</span></div>
+        <div class="row">
+          <span class="label">任务状态</span>
+          <span class="tag" :class="taskTagClass(detail.task.taskStatus)">{{ taskText(detail.task.taskStatus) }}</span>
+        </div>
+        <div class="row" v-if="detail.task.planStartTime"><span class="label">计划出发</span><span>{{ formatTime(detail.task.planStartTime) }}</span></div>
+        <div class="row" v-if="detail.task.planEndTime"><span class="label">计划到达</span><span>{{ formatTime(detail.task.planEndTime) }}</span></div>
+      </template>
+      <div class="empty" v-else style="padding:14px 0">商家暂未安排运输任务</div>
+    </div>
+
+    <!-- 温度轨迹 -->
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:10px">🌡️ 冷链温度轨迹</div>
+      <!-- G10：温度轨迹折线图（≥2 条记录时渲染；合格区间带 + 越界红点） -->
+      <div id="tempChart" style="width:100%;height:260px;margin-bottom:10px" v-show="temps.length>=2"></div>
+      <div class="timeline" v-if="temps.length">
+        <div class="node" v-for="(t, i) in temps" :key="i" :class="{bad: t.status !== 1}">
+          <div class="t">{{ t.location || '运输途中' }} <span class="tag" :class="t.status===1?'ok':'bad'">{{ t.currentTemp }}°C</span></div>
+          <div class="time">{{ formatTime(t.recordTime) }}</div>
+          <div class="desc">{{ t.remark || '温度正常记录' }}</div>
+        </div>
+      </div>
+      <div class="empty" v-else style="padding:14px 0">暂无温度记录</div>
+    </div>
+
+    <!-- 溯源入口 -->
+    <div class="card" style="text-align:center" v-if="detail.order.orderStatus===0 || detail.order.orderStatus===1">
+      <button class="btn plain" style="border-color:#f44336;color:#f44336" :disabled="cancelling" @click="cancelOrder">
+        {{ cancelling ? '取消中…' : '取消订单' }}
+      </button>
+      <p class="label" style="margin-top:8px">仅待确认、已确认订单支持取消；取消后关联运输任务同步作废</p>
+    </div>
+    <!-- BUG-146 修正（截图链路 S08 抓到）：按钮须等关联任务全部完成，仅订单=2 时在途也会显示 -->
+    <div class="card" style="text-align:center" v-if="detail.order.orderStatus===2 && detail.task && detail.task.taskStatus===2">
+      <button class="btn" style="background:#2196f3;color:#fff;border:none;padding:10px 24px"
+              :disabled="receiving" @click="receiveOrder">
+        {{ receiving ? '确认中…' : '✔ 确认收货' }}
+      </button>
+      <p class="label" style="margin-top:8px">货物已送达，请确认后再签收</p>
+    </div>
+    <div class="card" v-if="detail.task" style="text-align:center">
+      <button class="btn plain" @click="toTrace">查看全链路溯源 →</button>
+    </div>
+  </div>
+  <div class="empty" v-else>加载中…</div>
+
+  <div class="tabbar">
+    <a href="/m/index.html"><span class="ico">🏠</span>首页</a>
+    <a href="/m/orders.html" class="active"><span class="ico">📦</span>订单</a>
+    <a href="/m/trace.html"><span class="ico">🔍</span>溯源</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/echarts.min.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const detail = ref(null);
+    const temps = ref([]);
+    const goodsMap = ref({});
+    const cancelling = ref(false);
+    const receiving = ref(false);
+
+    // BUG-146：确认收货——任务全部完成后订单停在「运输中（已送达）」，客户点击 → 已签收
+    async function receiveOrder() {
+      if (!confirm('确认已收到该订单的全部货物？')) return;
+      receiving.value = true;
+      try {
+        const r = await cApi.post('/c/order/' + detail.value.order.id + '/receive');
+        if (r.data && r.data.code === 200) {
+          alert('确认收货成功');
+          location.reload();
+        } else {
+          alert((r.data && r.data.msg) || '确认收货失败');
+        }
+      } catch (e) {
+        alert('确认收货失败，请重试');
+      } finally {
+        receiving.value = false;
+      }
+    }
+    const paying = ref(false);
+    const ORDER_STATUS = ['待确认', '已确认', '运输中', '已签收', '已取消'];
+    const TASK_STATUS = ['待出发', '运输中', '已完成', '已取消'];
+
+    function statusText(s) { return ORDER_STATUS[s] != null ? ORDER_STATUS[s] : '未知'; }
+    function payText(p) { return p === 1 ? '已支付' : (p === 2 ? '已退款' : '未支付'); }
+    function payTagClass(p) { return p === 1 ? 'ok' : (p === 2 ? 's4' : 's0'); }
+
+    async function payOrder() {
+      if (paying.value) return;
+      if (!confirm('确认支付 ¥' + detail.value.order.totalAmount + ' 吗？（模拟支付）')) return;
+      paying.value = true;
+      try {
+        const r = await cApi.post('/c/order/' + detail.value.order.id + '/pay');
+        cToast(r.msg || '支付成功');
+        const rr = await cApi.get('/c/order/' + detail.value.order.id);
+        detail.value = rr.data;
+      } catch (e) {
+        cToast(e.message);
+      } finally {
+        paying.value = false;
+      }
+    }
+    function taskText(s) { return TASK_STATUS[s] != null ? TASK_STATUS[s] : '未知'; }
+    function taskTagClass(s) { return s === 2 ? 'ok' : (s === 3 ? 's4' : 's2'); }
+    function formatTime(t) { return t ? String(t).replace('T', ' ').slice(0, 16) : '-'; }
+
+    // BUG-145：同地点 ±120s 相邻温度记录合并展示（出发自动登记 vs 司机首报）。
+    // 数据层保留双记录（系统快照 vs 司机采集，语义不同），展示层合并：
+    // 地点相同且间隔 ≤120s 的相邻记录只显示一条（优先司机采集，副注并入系统快照说明）。
+    // 注意模板渲染读 remark 字段，合并说明写回 remark。
+    function dedupeTemps(list) {
+      const base = s => String(s || '').replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+      const ts = s => new Date(String(s || '').replace(' ', 'T')).getTime();
+      const out = [];
+      for (const t of list) {
+        const prev = out[out.length - 1];
+        const dt = prev ? (ts(t.recordTime) - ts(prev.recordTime)) : Infinity;
+        if (prev && base(prev.location) === base(t.location) && Math.abs(dt) <= 120000) {
+          if (String(prev.remark || '').includes('自动登记')) {
+            // 前一条是系统快照 → 用司机采集记录覆盖，remark 并入说明
+            const merged = Object.assign({}, t);
+            merged.remark = (t.remark || '温度正常记录') + '（含出发自动登记）';
+            out[out.length - 1] = merged;
+          }
+          // 前一条是司机采集 → 直接吞并当前条（司机连报，保留前一条）
+          continue;
+        }
+        out.push(Object.assign({}, t));
+      }
+      return out;
+    }
+    function goodsName(id) {
+      const g = goodsMap.value[id];
+      return g ? g.goodsName : ('商品#' + id);
+    }
+    function toTrace() { location.href = '/m/trace.html?taskNo=' + detail.value.task.taskNo; }
+
+    async function cancelOrder() {
+      if (cancelling.value) return;
+      if (!confirm('确定取消该订单吗？关联的运输任务将同步作废。')) return;
+      cancelling.value = true;
+      try {
+        const r = await cApi.post('/c/order/' + detail.value.order.id + '/cancel');
+        cToast(r.msg || '订单已取消');
+        // 重新加载详情
+        const id = detail.value.order.id;
+        const rr = await cApi.get('/c/order/' + id);
+        detail.value = rr.data;
+      } catch (e) {
+        cToast(e.message);
+      } finally {
+        cancelling.value = false;
+      }
+    }
+
+    // G10：温度轨迹折线图（与时间线同源 temps 数据；≥2 条渲染，区间带 + 越界红点）
+    function renderTempChart() {
+      if (temps.value.length < 2) return; // 少于 2 条降级为列表展示
+      const el = document.getElementById('tempChart');
+      if (!el || !window.echarts) return;
+      const sorted = temps.value.slice().sort((a, b) => String(a.recordTime).localeCompare(String(b.recordTime)));
+      const labels = sorted.map(t => String(t.recordTime).slice(11, 16));
+      const values = sorted.map(t => Number(t.currentTemp));
+      const mins = sorted.map(t => t.minTemp != null ? Number(t.minTemp) : null).filter(v => v !== null);
+      const maxs = sorted.map(t => t.maxTemp != null ? Number(t.maxTemp) : null).filter(v => v !== null);
+      const series = [{
+        name: '温度(°C)', type: 'line', data: values,
+        symbol: 'circle', symbolSize: 7, smooth: true,
+        itemStyle: { color: p => (sorted[p.dataIndex].status === 1 ? '#3182ce' : '#e53e3e') },
+        lineStyle: { color: '#3182ce' }
+      }];
+      if (mins.length && maxs.length) {
+        series[0].markArea = {
+          silent: true,
+          itemStyle: { color: 'rgba(49,130,206,0.08)' },
+          label: { show: true, position: 'insideTop', fontSize: 10, color: '#718096' },
+          data: [[{ name: '合格区间 ' + mins[0] + '~' + maxs[0] + '°C', yAxis: Math.min.apply(null, mins) },
+                  { yAxis: Math.max.apply(null, maxs) }]]
+        };
+      }
+      echarts.init(el).setOption({
+        grid: { left: 40, right: 16, top: 30, bottom: 26 },
+        xAxis: { type: 'category', data: labels, axisLabel: { fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10, formatter: '{value}°' } },
+        series
+      });
+    }
+
+    async function logout() {
+      try { await cApi.post('/c/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    onMounted(async () => {
+      const id = new URLSearchParams(location.search).get('id');
+      if (!id) { location.href = '/m/orders.html'; return; }
+      try {
+        const r = await cApi.get('/c/order/' + id);
+        detail.value = r.data;
+        // 温度轨迹
+        if (r.data.task && r.data.task.taskNo) {
+          const t = await cApi.get('/c/order/track/' + r.data.order.orderNo);
+          // BUG-145：时间线去重——出发自动登记与司机紧跟的首报常同刻同地点（视觉重复）。
+          // 数据层保留双记录（系统快照 vs 司机采集，语义不同），展示层合并：
+          // 地点相同且间隔 ≤120s 的相邻记录只显示一条（优先司机采集，副注并入系统快照说明）
+          temps.value = dedupeTemps(t.data.temperatures || []);
+          setTimeout(renderTempChart, 50); // G10：DOM 更新后渲染
+        }
+        // 商品名映射
+        const g = await cApi.get('/c/goods/list');
+        (g.data || []).forEach(item => { goodsMap.value[item.id] = item; });
+      } catch (e) {
+        cToast(e.message);
+        setTimeout(() => location.href = '/m/orders.html', 1200);
+      }
+    });
+    return { detail, temps, statusText, payText, payTagClass, payOrder, paying, taskText, taskTagClass, formatTime, goodsName, toTrace, logout, cancelOrder, cancelling, receiving, receiveOrder };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

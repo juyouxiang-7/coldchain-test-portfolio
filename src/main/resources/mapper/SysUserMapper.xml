@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.SysUserMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="role_id" property="roleId"/>
+        <result column="status" property="status"/>
+        <result column="salt" property="salt"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        select * from sys_user order by create_time desc
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select * from sys_user where id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultMap="BaseResultMap">
+        select * from sys_user where username = #{username}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_user (username, password, real_name, phone, email, role_id, status, salt)
+        values (#{username}, #{password}, #{realName}, #{phone}, #{email}, #{roleId}, #{status}, #{salt})
+    </insert>
+
+    <update id="update">
+        update sys_user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+
+    <delete id="deleteById">
+        delete from sys_user where id = #{id}
+    </delete>
+</mapper>

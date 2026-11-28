@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.SupplierMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Supplier">
+        <id column="id" property="id"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="contact_person" property="contactPerson"/>
+        <result column="phone" property="phone"/>
+        <result column="address" property="address"/>
+        <result column="business_scope" property="businessScope"/>
+        <result column="status" property="status"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, deleted, supplier_name, contact_person, phone, address, business_scope, status, username, password, create_time, update_time
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier WHERE deleted = 0 ORDER BY id DESC
+    </select>
+
+    <!-- BUG-80/84：业务查询过滤软删数据 -->
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier WHERE deleted = 0 AND id = #{id}
+    </select>
+
+    <select id="getByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier WHERE deleted = 0 AND username = #{username}
+    </select>
+
+    <update id="openAccount">
+        UPDATE supplier SET username = #{username}, password = #{password} WHERE deleted = 0 AND id = #{id}
+    </update>
+
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier
+        WHERE deleted = 0 AND (supplier_name LIKE CONCAT('%', #{keyword}, '%')
+        OR contact_person LIKE CONCAT('%', #{keyword}, '%')
+        OR phone LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY id DESC
+    </select>
+
+    <select id="searchByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier
+        WHERE deleted = 0 AND status = #{status}
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO supplier (supplier_name, contact_person, phone, address, business_scope, status, create_time, update_time)
+        VALUES (#{supplierName}, #{contactPerson}, #{phone}, #{address}, #{businessScope}, coalesce(#{status}, 1), NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE supplier
+        SET supplier_name = #{supplierName},
+            contact_person = #{contactPerson},
+            phone = #{phone},
+            address = #{address},
+            business_scope = #{businessScope},
+            status = #{status},
+            update_time = NOW()
+        WHERE deleted = 0 AND id = #{id}
+    </update>
+
+    <!-- F-08：软删除 -->
+    <update id="deleteById">
+        UPDATE supplier SET deleted = 1 WHERE id = #{id}
+    </update>
+
+    <select id="getByName" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier WHERE deleted = 0 AND supplier_name = #{supplierName}
+    </select>
+
+
+    <!-- F-08 回收站 -->
+    <select id="listDeleted" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM supplier WHERE deleted = 1 ORDER BY id DESC
+    </select>
+    <update id="restore">
+        UPDATE supplier SET deleted = 0 WHERE id = #{id} AND deleted = 1
+    </update>
+    <select id="countPurchaseOrders" resultType="int">
+        SELECT COUNT(*) FROM purchase_order WHERE supplier_id = #{id}
+    </select>
+</mapper>

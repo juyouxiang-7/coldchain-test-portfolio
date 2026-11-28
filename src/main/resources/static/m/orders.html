@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 我的订单</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">📦 我的订单</span><a href="/m/index.html">去下单</a></div>
+
+  <div class="page-pad">
+    <!-- G9：订单搜索（纯前端过滤，与状态筛选叠加） -->
+    <div class="card" style="padding:10px">
+      <input v-model.trim="search" class="search-input" placeholder="搜索单号…"
+             style="width:100%;padding:10px 12px;border:1px solid #dcdfe6;border-radius:8px">
+    </div>
+    <!-- G9：状态筛选，与搜索叠加 -->
+    <div class="card" style="display:flex;gap:6px;padding:8px;flex-wrap:wrap">
+      <button class="btn small" :class="statusFilter===null ? '' : 'plain'" style="flex:1;min-width:56px" @click="statusFilter=null">全部</button>
+      <button class="btn small plain" style="flex:1;min-width:56px" :class="statusFilter===s ? '' : 'plain'"
+              v-for="(name, s) in STATUS" :key="s" @click="statusFilter=Number(s)">{{ name }}</button>
+    </div>
+    <div class="card" v-for="o in filteredOrders" :key="o.id" @click="toDetail(o)" style="cursor:pointer">
+      <div class="row">
+        <span style="font-family:monospace;font-size:13px">{{ o.orderNo }}</span>
+        <span class="tag" :class="'s' + o.orderStatus">{{ statusText(o.orderStatus) }}</span>
+      </div>
+      <div class="row">
+        <span class="label">{{ formatTime(o.orderTime) }} · {{ payText(o.paymentStatus) }}</span>
+        <span style="color:#f44336;font-weight:600">¥{{ o.totalAmount }}</span>
+      </div>
+      <!-- G1：待确认未支付订单支付倒计时（15 分钟超时自动取消） -->
+      <div class="row" v-if="o.orderStatus===0 && o.paymentStatus!==1">
+        <span class="label" style="color:#ff9800">⏳ 支付剩余：<b :style="countdown(o) <= 60 ? 'color:#f44336' : ''">{{ fmtCountdown(countdown(o)) }}</b>，超时自动取消</span>
+      </div>
+      <!-- BUG-146：已送达（运输中）订单显示「确认收货」按钮——签收由客户确认触发 -->
+      <div class="row" v-if="o.orderStatus===2" style="margin-top:8px">
+        <button class="btn small" style="background:#2196f3;color:#fff;border:none;padding:8px 14px"
+                :disabled="receivingId===o.id" @click.stop="receiveOrder(o)">
+          {{ receivingId===o.id ? '确认中…' : '✔ 确认收货' }}
+        </button>
+      </div>
+      <!-- BUG-139：订单卡整卡可点进详情，但移动端 cursor:pointer 不可感知——补显式入口标识 -->
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <span class="label" style="color:#2196f3;font-weight:600">查看详情 ›</span>
+      </div>
+    </div>
+    <div class="empty" v-if="!loading && filteredOrders.length===0 && search">
+      未找到匹配订单
+      <div><button class="btn small plain" style="margin-top:10px" @click="search=''">清除搜索</button></div>
+    </div>
+    <div class="empty" v-if="!loading && orders.length===0">还没有订单，去首页下一单吧</div>
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/index.html"><span class="ico">🏠</span>首页</a>
+    <a href="/m/orders.html" class="active"><span class="ico">📦</span>订单</a>
+    <a href="/m/trace.html"><span class="ico">🔍</span>溯源</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+createApp({
+  setup() {
+    const orders = ref([]);
+    const loading = ref(true);
+    const nowTick = ref(Date.now()); // G1：每秒刷新倒计时
+    const search = ref('');          // G9：单号搜索
+    const STATUS = ['待确认', '已确认', '运输中', '已签收', '已取消'];
+    const PAY_TIMEOUT_MS = 15 * 60 * 1000;
+
+    // G9：纯前端过滤（搜索 × 状态叠加）
+    const statusFilter = ref(null);
+    const filteredOrders = computed(() => orders.value.filter(o =>
+      (statusFilter.value === null || o.orderStatus === statusFilter.value) &&
+      (!search.value || (o.orderNo || '').includes(search.value))
+    ));
+
+    function statusText(s) { return STATUS[s] != null ? STATUS[s] : '未知'; }
+    function payText(p) { return p === 1 ? '已支付' : (p === 2 ? '已退款' : '未支付'); }
+    function formatTime(t) { return t ? String(t).replace('T', ' ').slice(0, 16) : '-'; }
+    function toDetail(o) { location.href = '/m/order-detail.html?id=' + o.id; }
+
+    // BUG-146：确认收货——任务全部完成后订单停在「运输中（已送达）」，客户点击 → 已签收
+    const receivingId = Vue.ref(null);
+    async function receiveOrder(o) {
+      if (!confirm('确认已收到该订单的全部货物？')) return;
+      receivingId.value = o.id;
+      try {
+        const r = await cApi.post('/c/order/' + o.id + '/receive');
+        if (r.data && r.data.code === 200) {
+          o.orderStatus = 3;
+          alert('确认收货成功');
+        } else {
+          alert((r.data && r.data.msg) || '确认收货失败');
+        }
+      } catch (e) {
+        alert('确认收货失败，请重试');
+      } finally {
+        receivingId.value = null;
+      }
+    }
+
+    // G1：剩余支付秒数（order_time + 15min - now）
+    function countdown(o) {
+      const t = String(o.orderTime || '').replace(' ', 'T');
+      const start = Date.parse(t + 'Z') || Date.parse(t);
+      if (isNaN(start)) return 0;
+      return Math.max(0, Math.floor((start + PAY_TIMEOUT_MS - nowTick.value) / 1000));
+    }
+    function fmtCountdown(s) {
+      const m = Math.floor(s / 60), sec = s % 60;
+      return m + ':' + String(sec).padStart(2, '0');
+    }
+
+    async function logout() {
+      try { await cApi.post('/c/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    onMounted(async () => {
+      setInterval(() => { nowTick.value = Date.now(); }, 1000);
+      try {
+        const r = await cApi.get('/c/order/list');
+        orders.value = r.data;
+      } catch (e) {
+        cToast(e.message);
+      } finally {
+        loading.value = false;
+      }
+    });
+    return { orders, loading, search, statusFilter, filteredOrders, STATUS, statusText, payText, formatTime, toDetail, countdown, fmtCountdown, logout, receivingId, receiveOrder };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 供应商端</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">🏭 供应商工作台</span><span style="font-size:12px" v-if="me">{{ me.name }}</span></div>
+
+  <div class="page-pad">
+    <!-- 结算汇总 -->
+    <div class="card" v-if="summary">
+      <div style="font-weight:600;margin-bottom:10px">💰 结算汇总</div>
+      <div style="display:flex;gap:8px;text-align:center">
+        <div style="flex:1"><div style="color:#4caf50;font-weight:600">¥{{ fmt(summary.paidAmount) }}</div><div class="label">已收 {{ summary.paidCount }} 单</div></div>
+        <div style="flex:1"><div style="color:#ff9800;font-weight:600">¥{{ fmt(summary.unpaidAmount) }}</div><div class="label">待收 {{ summary.unpaidCount }} 单</div></div>
+        <div style="flex:1"><div style="color:#9e9e9e;font-weight:600">¥{{ fmt(summary.refundedAmount) }}</div><div class="label">退款 {{ summary.refundedCount }} 单</div></div>
+      </div>
+    </div>
+
+    <!-- 主 tab：商品 / 订单 -->
+    <div class="tabs" style="margin-top:10px">
+      <div class="tab" :class="{active: tab==='goods'}" @click="tab='goods'">我的商品</div>
+      <div class="tab" :class="{active: tab==='orders'}" @click="tab='orders'; loadOrders()">收到的订单</div>
+    </div>
+
+    <!-- 商品列表 -->
+    <div v-if="tab==='goods'">
+      <div class="card" v-for="g in goods" :key="g.id">
+        <div class="row">
+          <span style="font-weight:600;font-size:15px">{{ g.goodsName }}</span>
+          <span class="tag" :class="g.status===1 ? 'ok' : 's4'">{{ g.status===1 ? '上架中' : '已下架' }}</span>
+        </div>
+        <div class="row">
+          <span class="label">{{ g.goodsCategory }} · {{ g.goodsNo }} · 标准 {{ g.standardTemp }}°C</span>
+          <span style="color:#f44336;font-weight:600">¥{{ g.price }}/{{ g.unit || '件' }}</span>
+        </div>
+        <!-- G3：库存展示 + 编辑入口 -->
+        <div class="row">
+          <span class="label">📦 库存 <b :style="g.stock===0 ? 'color:#f44336' : 'color:#333'">{{ g.stock != null ? g.stock : '-' }}</b> 件{{ g.stock===0 ? '（已售罄自动下架）' : '' }}</span>
+          <button class="btn small plain" @click="openEdit(g)">改价/补货</button>
+        </div>
+        <div class="row">
+          <span class="label">{{ g.status===1 ? '下架后 C 端立即不可见且不可下单' : '上架后 C 端恢复展示' }}</span>
+          <button class="btn small" :class="g.status===1 ? 'plain' : ''"
+                  :style="g.status===1 ? 'border-color:#f44336;color:#f44336' : ''"
+                  :disabled="acting===g.id" @click="toggleGoods(g)">
+            {{ acting===g.id ? '操作中…' : (g.status===1 ? '下架' : '上架') }}
+          </button>
+        </div>
+      </div>
+      <div class="empty" v-if="!loading && goods.length===0">名下暂无商品</div>
+    </div>
+
+    <!-- 订单列表 -->
+    <div v-if="tab==='orders'">
+      <!-- G9：订单搜索（纯前端过滤，与状态筛选叠加） -->
+      <div class="card" style="padding:10px">
+        <input v-model.trim="orderSearch" class="search-input" placeholder="搜索单号…"
+               style="width:100%;padding:10px 12px;border:1px solid #dcdfe6;border-radius:8px">
+      </div>
+      <div class="card" style="display:flex;gap:6px;padding:8px;flex-wrap:wrap">
+        <button class="btn small" :class="orderStatusFilter===null ? '' : 'plain'" style="flex:1;min-width:56px" @click="orderStatusFilter=null">全部</button>
+        <button class="btn small plain" style="flex:1;min-width:56px" :class="orderStatusFilter===s ? '' : 'plain'"
+                v-for="(name, s) in ORDER_STATUS" :key="s" @click="orderStatusFilter=Number(s)">{{ name }}</button>
+      </div>
+      <div class="card" v-for="o in filteredOrders" :key="o.id" @click="openOrder(o)" style="cursor:pointer">
+        <div class="row">
+          <span style="font-family:monospace;font-size:13px">{{ o.orderNo }}</span>
+          <span class="tag" :class="'s' + o.orderStatus">{{ orderText(o.orderStatus) }}</span>
+        </div>
+        <div class="row">
+          <span class="label">{{ formatTime(o.orderTime) }} · {{ payText(o.paymentStatus) }}</span>
+          <span style="color:#f44336;font-weight:600">¥{{ o.totalAmount }}</span>
+        </div>
+        <!-- G8：已确认订单接单/拒单 -->
+        <div class="row" v-if="o.orderStatus===1">
+          <button class="btn small" :disabled="acting==='o'+o.id" @click.stop="acceptOrder(o)">
+            {{ acting==='o'+o.id ? '确认中…' : '✅ 确认接单' }}
+          </button>
+          <button class="btn small plain" style="border-color:#f44336;color:#f44336" :disabled="acting==='o'+o.id" @click.stop="rejectOrder(o)">拒单</button>
+        </div>
+        <!-- G8：确认记录展示 -->
+        <div class="row" v-if="o.supplierConfirmTime">
+          <span class="label">接单确认：{{ formatTime(o.supplierConfirmTime) }} · {{ o.supplierConfirmBy || '供应商本人' }}</span>
+        </div>
+      </div>
+      <div class="empty" v-if="!loading && filteredOrders.length===0 && orderSearch">
+        未找到匹配订单
+        <div><button class="btn small plain" style="margin-top:10px" @click="orderSearch=''">清除搜索</button></div>
+      </div>
+      <div class="empty" v-if="!loading && orders.length===0">暂无订单</div>
+
+      <!-- 订单详情弹层 -->
+      <div v-if="orderDetail" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;max-width:480px;left:50%;transform:translateX(-50%)">
+        <div style="background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px 24px;max-height:80vh;overflow-y:auto">
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+            <div style="font-weight:600;font-family:monospace">{{ orderDetail.order.orderNo }}</div>
+            <span class="tag" :class="'s' + orderDetail.order.orderStatus">{{ orderText(orderDetail.order.orderStatus) }}</span>
+          </div>
+          <div class="row"><span class="label">金额</span><span style="color:#f44336;font-weight:600">¥{{ orderDetail.order.totalAmount }}（{{ payText(orderDetail.order.paymentStatus) }}）</span></div>
+          <div class="row"><span class="label">下单时间</span><span>{{ formatTime(orderDetail.order.orderTime) }}</span></div>
+          <div class="row" v-if="orderDetail.order.payTime"><span class="label">支付时间</span><span>{{ formatTime(orderDetail.order.payTime) }}</span></div>
+          <div style="font-weight:600;margin:14px 0 10px">🧾 商品明细</div>
+          <div class="row" v-for="it in orderDetail.items" :key="it.id">
+            <span>{{ goodsName(it.goodsId) }}</span>
+            <span class="label">{{ it.goodsNum }} × ¥{{ it.unitPrice }} = ¥{{ it.subtotal }}</span>
+          </div>
+          <button class="btn plain" style="width:100%;margin-top:14px" @click="orderDetail=null">关闭</button>
+        </div>
+      </div>
+    </div>
+    <!-- G3：改价/补货弹层 -->
+    <div v-if="editTarget" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;max-width:480px;left:50%;transform:translateX(-50%)">
+      <div style="background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px 24px">
+        <div style="font-weight:600;margin-bottom:14px">✏️ 编辑商品 · {{ editTarget.goodsName }}</div>
+        <div class="field">
+          <label>价格（元/{{ editTarget.unit || '件' }}）</label>
+          <input v-model.number="editForm.price" type="number" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label>库存（件）</label>
+          <input v-model.number="editForm.stock" type="number" step="1" min="0">
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn plain" style="flex:1" @click="editTarget=null">取消</button>
+          <button class="btn" style="flex:1" :disabled="acting===editTarget.id" @click="saveEdit">
+            {{ acting===editTarget.id ? '保存中…' : '保存' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/supplier.html" class="active"><span class="ico">🏭</span>工作台</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, reactive, computed, onMounted } = Vue;
+createApp({
+  setup() {
+    const me = ref(null);
+    const tab = ref('goods');
+    const goods = ref([]);
+    const orders = ref([]);
+    const summary = ref(null);
+    const loading = ref(true);
+    const acting = ref(null);
+    const orderDetail = ref(null);
+    const goodsMap = ref({});
+
+    const ORDER_STATUS = ['待确认', '已确认', '运输中', '已签收', '已取消'];
+    function orderText(s) { return ORDER_STATUS[s] != null ? ORDER_STATUS[s] : '未知'; }
+    function payText(p) { return p === 1 ? '已支付' : (p === 2 ? '已退款' : '未支付'); }
+    function formatTime(t) { return t ? String(t).replace('T', ' ').slice(0, 16) : '-'; }
+    function fmt(v) { return v != null ? Number(v).toFixed(2) : '0.00'; }
+    function goodsName(id) { const g = goodsMap.value[id]; return g ? g.goodsName : ('商品#' + id); }
+
+    async function loadGoods() {
+      try {
+        const r = await cApi.get('/m/supplier/goods');
+        goods.value = r.data;
+        const m = {};
+        r.data.forEach(g => { m[g.id] = g; });
+        goodsMap.value = m;
+      } catch (e) { cToast(e.message); }
+    }
+
+    async function loadOrders() {
+      try {
+        const r = await cApi.get('/m/supplier/orders');
+        orders.value = r.data;
+      } catch (e) { cToast(e.message); }
+    }
+
+    // G9：订单搜索 × 状态叠加（纯前端）
+    const orderSearch = ref('');
+    const orderStatusFilter = ref(null);
+    const filteredOrders = computed(() => orders.value.filter(o =>
+      (orderStatusFilter.value === null || o.orderStatus === orderStatusFilter.value) &&
+      (!orderSearch.value || (o.orderNo || '').includes(orderSearch.value))
+    ));
+
+    // G8：供应商接单确认 / 拒单
+    async function acceptOrder(o) {
+      if (acting.value) return;
+      acting.value = 'o' + o.id;
+      try {
+        const r = await cApi.post('/m/supplier/order/' + o.id + '/accept');
+        cToast(r.msg || '已确认接单');
+        loadOrders();
+        loadSummary();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    async function rejectOrder(o) {
+      if (acting.value) return;
+      const reason = window.prompt('请输入拒单原因（必填）：');
+      if (reason === null) return;
+      if (!reason.trim()) { cToast('拒单原因不能为空'); return; }
+      const ok = await confirmAction('确认拒单 ' + o.orderNo + '？订单将取消，已支付款项自动退款，关联运输任务同步作废。');
+      if (!ok) return;
+      acting.value = 'o' + o.id;
+      try {
+        const r = await cApi.post('/m/supplier/order/' + o.id + '/reject', { reason: reason.trim() });
+        cToast(r.msg || '已拒单');
+        loadOrders();
+        loadSummary();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    async function loadSummary() {
+      try {
+        const r = await cApi.get('/m/supplier/summary');
+        summary.value = r.data;
+      } catch (e) { /* 静默 */ }
+    }
+
+    async function toggleGoods(g) {
+      if (acting.value) return;
+      const target = g.status === 1 ? 0 : 1;
+      acting.value = g.id;
+      try {
+        const r = await cApi.post('/m/supplier/goods/' + g.id + '/status', { status: target });
+        cToast(r.msg || '操作成功');
+        loadGoods();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    // G3：改价/补货
+    const editTarget = ref(null);
+    const editForm = reactive({ price: null, stock: null });
+
+    function openEdit(g) {
+      editTarget.value = g;
+      editForm.price = g.price != null ? Number(g.price) : null;
+      editForm.stock = g.stock != null ? g.stock : null;
+    }
+
+    async function saveEdit() {
+      if (acting.value || !editTarget.value) return;
+      if (editForm.price == null && editForm.stock == null) { cToast('请填写价格或库存'); return; }
+      if (editForm.price != null && editForm.price < 0) { cToast('价格不能为负数'); return; }
+      if (editForm.stock != null && (editForm.stock < 0 || !Number.isInteger(editForm.stock))) { cToast('库存必须为非负整数'); return; }
+      acting.value = editTarget.value.id;
+      try {
+        const payload = {};
+        if (editForm.price != null) payload.price = editForm.price;
+        if (editForm.stock != null) payload.stock = editForm.stock;
+        const r = await cApi.post('/m/supplier/goods/' + editTarget.value.id + '/update', payload);
+        cToast(r.msg || '商品已更新');
+        editTarget.value = null;
+        loadGoods();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    async function openOrder(o) {
+      try {
+        const r = await cApi.get('/m/supplier/order/' + o.id);
+        orderDetail.value = r.data;
+        // 明细里的商品名从全量商品兜底（供应商名下商品）
+        (r.data.items || []).forEach(it => {
+          if (!goodsMap.value[it.goodsId]) goodsMap.value[it.goodsId] = { goodsName: '商品#' + it.goodsId };
+        });
+      } catch (e) { cToast(e.message); }
+    }
+
+    async function logout() {
+      try { await cApi.post('/m/auth/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    // G8：确认弹窗（复用 m.css detail-modal 样式）
+    function confirmAction(msg) {
+      const overlay = document.createElement('div');
+      overlay.className = 'detail-modal-overlay';
+      overlay.style.zIndex = 3000;
+      overlay.innerHTML = `<div class="detail-modal-content" style="width:320px">
+        <div class="detail-modal-header"><span>⚠️ 操作确认</span></div>
+        <div class="detail-modal-body"><p style="margin:0;font-size:14px;line-height:1.6">${msg}</p></div>
+        <div style="padding:16px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #eee">
+          <button class="btn-secondary btn-sm" id="ca-no">取消</button>
+          <button class="btn-primary btn-sm" id="ca-ok">确认</button>
+        </div></div>`;
+      document.body.appendChild(overlay);
+      return new Promise(resolve => {
+        overlay.querySelector('#ca-ok').onclick = () => { overlay.remove(); resolve(true); };
+        overlay.querySelector('#ca-no').onclick = () => { overlay.remove(); resolve(false); };
+        overlay.onclick = e => { if (e.target === overlay) { overlay.remove(); resolve(false); } };
+      });
+    }
+
+    onMounted(async () => {
+      try {
+        const r = await cApi.get('/m/auth/me');
+        if (r.data.role !== 'supplier') { location.href = '/m/staff-home.html'; return; }
+        me.value = r.data;
+        await loadGoods();
+        loadSummary();
+        loading.value = false;
+      } catch (e) {
+        location.href = '/m/login.html?role=supplier';
+      }
+    });
+    return { me, tab, goods, orders, summary, loading, acting, orderDetail, editTarget, editForm,
+             orderSearch, orderStatusFilter, filteredOrders, acceptOrder, rejectOrder,
+             orderText, payText, formatTime, fmt, goodsName, loadOrders, toggleGoods, openOrder, openEdit, saveEdit, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

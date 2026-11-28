@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.PurchaseOrderMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.PurchaseOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="currency" property="currency"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="order_time" property="orderTime"/>
+        <result column="remark" property="remark"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="supplier_confirm_time" property="supplierConfirmTime"/>
+        <result column="supplier_confirm_by" property="supplierConfirmBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="warehouse_name" property="warehouseName"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,order_no,supplier_id,warehouse_id,total_amount,currency,order_status,order_time,remark,customer_id,payment_status,pay_time,supplier_confirm_time,supplier_confirm_by,create_time,update_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select po.*, s.supplier_name, w.warehouse_name
+        from purchase_order po
+        left join supplier s on po.supplier_id = s.id
+        left join warehouse w on po.warehouse_id = w.id
+        <!-- RQ-04：显式排序保证顺序稳定（无 ORDER BY 时 MySQL 顺序不定，分页/截断会跨页重复漏行，BUG-106 教训） -->
+        order by po.id desc
+    </select>
+    <!-- RQ-04 A：分页查询（筛选条件与 countQuery 保持一致，避免总数与列表错位） -->
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (po.order_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.supplier_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">AND po.order_status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="pageQuery" resultMap="BaseResultMap">
+        select po.*, s.supplier_name, w.warehouse_name
+        from purchase_order po
+        left join supplier s on po.supplier_id = s.id
+        left join warehouse w on po.warehouse_id = w.id
+        <include refid="pageWhere"/>
+        order by po.id desc
+        limit #{offset}, #{size}
+    </select>
+
+    <select id="countQuery" resultType="int">
+        select count(*) from purchase_order po
+        left join supplier s on po.supplier_id = s.id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="listBySupplierId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order
+        where supplier_id = #{supplierId}
+        <if test="orderStatus != null">
+            and order_status = #{orderStatus}
+        </if>
+        order by order_time desc, id desc
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order where id=#{id}
+    </select>
+    <select id="getByOrderNo" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order where order_no=#{orderNo}
+    </select>
+    <select id="listByCustomerId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order where customer_id=#{customerId} order by order_time desc, id desc
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into purchase_order(order_no,supplier_id,warehouse_id,total_amount,currency,order_status,order_time,remark,customer_id,payment_status,create_time,update_time)
+        values(#{orderNo},#{supplierId},#{warehouseId},#{totalAmount},#{currency},#{orderStatus},#{orderTime},#{remark},#{customerId},0,now(),now())
+    </insert>
+    <update id="update">
+        update purchase_order
+        <set>
+            <if test="orderNo!=null">order_no=#{orderNo},</if>
+            <if test="supplierId!=null">supplier_id=#{supplierId},</if>
+            <if test="warehouseId!=null">warehouse_id=#{warehouseId},</if>
+            <if test="totalAmount!=null">total_amount=#{totalAmount},</if>
+            <if test="currency!=null">currency=#{currency},</if>
+            <if test="orderStatus!=null">order_status=#{orderStatus},</if>
+            <if test="orderTime!=null">order_time=#{orderTime},</if>
+            <if test="remark!=null">remark=#{remark},</if>
+            <if test="paymentStatus!=null">payment_status=#{paymentStatus},</if>
+            <if test="payTime!=null">pay_time=#{payTime},</if>
+            <if test="supplierConfirmTime!=null">supplier_confirm_time=#{supplierConfirmTime},</if>
+            <if test="supplierConfirmBy!=null">supplier_confirm_by=#{supplierConfirmBy},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from purchase_order where id=#{id}
+    </delete>
+
+    <!-- G1：原子超时关单（条件更新防并发：已支付/已确认/已取消均不命中） -->
+    <update id="expireUnpaid">
+        update purchase_order set order_status = 4, update_time = now()
+        where id = #{id} and order_status = 0 and payment_status = 0
+    </update>
+    <select id="countItemsByOrderNo" resultType="int">
+        SELECT COUNT(*) FROM purchase_order_item WHERE order_no = #{orderNo}
+    </select>
+</mapper>

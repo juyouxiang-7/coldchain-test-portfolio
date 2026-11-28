@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全链路温控系统 - 仪表盘</title>
+    <style>
+        :root {
+            --color-primary: #1a365d;
+            --color-secondary: #4a4a4a;
+            --color-muted: #8a8a8a;
+            --color-border: #e8e8e8;
+            --color-border-light: #f0f0f0;
+            --color-surface: #fafafa;
+            --color-surface-hover: #f5f5f5;
+            --color-bg: #ffffff;
+            --color-overlay: rgba(26, 26, 26, 0.04);
+            --color-accent: #3182ce;
+            --color-accent-light: #ebf8ff;
+            --color-accent-ghost: rgba(49, 130, 206, 0.08);
+            --color-success: #276749;
+            --color-success-light: #e8f5ee;
+            --color-danger: #c53030;
+            --color-danger-light: #fbe8eb;
+            --color-warning: #c05621;
+            --color-warning-light: #fef7e6;
+            --color-humidity: #2b6cb0;
+            --color-humidity-light: #ebf8ff;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --text-xs: 14px;
+            --text-sm: 16px;
+            --text-md: 22px;
+            --text-lg: 26px;
+            --text-xl: 34px;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+            --weight-bold: 700;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 24px;
+            --space-6: 32px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04);
+            --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.06);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-fast: 150ms;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            font-size: 18px;
+            -webkit-font-smoothing: antialiased
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-primary);
+            background: var(--color-bg);
+            line-height: 1.6
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            outline: none
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+            user-select: none
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .btn-primary:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-secondary)
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-overlay);
+            color: var(--color-primary)
+        }
+
+        .btn-sm {
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+            border-radius: 4px
+        }
+
+        .btn-warning {
+            background: var(--color-warning);
+            color: #fff
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--color-surface)
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--color-bg);
+            border-right: 1px solid var(--color-border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column
+        }
+
+        .sidebar-brand {
+            padding: var(--space-5) var(--space-5) var(--space-4);
+            border-bottom: 1px solid var(--color-border-light)
+        }
+
+        .sidebar-brand-text {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-bold);
+            letter-spacing: -0.02em;
+            color: var(--color-primary)
+        }
+
+        .sidebar-brand-tagline {
+            font-size: 12px;
+            color: var(--color-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--space-3);
+            overflow-y: auto
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: 14px 20px;
+            margin-bottom: 4px;
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            color: var(--color-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--duration-fast)
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-primary)
+        }
+
+        .sidebar-nav-item.is-active {
+            background: linear-gradient(135deg, #1a365d, #2c5282, #3182ce);
+            color: #fff
+        }
+
+        .sidebar-nav-item.is-active .nav-icon {
+            stroke: #fff
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0
+        }
+
+        .sidebar-footer {
+            padding: var(--space-4) var(--space-5);
+            border-top: 1px solid var(--color-border-light)
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3)
+        }
+
+        .sidebar-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--color-accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-accent)
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .topbar {
+            height: 64px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            position: sticky;
+            top: 0;
+            z-index: 50
+        }
+
+        .topbar-title {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold)
+        }
+
+        .page-content {
+            flex: 1;
+            padding: var(--space-6)
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: var(--space-5)
+        }
+
+        .stat-card {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            cursor: default;
+            transition: all var(--duration-fast)
+        }
+
+        .stat-card.clickable {
+            cursor: pointer
+        }
+
+        .stat-card.clickable:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px)
+        }
+
+        .stat-card.danger-border:hover {
+            border-color: var(--color-danger)
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .stat-value {
+            font-size: var(--text-xl);
+            font-weight: var(--weight-bold);
+            margin-top: 4px
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            margin-top: 2px;
+            line-height: 1.6
+        }
+
+        .section-title {
+            font-size: var(--text-md);
+            font-weight: var(--weight-semibold);
+            margin-bottom: var(--space-4)
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast);
+            text-decoration: none;
+            background: var(--color-bg)
+        }
+
+        .quick-link:hover {
+            border-color: var(--color-accent);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .quick-link-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-full);
+            white-space: nowrap
+        }
+
+        .badge-success {
+            background: var(--color-success-light);
+            color: var(--color-success)
+        }
+
+        .badge-danger {
+            background: var(--color-danger-light);
+            color: var(--color-danger)
+        }
+
+        .badge-warning {
+            background: var(--color-warning-light);
+            color: var(--color-warning)
+        }
+
+        .badge-info {
+            background: var(--color-humidity-light);
+            color: var(--color-humidity)
+        }
+
+        .badge-neutral {
+            background: var(--color-surface);
+            color: var(--color-muted)
+        }
+
+        .alpine-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 14px
+        }
+
+        .alpine-table th {
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: var(--weight-semibold);
+            color: var(--color-muted);
+            background: var(--color-surface);
+            border-bottom: 2px solid var(--color-border);
+            text-align: left
+        }
+
+        .alpine-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--color-border-light);
+            color: var(--color-secondary)
+        }
+
+        .alpine-table tbody tr:hover {
+            background: var(--color-surface-hover)
+        }
+
+        .form-select-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            background: var(--color-bg);
+            color: var(--color-primary);
+            outline: none;
+            cursor: pointer
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000
+        }
+
+        .analysis-modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 800px;
+            max-width: 95vw;
+            max-height: 85vh;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, .3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column
+        }
+
+        .analysis-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #c53030, #e53e3e);
+            color: #fff;
+            font-weight: 600;
+            font-size: 18px;
+            flex-shrink: 0
+        }
+
+        .analysis-modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .2);
+            transition: background .15s
+        }
+
+        .analysis-modal-close:hover {
+            background: rgba(255, 255, 255, .35)
+        }
+
+        .analysis-modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1
+        }
+
+        .analysis-section {
+            margin-bottom: 20px
+        }
+
+        .analysis-section-title {
+            font-size: 15px;
+            font-weight: var(--weight-semibold);
+            margin-bottom: 12px;
+            color: var(--color-primary)
+        }
+
+        .mini-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+
+        .mini-stat-card {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--color-border-light);
+            cursor: pointer
+        }
+
+        .mini-stat-card.temp {
+            background: #fff5f5;
+            border-color: #feb2b2
+        }
+
+        .mini-stat-card.humidity {
+            background: #f0f7ff;
+            border-color: #90cdf4
+        }
+
+        .mini-stat-card.both {
+            background: #fffaf0;
+            border-color: #fbd38d
+        }
+
+        .mini-stat-value {
+            font-size: 24px;
+            font-weight: var(--weight-bold)
+        }
+
+        .mini-stat-label {
+            font-size: 12px;
+            color: var(--color-muted);
+            margin-top: 4px
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+            background: var(--color-surface);
+            padding: 4px;
+            border-radius: var(--radius-md)
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: var(--weight-medium);
+            cursor: pointer;
+            color: var(--color-muted);
+            transition: all .15s
+        }
+
+        .tab-item:hover {
+            color: var(--color-primary);
+            background: rgba(26, 26, 26, .04)
+        }
+
+        .tab-item.active {
+            background: var(--color-bg);
+            color: var(--color-primary);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .abnormal-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md)
+        }
+
+        .abnormal-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--color-border-light);
+            cursor: pointer;
+            transition: background .15s
+        }
+
+        .abnormal-item:hover {
+            background: var(--color-surface-hover)
+        }
+
+        .abnormal-item:last-child {
+            border-bottom: none
+        }
+
+        .abnormal-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px
+        }
+
+        .abnormal-item-task {
+            font-weight: var(--weight-semibold);
+            font-size: 14px
+        }
+
+        .abnormal-item-detail {
+            font-size: 13px;
+            color: var(--color-secondary);
+            line-height: 1.6
+        }
+
+        .abnormal-item-meta {
+            font-size: 12px;
+            color: var(--color-muted);
+            margin-top: 4px
+        }
+
+        .remedy-box {
+            background: #fffbeb;
+            border: 1px solid #fbd38d;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px
+        }
+
+        .remedy-type {
+            font-weight: var(--weight-semibold);
+            color: var(--color-warning);
+            margin-bottom: 8px;
+            font-size: 14px
+        }
+
+        .remedy-list {
+            margin: 0;
+            padding-left: 20px
+        }
+
+        .remedy-list li {
+            font-size: 13px;
+            color: var(--color-secondary);
+            margin-bottom: 6px;
+            line-height: 1.5
+        }
+
+        .analysis-modal-footer {
+            padding: 16px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid var(--color-border-light);
+            flex-shrink: 0
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%)
+            }
+
+            .main-content {
+                margin-left: 0
+            }
+
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .analysis-modal {
+                width: 100%;
+                max-height: 100vh;
+                border-radius: 0
+            }
+
+            .mini-stat-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px
+            }
+        }
+    </style>
+    <script src="lib/vue.global.prod.js"></script>
+    <script src="lib/axios.min.js"></script>
+    <script src="lib/echarts.min.js"></script>
+    <script src="lib/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="app" class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-text">全链路温控系统</div>
+            <div class="sidebar-brand-tagline">全程监控 · 溯源可查</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-nav-item is-active">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>仪表盘</span></a>
+            <a href="task.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>运输任务</span></a>
+            <a href="route.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span>运输路线</span></a>
+            <a href="node.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>物流节点</span></a>
+            <a href="vehicle.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+                <span>车辆管理</span></a>
+            <a href="driver.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>司机管理</span></a>
+            <a href="warehouse.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>仓库管理</span></a>
+            <a href="goods.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                <span>货物管理</span></a>
+            <a href="supplier.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>供应商</span></a>
+            <a href="purchase.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>采购订单</span></a>
+            <a href="customs.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+                <span>跨境通关</span></a>
+            <a href="temperature.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                </svg>
+                <span>温控监控</span></a>
+            <a href="exception.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>异常处理</span></a>
+            <a href="trace.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>物流溯源</span></a>
+            <a href="user.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>用户管理</span></a>
+            <a href="role.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>角色管理</span></a>
+            <a href="audit.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>审计日志</span></a>
+            <a href="recycle.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span>回收站</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">管</div>
+                <div>
+                    <div style="font-size:15px;font-weight:500">管理员</div>
+                    <div style="font-size:12px;color:var(--color-muted)">系统管理员</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">仪表盘</div>
+            <button class="btn btn-ghost btn-sm" @click="handleLogout">
+                <svg class="nav-icon" style="width:16px;height:16px" viewBox="0 0 24 24">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                退出登录
+            </button>
+        </header>
+
+        <div class="page-content">
+            <div class="stat-grid">
+                <div class="stat-card clickable" @click="goTo('task.html')">
+                    <div class="stat-label">📋 活跃任务</div>
+                    <div class="stat-value" style="color:var(--color-primary)">{{ dashboard.activeTasks }}</div>
+                    <div class="stat-sub" style="color:var(--color-muted)">共 {{ dashboard.totalTasks }} 个任务</div>
+                </div>
+                <div class="stat-card clickable" @click="goTo('temperature.html')">
+                    <div class="stat-label">🚛 运输中</div>
+                    <div class="stat-value" style="color:var(--color-warning)">{{ dashboard.transporting }} 个</div>
+                    <div class="stat-sub">
+            <span v-if="dashboard.arrivingSoon > 0 && dashboard.overdueTasks > 0">
+                <span style="color:var(--color-accent)">⏰ {{ dashboard.arrivingSoon }}个即将到达</span>
+                <span style="color:var(--color-muted)"> | </span>
+                <span style="color:var(--color-danger)">⚠️ {{ dashboard.overdueTasks }}个逾期</span>
+            </span>
+                        <span v-else-if="dashboard.arrivingSoon > 0">
+                <span style="color:var(--color-accent)">⏰ {{ dashboard.arrivingSoon }}个即将到达</span>
+                <span style="color:var(--color-muted)"> | </span>
+                <span style="color:var(--color-success)">✅ 无逾期</span>
+            </span>
+                        <span v-else-if="dashboard.overdueTasks > 0">
+                <span style="color:var(--color-danger)">⚠️ {{ dashboard.overdueTasks }}个逾期</span>
+                <span style="color:var(--color-muted)"> | </span>
+                <span style="color:var(--color-success)">⏰ 无即将到达</span>
+            </span>
+                        <span v-else style="color:var(--color-success)">✅ 时效正常</span>
+                    </div>
+                </div>
+                <div class="stat-card clickable danger-border" @click="openAbnormalModal">
+                    <div class="stat-label">🌡️ 温控异常 🔍</div>
+                    <div class="stat-value" style="color:var(--color-danger)">{{ dashboard.totalAbnormal }}</div>
+                    <div class="stat-sub" style="color:var(--color-muted)">🌡️{{ dashboard.tempOnlyAbnormal }} |
+                        💧{{ dashboard.humidityOnlyAbnormal }} | ⚠️{{ dashboard.bothAbnormal }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">📊 综合达标率</div>
+                    <div class="stat-value" :style="{color: dashboard.passRateColor}">{{ dashboard.passRate }}%</div>
+                    <div class="stat-sub" style="color:var(--color-muted)">🌡️温度达标 {{ dashboard.tempPassCount }} |
+                        💧湿度达标 {{ dashboard.humidityPassCount }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:var(--space-5)">
+                <div style="background:var(--color-bg);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:20px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                        <span class="section-title" style="margin-bottom:0">📈 订单趋势</span>
+                        <select v-model="chartRange" @change="loadOrderChart" class="form-select-sm">
+                            <option value="7">近7天</option>
+                            <option value="14">近14天</option>
+                            <option value="30">近30天</option>
+                        </select>
+                    </div>
+                    <div id="orderTrendChart" style="width:100%;height:280px;"></div>
+                </div>
+                <div style="background:var(--color-bg);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:20px">
+                    <div class="section-title" style="margin-bottom:12px">⚠️ 异常分布</div>
+                    <div id="abnormalChart" style="width:100%;height:280px;"></div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:16px;margin-bottom:var(--space-5)">
+                <a v-for="link in quickLinks" :key="link.path" :href="link.path" class="quick-link" style="flex:1">
+                    <div class="quick-link-icon" :style="{background:link.bg}">{{ link.emoji }}</div>
+                    <div>
+                        <div style="font-size:15px;font-weight:600;color:var(--color-primary)">{{ link.title }}</div>
+                        <div style="font-size:12px;color:var(--color-muted);margin-top:2px">{{ link.desc }}</div>
+                    </div>
+                </a>
+            </div>
+
+            <div style="background:var(--color-bg);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);overflow:hidden">
+                <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--color-border-light)">
+                    <div class="section-title" style="margin-bottom:0">📦 最近运输任务</div>
+                    <a href="task.html" class="btn btn-ghost btn-sm" style="color:var(--color-accent)">查看全部 →</a>
+                </div>
+                <table class="alpine-table">
+                    <thead>
+                    <tr>
+                        <th>任务编号</th>
+                        <th>货物</th>
+                        <th>状态</th>
+                        <th>温度</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr v-for="t in recentTasks" :key="t.id" style="cursor:pointer" @click="goTo('trace.html')">
+                        <td style="font-weight:600;color:var(--color-primary)">{{ t.id }}</td>
+                        <td>{{ t.cargo }}</td>
+                        <td><span :class="'badge badge-'+t.statusType">{{ t.status }}</span></td>
+                        <td>{{ t.temp || '—' }}</td>
+                    </tr>
+                    <tr v-if="recentTasks.length===0">
+                        <td colspan="4" style="text-align:center;padding:40px;color:var(--color-muted)">暂无任务数据
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- 异常分析弹窗 -->
+    <div v-if="showAbnormalModal" class="modal-overlay" @click.self="showAbnormalModal=false">
+        <div class="analysis-modal">
+            <div class="analysis-modal-header">
+                <span>⚠️ 温湿度异常分析</span>
+                <span class="analysis-modal-close" @click="showAbnormalModal=false">×</span>
+            </div>
+            <div class="analysis-modal-body">
+                <div class="analysis-section">
+                    <div class="analysis-section-title">📊 异常分类统计</div>
+                    <div class="mini-stat-grid">
+                        <div class="mini-stat-card temp" @click="abnormalTab='temp'">
+                            <div class="mini-stat-value" style="color:#c53030">{{ abnormalStats.tempOnly }}</div>
+                            <div class="mini-stat-label">🌡️ 温度异常</div>
+                        </div>
+                        <div class="mini-stat-card humidity" @click="abnormalTab='humidity'">
+                            <div class="mini-stat-value" style="color:#2b6cb0">{{ abnormalStats.humidityOnly }}</div>
+                            <div class="mini-stat-label">💧 湿度异常</div>
+                        </div>
+                        <div class="mini-stat-card both" @click="abnormalTab='both'">
+                            <div class="mini-stat-value" style="color:#c05621">{{ abnormalStats.both }}</div>
+                            <div class="mini-stat-label">⚠️ 双重异常</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="analysis-section">
+                    <div class="tab-bar">
+                        <div class="tab-item" :class="{active:abnormalTab==='all'}" @click="abnormalTab='all'">全部
+                            ({{ allAbnormalRecords.length }})
+                        </div>
+                        <div class="tab-item" :class="{active:abnormalTab==='temp'}" @click="abnormalTab='temp'">🌡️ 温度异常
+                            ({{ abnormalStats.tempOnly }})
+                        </div>
+                        <div class="tab-item" :class="{active:abnormalTab==='humidity'}"
+                             @click="abnormalTab='humidity'">💧 湿度异常 ({{ abnormalStats.humidityOnly }})
+                        </div>
+                        <div class="tab-item" :class="{active:abnormalTab==='both'}" @click="abnormalTab='both'">⚠️ 双重异常
+                            ({{ abnormalStats.both }})
+                        </div>
+                    </div>
+                    <div class="abnormal-list">
+                        <div v-if="filteredAbnormalRecords.length===0"
+                             style="text-align:center;padding:40px;color:var(--color-muted)">🎉 该分类暂无异常记录
+                        </div>
+                        <div v-for="rec in filteredAbnormalRecords" :key="rec.id" class="abnormal-item"
+                             @click="goToTemperatureDetail(rec.id)">
+                            <div class="abnormal-item-header">
+                                <span class="abnormal-item-task">{{ rec.taskId }} — {{ rec.cargoType || '生鲜' }}</span>
+                                <span :class="'badge badge-'+(rec.abnormalType==='temp'?'danger':rec.abnormalType==='humidity'?'info':'warning')">{{ rec.abnormalType === 'temp' ? '🌡️ 温度异常' : rec.abnormalType === 'humidity' ? '💧 湿度异常' : '⚠️ 双重异常'
+                                    }}</span>
+                            </div>
+                            <div class="abnormal-item-detail">🚛 {{ rec.vehiclePlate }} | 📍 {{ rec.location }}</div>
+                            <div class="abnormal-item-detail">
+                                🌡️ 温度: {{ parseFloat(rec.currentTemp).toFixed(1) }}°C (范围: {{ rec.minTemp
+                                }}~{{ rec.maxTemp }}°C)<span v-if="rec.tempAbnormal"
+                                                             style="color:#c53030;font-weight:600"> ⚠超标</span>
+                                &nbsp;|&nbsp;
+                                💧 湿度: {{ rec.currentHumidity ? parseFloat(rec.currentHumidity).toFixed(1) + '%' : '-'
+                                }}<span v-if="rec.humidityAbnormal" style="color:#c05621;font-weight:600"> ⚠超标</span>
+                            </div>
+                            <div class="abnormal-item-meta">🕐 {{ rec.recordTime || '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="analysis-section">
+                    <div class="analysis-section-title">💡 智能补救建议</div>
+                    <div v-for="(remedy, idx) in currentRemedies" :key="idx" class="remedy-box">
+                        <div class="remedy-type">{{ remedy.category }}</div>
+                        <ul class="remedy-list">
+                            <li v-for="(item, i) in remedy.items" :key="i">{{ item }}</li>
+                        </ul>
+                    </div>
+                    <div v-if="currentRemedies.length===0"
+                         style="text-align:center;padding:20px;color:var(--color-muted)">当前分类暂无异常，无需补救措施
+                    </div>
+                </div>
+            </div>
+            <div class="analysis-modal-footer">
+                <button class="btn btn-warning btn-sm" @click="exportAbnormalReport">📎 导出异常报告</button>
+                <button class="btn btn-primary btn-sm" @click="goTo('temperature.html')">📋 跳转温控矩阵</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const {createApp, ref, reactive, computed, onMounted, nextTick} = Vue;
+    createApp({
+        setup() {
+            const dashboard = reactive({
+                activeTasks: 0, totalTasks: 0, transporting: 0,
+                arrivingSoon: 0, overdueTasks: 0,
+                enRouteVehicles: 0,
+                totalAbnormal: 0, tempOnlyAbnormal: 0, humidityOnlyAbnormal: 0, bothAbnormal: 0,
+                passRate: 0, passRateColor: '#276749', tempPassCount: 0, humidityPassCount: 0, totalTempRecords: 0
+            });
+            const recentTasks = ref([]);
+            const chartRange = ref('7');
+            let orderChart = null, abnormalChart = null;
+            const showAbnormalModal = ref(false);
+            const abnormalTab = ref('all');
+            const allAbnormalRecords = ref([]);
+            const abnormalStats = reactive({tempOnly: 0, humidityOnly: 0, both: 0});
+
+            const quickLinks = [
+                {path: 'task.html', emoji: '📋', title: '新建任务', desc: '创建运输任务', bg: 'rgba(45,106,79,0.08)'},
+                {
+                    path: 'temperature.html',
+                    emoji: '🌡️',
+                    title: '温控监控',
+                    desc: '查看温湿度矩阵',
+                    bg: 'rgba(196,86,33,0.08)'
+                },
+                {path: 'trace.html', emoji: '🔍', title: '物流溯源', desc: '追踪货物链路', bg: 'rgba(49,130,206,0.08)'}
+            ];
+
+            function getHumidityStandard(cargoType) {
+                if (!cargoType) return {min: 75, max: 95, recommend: 85};
+                const type = cargoType.toLowerCase();
+                if (type.includes('叶菜') || type.includes('菠菜') || type.includes('生菜') || type.includes('青菜')) return {
+                    min: 85,
+                    max: 95,
+                    recommend: 90
+                };
+                if (type.includes('果实') || type.includes('番茄') || type.includes('黄瓜') || type.includes('青椒')) return {
+                    min: 80,
+                    max: 95,
+                    recommend: 85
+                };
+                if (type.includes('根茎') || type.includes('胡萝卜') || type.includes('土豆') || type.includes('萝卜')) return {
+                    min: 65,
+                    max: 85,
+                    recommend: 75
+                };
+                if (type.includes('菌') || type.includes('菇') || type.includes('蘑菇')) return {
+                    min: 85,
+                    max: 98,
+                    recommend: 90
+                };
+                if (type.includes('水果') || type.includes('草莓') || type.includes('葡萄') || type.includes('樱桃') || type.includes('蓝莓')) return {
+                    min: 80,
+                    max: 95,
+                    recommend: 88
+                };
+                if (type.includes('肉') || type.includes('禽') || type.includes('鸡') || type.includes('猪') || type.includes('牛')) return {
+                    min: 70,
+                    max: 85,
+                    recommend: 78
+                };
+                if (type.includes('水产') || type.includes('鱼') || type.includes('虾') || type.includes('蟹')) return {
+                    min: 85,
+                    max: 98,
+                    recommend: 92
+                };
+                if (type.includes('奶') || type.includes('乳') || type.includes('酸奶')) return {
+                    min: 75,
+                    max: 90,
+                    recommend: 82
+                };
+                return {min: 75, max: 95, recommend: 85};
+            }
+
+            const filteredAbnormalRecords = computed(() => {
+                if (abnormalTab.value === 'all') return allAbnormalRecords.value;
+                if (abnormalTab.value === 'temp') return allAbnormalRecords.value.filter(r => r.abnormalType === 'temp');
+                if (abnormalTab.value === 'humidity') return allAbnormalRecords.value.filter(r => r.abnormalType === 'humidity');
+                if (abnormalTab.value === 'both') return allAbnormalRecords.value.filter(r => r.abnormalType === 'both');
+                return allAbnormalRecords.value;
+            });
+
+            const currentRemedies = computed(() => {
+                const records = filteredAbnormalRecords.value;
+                if (records.length === 0) return [];
+                const remedies = [];
+                let hasTempHigh = false, hasTempLow = false, hasHumidityHigh = false, hasHumidityLow = false,
+                    hasBoth = false;
+                records.forEach(r => {
+                    if (r.abnormalType === 'both') hasBoth = true;
+                    if (r.tempAbnormal) {
+                        const t = parseFloat(r.currentTemp);
+                        if (t > parseFloat(r.maxTemp)) hasTempHigh = true;
+                        if (t < parseFloat(r.minTemp)) hasTempLow = true;
+                    }
+                    if (r.humidityAbnormal && r.humidityStd && r.currentHumidity) {
+                        const h = parseFloat(r.currentHumidity);
+                        if (h > r.humidityStd.max) hasHumidityHigh = true;
+                        if (h < r.humidityStd.min) hasHumidityLow = true;
+                    }
+                });
+                if (hasTempHigh) remedies.push({
+                    category: '🔥 温度偏高',
+                    items: ['立即检查制冷机组运行状态，确认冷凝器散热正常', '降低制冷设定温度1-2°C，加强制冷功率', '减少车厢开门频次，缩短装卸货时间', '检查车厢密封条是否老化，防止冷气泄漏', '将车辆移至阴凉处，避免阳光直射车厢']
+                });
+                if (hasTempLow) remedies.push({
+                    category: '❄️ 温度偏低',
+                    items: ['检查温控器是否故障，防止过度制冷', '适当调高设定温度，避免冻伤货物', '确认货物是否过于靠近出风口', '检查温度传感器是否被遮挡或损坏']
+                });
+                if (hasHumidityHigh) remedies.push({
+                    category: '💧 湿度过高',
+                    items: ['开启通风除湿设备，降低车厢内湿度', '检查货物是否有冷凝水产生，及时清理', '确认排水系统是否畅通，防止积水', '适当提高制冷温度0.5-1°C，减少结露']
+                });
+                if (hasHumidityLow) remedies.push({
+                    category: '🏜️ 湿度过低',
+                    items: ['开启加湿器或放置冰水盘增加湿度', '减少通风换气时间，保持车厢密闭', '检查货物包装保水措施，必要时喷水保湿', '使用保湿膜覆盖货物表面']
+                });
+                if (hasBoth) remedies.push({
+                    category: '🚨 温湿度双重异常',
+                    items: ['立即通知司机和调度中心，优先处理该任务', '检查制冷系统是否全面故障', '考虑就近转运货物到备用冷库', '评估货物质量损失风险，联系客户说明情况']
+                });
+                return remedies;
+            });
+
+            function openAbnormalModal() {
+                abnormalTab.value = 'all';
+                showAbnormalModal.value = true;
+            }
+
+            function goToTemperatureDetail(id) {
+                window.location.href = `temperature.html?highlight=${id}`;
+            }
+
+            function exportAbnormalReport() {
+                const rows = [['异常类型', '任务编号', '货物类型', '车辆', '站点', '温度(°C)', '温度范围', '湿度(%)', '记录时间']];
+                filteredAbnormalRecords.value.forEach(rec => {
+                    rows.push([rec.abnormalType === 'temp' ? '温度异常' : rec.abnormalType === 'humidity' ? '湿度异常' : '双重异常', rec.taskId || '', rec.cargoType || '', rec.vehiclePlate || '', rec.location || '', rec.currentTemp, `${rec.minTemp}~${rec.maxTemp}`, rec.currentHumidity || '-', rec.recordTime || '']);
+                });
+                if (rows.length === 1) {
+                    alert('无数据可导出');
+                    return;
+                }
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '异常记录');
+                XLSX.writeFile(wb, `异常报告_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            }
+
+            const loadAll = async () => {
+                try {
+                    const [taskRes, tempRes, vehicleRes] = await Promise.all([axios.get('/task/list'), axios.get('/temperature/list'), axios.get('/vehicle/list')]);
+                    const tasks = Array.isArray(taskRes.data) ? taskRes.data : (taskRes.data?.data || []);
+                    const temps = Array.isArray(tempRes.data) ? tempRes.data : (tempRes.data?.data || []);
+                    const vehicles = Array.isArray(vehicleRes.data) ? vehicleRes.data : (vehicleRes.data?.data || []);
+
+                    dashboard.totalTasks = tasks.length;
+                    dashboard.activeTasks = tasks.filter(t => t.taskStatus === 0 || t.taskStatus === 1).length;
+                    dashboard.transporting = tasks.filter(t => t.taskStatus === 1).length;
+                    dashboard.enRouteVehicles = vehicles.filter(v => v.vehicleStatus === 1).length;
+                    dashboard.totalTempRecords = temps.length;
+
+                    // 时效统计：即将到达(24h内) 和 逾期
+                    const now = new Date();
+                    const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+                    dashboard.arrivingSoon = tasks.filter(t => t.taskStatus === 1 && t.planEndTime && new Date(t.planEndTime) > now && new Date(t.planEndTime) <= in24h).length;
+                    dashboard.overdueTasks = tasks.filter(t => t.taskStatus === 1 && t.planEndTime && new Date(t.planEndTime) < now).length;
+
+                    // 温湿度分析
+                    const taskMap = {};
+                    tasks.forEach(t => {
+                        taskMap[t.taskNo] = t;
+                    });
+                    let tempOnly = 0, humidityOnly = 0, both = 0, tempPassCount = 0, humidityPassCount = 0,
+                        bothPassCount = 0;
+                    const abnormalList = [];
+                    temps.forEach(t => {
+                        const task = taskMap[t.taskId];
+                        const tempNormal = t.status === 1;
+                        const tempAbnormal = !tempNormal;
+                        let humidityAbnormal = false, humidityNormal = true, humidityStd = null;
+                        if (t.currentHumidity != null && task) {
+                            humidityStd = getHumidityStandard(task.cargoType);
+                            const h = parseFloat(t.currentHumidity);
+                            if (h < humidityStd.min || h > humidityStd.max) {
+                                humidityAbnormal = true;
+                                humidityNormal = false;
+                            }
+                        }
+                        if (tempNormal) tempPassCount++;
+                        if (humidityNormal && t.currentHumidity != null) humidityPassCount++;
+                        if (tempNormal && humidityNormal) bothPassCount++;
+                        if (tempAbnormal || humidityAbnormal) {
+                            let abnormalType = tempAbnormal && humidityAbnormal ? 'both' : tempAbnormal ? 'temp' : 'humidity';
+                            if (abnormalType === 'both') both++;
+                            else if (abnormalType === 'temp') tempOnly++;
+                            else humidityOnly++;
+                            abnormalList.push({
+                                ...t,
+                                tempAbnormal,
+                                humidityAbnormal,
+                                abnormalType,
+                                cargoType: task?.cargoType || '生鲜',
+                                humidityStd
+                            });
+                        }
+                    });
+                    dashboard.tempOnlyAbnormal = tempOnly;
+                    dashboard.humidityOnlyAbnormal = humidityOnly;
+                    dashboard.bothAbnormal = both;
+                    dashboard.totalAbnormal = tempOnly + humidityOnly + both;
+                    dashboard.tempPassCount = tempPassCount;
+                    dashboard.humidityPassCount = humidityPassCount;
+                    const recordsWithHumidity = temps.filter(t => t.currentHumidity != null).length;
+                    dashboard.passRate = recordsWithHumidity > 0 ? Math.round((bothPassCount / recordsWithHumidity) * 1000) / 10 : temps.length > 0 ? Math.round((tempPassCount / temps.length) * 1000) / 10 : 100;
+                    dashboard.passRateColor = dashboard.passRate >= 90 ? '#276749' : dashboard.passRate >= 70 ? '#c05621' : '#c53030';
+                    allAbnormalRecords.value = abnormalList;
+                    abnormalStats.tempOnly = tempOnly;
+                    abnormalStats.humidityOnly = humidityOnly;
+                    abnormalStats.both = both;
+
+                    recentTasks.value = tasks.slice(0, 3).map(t => {
+                        const taskTemps = temps.filter(r => r.taskId === t.taskNo);
+                        const latest = taskTemps.length > 0 ? taskTemps[taskTemps.length - 1] : null;
+                        return {
+                            id: t.taskNo || ('TK' + t.id), cargo: t.cargoType || '未知',
+                            status: ({0: '待出发', 1: '运输中', 2: '已完成', 3: '已取消'})[t.taskStatus] || '未知',
+                            statusType: ({
+                                0: 'neutral',
+                                1: 'warning',
+                                2: 'success',
+                                3: 'danger'
+                            })[t.taskStatus] || 'neutral',
+                            temp: latest ? parseFloat(latest.currentTemp).toFixed(1) + '°C' : null
+                        };
+                    });
+                } catch (e) {
+                    console.error('加载数据失败', e);
+                }
+            };
+
+            const loadOrderChart = async () => {
+                await nextTick();
+                try {
+                    const orderRes = await axios.get('/stat/orderTrend');
+                    const el = document.getElementById('orderTrendChart');
+                    if (!el) return;
+                    if (orderChart) orderChart.dispose();
+                    orderChart = echarts.init(el);
+                    const chartData = (orderRes.data && orderRes.data.data) || {};
+                  const dates = chartData.dates || [], counts = chartData.counts || [];
+                    const days = parseInt(chartRange.value) || 7;
+                    const recentDates = dates.slice(-days), recentCounts = counts.slice(-days);
+                    orderChart.setOption({
+                        tooltip: {trigger: 'axis'}, grid: {left: '3%', right: '4%', bottom: '3%', containLabel: true},
+                        xAxis: {type: 'category', data: recentDates, axisLine: {lineStyle: {color: '#8a8a8a'}}},
+                        yAxis: {type: 'value', splitLine: {lineStyle: {color: '#e8e8e8'}}},
+                        series: [{
+                            type: 'line',
+                            smooth: true,
+                            data: recentCounts,
+                            itemStyle: {color: '#1a365d'},
+                            areaStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 0,
+                                    y2: 1,
+                                    colorStops: [{offset: 0, color: 'rgba(26,54,93,0.3)'}, {
+                                        offset: 1,
+                                        color: 'rgba(26,54,93,0.05)'
+                                    }]
+                                }
+                            }
+                        }]
+                    });
+                } catch (e) {
+                    console.error('加载图表失败', e);
+                }
+            };
+
+            const loadAbnormalChart = async () => {
+                await nextTick();
+                try {
+                    const tempRes = await axios.get('/temperature/list');
+                    const temps = Array.isArray(tempRes.data) ? tempRes.data : (tempRes.data?.data || []);
+                    const abnormalTemps = temps.filter(t => t.status === 0);
+                    const locationMap = {};
+                    abnormalTemps.forEach(t => {
+                        const loc = t.location || '未知';
+                        locationMap[loc] = (locationMap[loc] || 0) + 1;
+                    });
+                    const locData = Object.entries(locationMap).map(([name, value]) => ({name, value}));
+                    const el = document.getElementById('abnormalChart');
+                    if (!el) return;
+                    if (abnormalChart) abnormalChart.dispose();
+                    abnormalChart = echarts.init(el);
+                    if (locData.length === 0) {
+                        abnormalChart.setOption({
+                            title: {
+                                text: '暂无异常',
+                                left: 'center',
+                                top: 'center',
+                                textStyle: {color: '#8a8a8a', fontSize: 16}
+                            }
+                        });
+                    } else {
+                        abnormalChart.setOption({
+                            tooltip: {trigger: 'item', formatter: '{b}: {c} 条异常'},
+                            series: [{
+                                type: 'pie',
+                                radius: ['50%', '75%'],
+                                center: ['50%', '50%'],
+                                label: {show: true, formatter: '{b}\n{c}'},
+                                data: locData,
+                                color: ['#c53030', '#c05621', '#e53e3e', '#dd6b20', '#f56565']
+                            }]
+                        });
+                    }
+                } catch (e) {
+                    console.error('加载图表失败', e);
+                }
+            };
+
+            const goTo = (url) => {
+                window.location.href = url;
+            };
+            const handleLogout = async () => {
+                if (!confirm('确定退出？')) return;
+                // 先销毁服务端 Session，再跳转，防止"假登出"后旧会话仍可用
+                try { await fetch('/api/logout', {method: 'POST', credentials: 'include'}); } catch (e) {}
+                window.location.href = 'login.html';
+            };
+
+            onMounted(() => {
+                loadAll().then(() => {
+                    loadOrderChart();
+                    loadAbnormalChart();
+                });
+            });
+
+            return {
+                dashboard,
+                recentTasks,
+                quickLinks,
+                chartRange,
+                loadOrderChart,
+                goTo,
+                handleLogout,
+                showAbnormalModal,
+                abnormalTab,
+                abnormalStats,
+                allAbnormalRecords,
+                filteredAbnormalRecords,
+                currentRemedies,
+                openAbnormalModal,
+                goToTemperatureDetail,
+                exportAbnormalReport
+            };
+        }
+    }).mount('#app');
+</script>
+<script src="js/auth.js"></script>
+<script src="/js/notice-badge.js"></script>
+</body>
+</html>
