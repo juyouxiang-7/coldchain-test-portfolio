@@ -1182,9 +1182,11 @@
                         const task = taskMap[t.taskId];
                         const tempNormal = t.status === 1;
                         const tempAbnormal = !tempNormal;
+                        const hasHumidity = t.currentHumidity != null;
                         let humidityAbnormal = false, humidityNormal = true, humidityStd = null;
-                        if (t.currentHumidity != null && task) {
-                            humidityStd = getHumidityStandard(task.cargoType);
+                        if (hasHumidity) {
+                            // 找不到对应任务时用默认标准兜底，不能默认视为达标
+                            humidityStd = getHumidityStandard(task ? task.cargoType : null);
                             const h = parseFloat(t.currentHumidity);
                             if (h < humidityStd.min || h > humidityStd.max) {
                                 humidityAbnormal = true;
@@ -1192,8 +1194,9 @@
                             }
                         }
                         if (tempNormal) tempPassCount++;
-                        if (humidityNormal && t.currentHumidity != null) humidityPassCount++;
-                        if (tempNormal && humidityNormal) bothPassCount++;
+                        if (hasHumidity && humidityNormal) humidityPassCount++;
+                        // 双达标只统计「有湿度」的记录，与分母口径一致
+                        if (tempNormal && hasHumidity && humidityNormal) bothPassCount++;
                         if (tempAbnormal || humidityAbnormal) {
                             let abnormalType = tempAbnormal && humidityAbnormal ? 'both' : tempAbnormal ? 'temp' : 'humidity';
                             if (abnormalType === 'both') both++;
@@ -1216,7 +1219,10 @@
                     dashboard.tempPassCount = tempPassCount;
                     dashboard.humidityPassCount = humidityPassCount;
                     const recordsWithHumidity = temps.filter(t => t.currentHumidity != null).length;
-                    dashboard.passRate = recordsWithHumidity > 0 ? Math.round((bothPassCount / recordsWithHumidity) * 1000) / 10 : temps.length > 0 ? Math.round((tempPassCount / temps.length) * 1000) / 10 : 100;
+                    const rawRate = recordsWithHumidity > 0
+                        ? bothPassCount / recordsWithHumidity * 100
+                        : temps.length > 0 ? tempPassCount / temps.length * 100 : 100;
+                    dashboard.passRate = Math.round(Math.min(100, rawRate) * 10) / 10;
                     dashboard.passRateColor = dashboard.passRate >= 90 ? '#276749' : dashboard.passRate >= 70 ? '#c05621' : '#c53030';
                     allAbnormalRecords.value = abnormalList;
                     abnormalStats.tempOnly = tempOnly;
