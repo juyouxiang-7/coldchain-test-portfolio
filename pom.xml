@@ -77,6 +77,12 @@
                     <source>1.8</source>
                     <target>1.8</target>
                     <encoding>UTF-8</encoding>
+                    <!-- 必须开启：Spring MVC 的 @PathVariable/@RequestParam 默认按参数名绑定，
+                         字节码不带 MethodParameters 时会抛 "Name for argument type not available"，
+                         表现为部分接口直接 400。本项目未继承 spring-boot-starter-parent，
+                         没有该默认值，漏配会让 Maven 打包的 jar 与 IDE 内运行行为不一致
+                         （本地 javac -parameters 编译正常，jar 一部署就红）。 -->
+                    <parameters>true</parameters>
                 </configuration>
             </plugin>
             <!-- JUnit5 需 surefire>=2.22；本项目未继承 spring-boot-starter-parent，
@@ -85,6 +91,14 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.22.2</version>
+                <configuration>
+                    <!-- 把 jacoco prepare-agent 注入的 argLine 显式传给 fork 出来的 JVM。
+                         不写这一行时 surefire 不读该属性，agent 没挂上，jacoco 报
+                         "Skipping JaCoCo execution due to missing execution data file"。
+                         后半段解决中文路径：父子进程都跑 UTF-8，否则 fork 出来的 JVM
+                         仍按 GBK 解析 destfile，中文目录名变乱码、exec 文件写不出来。 -->
+                    <argLine>@{argLine} -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -114,6 +128,12 @@
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
+                        <configuration>
+                            <!-- 数据文件放 ASCII 临时目录：本工程路径含中文，
+                                 agent 在 fork JVM 里按 GBK 解析 destfile 会写不出来，
+                                 表现为 "missing execution data file"（文件根本没落地）。 -->
+                            <destFile>${java.io.tmpdir}/coldchain-jacoco/jacoco.exec</destFile>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>report</id>
@@ -121,6 +141,10 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <configuration>
+                            <dataFile>${java.io.tmpdir}/coldchain-jacoco/jacoco.exec</dataFile>
+                            <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
