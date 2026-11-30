@@ -420,6 +420,10 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            /* BUG-156：flex 子项默认 min-width:auto，会被表格内容撑破，
+               1366×768 下整页 scrollWidth 1519 / clientWidth 1333，横向溢出 186px。
+               置 0 后宽度由父级约束，超出部分交给表格容器的 overflow-x:auto。 */
+            min-width: 0;
         }
 
         .topbar {
@@ -451,6 +455,8 @@
             flex: 1;
             padding: var(--space-6);
             max-width: 100%;
+            /* BUG-156：同 main-content，避免内容宽度反向撑破父级 */
+            min-width: 0;
         }
 
         .page-header {
@@ -1442,5 +1448,6 @@
 
 <script src="js/auth.js"></script>
 <script src="/js/notice-badge.js"></script>
+<script src="js/modal-fix.js"></script>
 </body>
 </html>

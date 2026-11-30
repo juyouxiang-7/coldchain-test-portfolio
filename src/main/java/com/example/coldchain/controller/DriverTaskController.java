@@ -187,7 +187,7 @@ public class DriverTaskController {
         return Result.ok("出发成功，已自动登记首条温控", null);
     }
 
-    /** 到达确认：仅本人任务，状态 1→2，订单自动签收 */
+    /** 到达确认：仅本人任务，状态 1→2；有关联订单时订单置「待客户确认收货」（BUG-146 起不再自动签收） */
     @PostMapping("/task/{id}/arrive")
     public Result<Void> arrive(@PathVariable Long id, HttpServletRequest request) {
         Long driverId = currentDriverId(request);
@@ -209,7 +209,9 @@ public class DriverTaskController {
         } catch (IllegalStateException e) {
             return Result.fail(400, e.getMessage());
         }
-        return Result.ok("到达成功，订单已自动签收", null);
+        // BUG-148：文案按有无关联订单分支——无订单任务不存在签收，BUG-146 后订单也不再自动签收
+        boolean hasOrder = task.getOrderNo() != null && !task.getOrderNo().trim().isEmpty();
+        return Result.ok(hasOrder ? "到达成功，订单待客户确认收货" : "到达成功", null);
     }
 
     /**

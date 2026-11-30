@@ -894,6 +894,30 @@
                 setTimeout(() => toast.visible = false, 2700);
             };
 
+            /**
+             * BUG-159：把 axios 的原始错误翻译成面向用户的中文文案。
+             * 原实现直接拼 e.message，断网时界面出现「保存失败: Network Error」；
+             * 超时会显示「timeout of 15000ms exceeded」。技术原文对用户无意义，
+             * 且无法区分「网断了」和「服务器出错」，用户不知道要不要重试。
+             */
+            const errText = (e, action = '保存') => {
+                if (e && (e.code === 'ERR_NETWORK' || e.code === 'ECONNABORTED' && e.message === 'Network Error')) {
+                    return `${action}失败：网络连接中断，请检查网络后重试`;
+                }
+                if (e && e.code === 'ECONNABORTED') {
+                    return `${action}失败：请求超时，请稍后重试`;
+                }
+                const serverMsg = e && e.response && e.response.data && e.response.data.msg;
+                if (serverMsg) return `${action}失败：${serverMsg}`;
+                if (e && e.response && e.response.status >= 500) {
+                    return `${action}失败：服务端异常（${e.response.status}），请稍后重试`;
+                }
+                if (e && e.response && e.response.status === 401) {
+                    return `${action}失败：登录已过期，请重新登录`;
+                }
+                return `${action}失败：操作未完成，请稍后重试`;
+            };
+
             // 搜索输入暂存：点查询/回车才写入 filters 触发过滤（用户要求，task/supplier 页同款交互）
             const searchInput = ref('');
             const statusInput = ref('');
@@ -947,7 +971,7 @@
                     pagination.total = data.total || 0;
                     pagination.pages = data.pages || 0;
                 } catch (e) {
-                    showToast('加载失败', 'error');
+                    showToast(errText(e, '加载'), 'error');
                 }
             };
 
@@ -1050,7 +1074,7 @@
                         }
                     }
                 } catch (e) {
-                    showToast('保存失败: ' + (e.response?.data?.msg || e.message), 'error');
+                    showToast(errText(e, '保存'), 'error');
                 } finally {
                     saving.value = false;
                 }
@@ -1068,7 +1092,7 @@
                     showToast('删除成功');
                     loadOrders();
                 } catch (e) {
-                    showToast('删除失败', 'error');
+                    showToast(errText(e, '删除'), 'error');
                 } finally {
                     confirmVisible.value = false;
                     deleteTarget.value = null;
@@ -1116,5 +1140,6 @@
 </script>
 <script src="js/auth.js"></script>
 <script src="/js/notice-badge.js"></script>
+<script src="js/modal-fix.js"></script>
 </body>
 </html>

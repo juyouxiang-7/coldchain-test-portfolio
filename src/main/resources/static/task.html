@@ -199,6 +199,22 @@
             font-size: var(--text-sm)
         }
 
+        /* BUG-158：table-layout:auto 下，Firefox 按「最小内容宽」分配列宽。
+           任务编号（TK-20260531-001）无断行机会，被分到 171px；
+           剩余宽度再均摊，路线列被压到 84px，正文换行到 10 行、行高翻倍。
+           对策：① 编号列允许断词，最小内容宽随之下降；
+                ② 编号列给建议宽度 150px；③ 路线列立下限 110px，防止被继续挤压。 */
+        .alpine-table th:nth-child(1),
+        .alpine-table td:nth-child(1) {
+            width: 150px;
+            word-break: break-all;
+        }
+
+        .alpine-table th:nth-child(4),
+        .alpine-table td:nth-child(4) {
+            min-width: 110px;
+        }
+
         .alpine-table thead th {
             padding: 18px 20px;
             font-size: 14px;
@@ -1213,5 +1229,6 @@
 </script>
 <script src="js/auth.js"></script>
 <script src="/js/notice-badge.js"></script>
+<script src="js/modal-fix.js"></script>
 </body>
 </html>
