@@ -6,6 +6,7 @@ import com.example.coldchain.common.StatusConstants;
 import com.example.coldchain.pojo.SysUser;
 import com.example.coldchain.service.SysRoleService;
 import com.example.coldchain.service.SysUserService;
+import com.example.coldchain.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -71,9 +72,14 @@ public class SysUserController {
         if (sysUserService.getByUsername(username.trim()) != null) {
             return Result.fail(409, "用户名已存在");
         }
+        // BUG-155：口令强度策略统一落地（与 /api/register 同口径），此前新增用户可设任意弱口令
+        String rawPassword = (String) params.get("password");
+        if (!PasswordUtil.isValidPassword(rawPassword)) {
+            return Result.fail(400, PasswordUtil.getValidationMessage(rawPassword));
+        }
         SysUser user = new SysUser();
         user.setUsername(username);
-        user.setPassword((String) params.get("password"));
+        user.setPassword(rawPassword);
         user.setRealName((String) params.get("realName"));
         user.setPhone((String) params.get("phone"));
         user.setEmail((String) params.get("email"));
@@ -107,7 +113,12 @@ public class SysUserController {
         user.setId(targetId);
         user.setUsername((String) params.get("username"));
         if (params.get("password") != null && !((String) params.get("password")).isEmpty()) {
-            user.setPassword((String) params.get("password"));
+            // BUG-155：重置口令同样走强度策略，否则「新增严格、修改宽松」会成为绕过口子
+            String rawPassword = (String) params.get("password");
+            if (!PasswordUtil.isValidPassword(rawPassword)) {
+                return Result.fail(400, PasswordUtil.getValidationMessage(rawPassword));
+            }
+            user.setPassword(rawPassword);
         }
         user.setRealName((String) params.get("realName"));
         user.setPhone((String) params.get("phone"));

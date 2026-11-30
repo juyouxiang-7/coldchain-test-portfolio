@@ -5,6 +5,7 @@ import com.example.coldchain.mapper.SysUserPermissionMapper;
 import com.example.coldchain.pojo.SysUser;
 import com.example.coldchain.service.SysPermissionService;
 import com.example.coldchain.service.SysUserService;
+import com.example.coldchain.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,6 +55,9 @@ public class AuthController {
         if (user != null) {
             loginAttemptService.clear(lockKey); // 登录成功清零计数
             HttpSession session = request.getSession();
+            // BUG-153：认证通过后轮换会话 ID，防会话固定（攻击者预置 JSESSIONID 复用登录态）。
+            // getSession() 已保证会话存在，changeSessionId 不会抛 IllegalStateException。
+            request.changeSessionId();
             session.setAttribute("loginUser", user);
             return Result.ok("登录成功", user);
         }
@@ -104,8 +108,11 @@ public class AuthController {
             return Result.fail(400, "用户名、密码和姓名不能为空");
         }
 
-        if (password.length() < 6) {
-            return Result.fail(400, "密码长度不能少于6位");
+        // BUG-155：原实现只判 length<6，6 位纯数字即可注册。PasswordUtil.isValidPassword
+        // 早就有完整策略（8 位 + 大小写 + 数字 + 特殊字符），但全项目无调用点，属策略未落地。
+        // 此处与 /user/add 统一接入，失败按具体缺失项返回提示。
+        if (!PasswordUtil.isValidPassword(password)) {
+            return Result.fail(400, PasswordUtil.getValidationMessage(password));
         }
 
         // 检查用户名是否已存在

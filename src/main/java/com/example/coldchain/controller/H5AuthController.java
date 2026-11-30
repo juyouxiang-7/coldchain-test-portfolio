@@ -1,12 +1,16 @@
 package com.example.coldchain.controller;
 
 import com.example.coldchain.common.Result;
+import com.example.coldchain.common.StatusConstants;
+import com.example.coldchain.mapper.SysUserPermissionMapper;
 import com.example.coldchain.pojo.Customer;
 import com.example.coldchain.pojo.Driver;
 import com.example.coldchain.pojo.Supplier;
+import com.example.coldchain.pojo.SysUser;
 import com.example.coldchain.service.CustomerService;
 import com.example.coldchain.service.DriverService;
 import com.example.coldchain.service.SupplierService;
+import com.example.coldchain.service.SysPermissionService;
 import com.example.coldchain.util.PasswordUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -41,8 +46,18 @@ public class H5AuthController {
     @Autowired
     private com.example.coldchain.service.LoginAttemptService loginAttemptService;
 
+    @Autowired
+    private SysUserPermissionMapper sysUserPermissionMapper;
+
+    @Autowired
+    private SysPermissionService sysPermissionService;
+
+    /** 开通 H5 账号所需权限码：管理端账号维护权限 */
+    private static final String PERM_ACCOUNT_OPEN = "system:manage";
+
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@RequestBody Map<String, Object> body, HttpSession session) {
+    public Result<Map<String, Object>> login(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        HttpSession session = request.getSession();
         String roleType = (String) body.get("roleType");
         String username = (String) body.get("username");
         String password = (String) body.get("password");
@@ -123,6 +138,9 @@ public class H5AuthController {
         }
 
         loginAttemptService.clear(lockKey); // F-07：登录成功清零计数
+        // BUG-153：认证通过后轮换会话 ID，防会话固定。须在写登录属性前执行，
+        // 使攻击者事先持有的 JSESSIONID 作废；session 对象本身不变，后续 setAttribute 仍有效。
+        request.changeSessionId();
         session.setAttribute("h5Role", roleType);
         Map<String, Object> data = new HashMap<>();
         data.put("role", roleType);
@@ -193,15 +211,38 @@ public class H5AuthController {
 
     /**
      * 开通司机/供应商 H5 账号（绑定到已有业务实体）
-     * 已知设计缺陷（记录为测试点）：无鉴权即可开通，生产环境必须收归管理端
+     *
+     * BUG-152 修复（账号接管 P0）：开通是管理端动作，不再是公开自助接口。
+     * ①鉴权：必须是 B 端已登录的管理员（loginUser 且具备 system:manage）；WebConfig 把 /m/**
+     *   整体放行，故校验只能落在方法内，且必须先于任何入参校验与查库 —— 否则未登录者能通过
+     *   错误文案（「司机不存在」）探测实体是否存在；
+     * ②防覆盖：已开通的司机会员（username 非空）一律拒绝，避免「传一个已存在的 refId +
+     *   自己的口令」把别人的账号改成自己的（原缺陷的利用路径）。口令重置走管理端重置流程。
      */
     @PostMapping("/register")
-    public Result<Map<String, Object>> register(@RequestBody Map<String, Object> body) {
+    public Result<Map<String, Object>> register(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        // ① 鉴权前置
+        HttpSession session = request.getSession(false);
+        SysUser operator = session == null ? null : currentAccountOpener(session);
+        if (operator == null) {
+            boolean loggedIn = session != null && session.getAttribute("loginUser") instanceof SysUser;
+            return loggedIn
+                    ? Result.fail(403, "当前账号无开通权限（需要 " + PERM_ACCOUNT_OPEN + "）")
+                    : Result.fail(401, "未登录管理端，无法开通账号");
+        }
+
         String roleType = (String) body.get("roleType");
         String username = (String) body.get("username");
         String password = (String) body.get("password");
-        Long refId = body.get("refId") instanceof Number ? ((Number) body.get("refId")).longValue()
-                : toLong(body.get("refId"));
+        // BUG-160：原写法 `cond ? ((Number)x).longValue() : toLong(x)` 因三元运算符数值提升，
+        // 整表达式被定为 long，toLong 返回 null 时自动拆箱 NPE → refId 缺省变 500。改为显式赋值。
+        Long refId;
+        Object refRaw = body.get("refId");
+        if (refRaw instanceof Number) {
+            refId = ((Number) refRaw).longValue();
+        } else {
+            refId = toLong(refRaw);
+        }
 
         if (roleType == null || username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
             return Result.fail(400, "角色、用户名、密码不能为空");
@@ -228,6 +269,10 @@ public class H5AuthController {
             case "driver": {
                 Driver d = driverService.getById(refId);
                 if (d == null) return Result.fail(404, "司机不存在");
+                // ② 已开通不覆盖：原缺陷正是靠覆盖 password/accountStatus 接管账号
+                if (d.getUsername() != null && !d.getUsername().trim().isEmpty()) {
+                    return Result.fail(409, "该司机已开通账号（" + d.getUsername() + "），如需重置口令请走管理端重置");
+                }
                 Driver upd = new Driver();
                 upd.setId(refId);
                 upd.setUsername(username);
@@ -237,7 +282,11 @@ public class H5AuthController {
                 break;
             }
             case "supplier": {
-                if (supplierService.getById(refId) == null) return Result.fail(404, "供应商不存在");
+                Supplier s = supplierService.getById(refId);
+                if (s == null) return Result.fail(404, "供应商不存在");
+                if (s.getUsername() != null && !s.getUsername().trim().isEmpty()) {
+                    return Result.fail(409, "该供应商已开通账号（" + s.getUsername() + "），如需重置口令请走管理端重置");
+                }
                 supplierService.openAccount(refId, username, encoded);
                 break;
             }
@@ -248,7 +297,34 @@ public class H5AuthController {
         Map<String, Object> data = new HashMap<>();
         data.put("role", roleType);
         data.put("username", username);
+        data.put("operator", operator.getUsername());
         return Result.ok("账号开通成功", data);
+    }
+
+    /**
+     * 判定当前会话是否为「可开通账号的管理端操作者」。
+     * 口径与 PermissionInterceptor 一致：admin(roleId=1) 全量放行，其余取 用户权限 ∪ 角色权限。
+     * 注意只认 B 端 loginUser —— H5 通关专员（loginStaff）不在此列。
+     */
+    private SysUser currentAccountOpener(HttpSession session) {
+        Object v = session.getAttribute("loginUser");
+        if (!(v instanceof SysUser)) {
+            return null;
+        }
+        SysUser user = (SysUser) v;
+        if (user.getRoleId() != null && user.getRoleId() == StatusConstants.ROLE_ADMIN_ID) {
+            return user;
+        }
+        List<String> userPerms = sysUserPermissionMapper.findPermissionCodesByUserId(user.getId());
+        if (userPerms != null && userPerms.contains(PERM_ACCOUNT_OPEN)) {
+            return user;
+        }
+        List<String> rolePerms = user.getRoleId() == null ? null
+                : sysPermissionService.findPermissionCodesByRoleId(user.getRoleId());
+        if (rolePerms != null && rolePerms.contains(PERM_ACCOUNT_OPEN)) {
+            return user;
+        }
+        return null;
     }
 
     private Long toLong(Object v) {

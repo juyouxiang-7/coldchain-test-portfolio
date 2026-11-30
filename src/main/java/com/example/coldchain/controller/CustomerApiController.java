@@ -120,7 +120,8 @@ public class CustomerApiController {
     }
 
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@RequestBody Map<String, Object> body, HttpSession session) {
+    public Result<Map<String, Object>> login(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        HttpSession session = request.getSession();
         String username = (String) body.get("username");
         String password = (String) body.get("password");
 
@@ -145,6 +146,8 @@ public class CustomerApiController {
         }
 
         loginAttemptService.clear(lockKey); // F-07：登录成功清零计数
+        // BUG-153：轮换会话 ID，防会话固定
+        request.changeSessionId();
         session.setAttribute("loginCustomer", customer.getId());
 
         Map<String, Object> data = new HashMap<>();

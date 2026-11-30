@@ -44,8 +44,9 @@
     <button class="btn" :disabled="loading" @click="submit">
       {{ loading ? '请稍候…' : (role==='customer' && mode==='register' ? '注 册' : '登 录') }}
     </button>
+    <!-- BUG-152：自助开通入口下线。账号开通是管理端动作，登录页不再暴露开通入口 -->
     <p class="label" style="text-align:center;margin-top:12px" v-if="role!=='customer'">
-      还没有账号？<a :href="'/m/register.html?role=' + role" style="color:#1e88e5">用实体ID开通 →</a>
+      账号由管理员在后台开通；忘记口令请联系管理员重置
     </p>
   </div>
 </div>

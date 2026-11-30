@@ -84,9 +84,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/error"
                 );
 
-        // ========== H5 角色鉴权：司机/供应商/通关专员分别校验对应身份 ==========
+        // ========== H5 角色鉴权：司机/供应商/通关专员/仓库看板分别校验对应身份 ==========
+        // BUG-151：warehouse 原未纳入，导致 /m/warehouse/board 免登录可读在途数据
         registry.addInterceptor(roleInterceptor)
-                .addPathPatterns("/m/driver/**", "/m/supplier/**", "/m/customs/**")
+                .addPathPatterns("/m/driver/**", "/m/supplier/**", "/m/customs/**", "/m/warehouse/**")
                 .excludePathPatterns("/error");
     }
 

@@ -11,6 +11,7 @@ import javax.servlet.http.HttpSession;
  * H5 角色拦截器：按路径前缀校验对应角色的登录态与身份匹配
  * /m/driver/**  → session.loginDriver
  * /m/supplier/** → session.loginSupplier
+ * /m/warehouse/** → session.loginStaff（仓库看板，内部员工）
  * 客户接口仍走 /c/** + CustomerInterceptor，互不越界
  */
 @Component
@@ -28,6 +29,10 @@ public class RoleInterceptor implements HandlerInterceptor {
             requiredAttr = "loginSupplier";
         } else if (uri.startsWith("/m/customs/")) {
             requiredAttr = "loginStaff"; // 通关专员：内部员工 sys_user 账号
+        } else if (uri.startsWith("/m/warehouse/")) {
+            // BUG-151：原 /m/** 整体免登录放行，仓库看板接口会返回车牌、司机姓名、
+            // 货物与路线，属未授权读取在途运输数据。仓库岗属内部员工，复用 loginStaff。
+            requiredAttr = "loginStaff";
         } else {
             return true; // 其他 /m/** 路径不由本拦截器管
         }

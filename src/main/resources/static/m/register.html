@@ -31,7 +31,10 @@
       <input v-model="form.password" type="password" placeholder="6-20位">
     </div>
     <button class="btn" :disabled="loading" @click="submit">{{ loading ? '开通中…' : '开通账号' }}</button>
-    <p class="label" style="text-align:center;margin-top:12px">开通后到登录页选对应角色登录<br>⚠️ 无鉴权开通属已知设计缺陷（测试点）</p>
+    <p class="label" style="text-align:center;margin-top:12px">
+      管理员专用：需先在<a href="/login.html" style="color:#1e88e5">后台登录</a>（同一浏览器共用会话）<br>
+      账号开通后由本人到登录页登录，已开通账号不可重复开通
+    </p>
   </div>
 </div>
 
