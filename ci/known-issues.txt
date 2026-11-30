@@ -32,6 +32,7 @@ TC-CHAIN-004|变量链|同上，波动出现
 TC-GOODS-003|变量链|依赖 {{DID}}，空值直接进 json
 TC-GOODS-006|变量链|路径 /goods/{{DID}}，空值变 /goods/None
 TC-TASK-015|变量链|依赖 {{TASKID}}，空值进 json
+TC-ESCENE-006b|变量链|依赖 {{VEHICLEID}}，空值使 /task/add 的 vehicleId=null → 400
 
 # ---- 三、数据强依赖：需要真实业务单据处于特定状态 ----
 # 报关单要求关联的采购订单已存在且已具备报关条件。

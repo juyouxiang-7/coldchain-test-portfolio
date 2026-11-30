@@ -282,8 +282,10 @@ if [ $API_RC -eq 0 ]; then
   ok "接口测试：${API_LINE} 全过"
 else
   # 失败用例与「已知失败基线」比对：白名单内放行，白名单外才中断
-  FAIL_IDS=$(grep -oE "FAILED .*test_api\[[A-Z0-9_-]+\]" "$OUT/api.log" \
-             | grep -oE "\[[A-Z0-9_-]+\]" | tr -d '[]' | sort -u)
+  # 注意：用例 id 大小写混合（TC-ESCENE-006b），正则必须含 a-z，
+  # 否则这类 id 会被整条漏抓 → 白名单比对为空 → 新回归被静默放行。
+  FAIL_IDS=$(grep -oE "FAILED .*test_api\[[A-Za-z0-9_-]+\]" "$OUT/api.log" \
+             | grep -oE "\[[A-Za-z0-9_-]+\]" | tr -d '[]' | sort -u)
   KNOWN="$ROOT/ci/known-issues.txt"
   NEW_FAIL=""; KNOWN_FAIL=""
   for id in $FAIL_IDS; do
