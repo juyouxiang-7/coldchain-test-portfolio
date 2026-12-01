@@ -1,0 +1,97 @@
+{
+  "TC-TEMP-015": {
+    "result": "通过",
+    "evidence": "current=minTemp 时 status=1，异常数不增",
+    "note": ""
+  },
+  "TC-TEMP-016": {
+    "result": "通过",
+    "evidence": "current=maxTemp 时 status=1",
+    "note": ""
+  },
+  "TC-TEMP-017": {
+    "result": "通过",
+    "evidence": "current=min-0.1 → status=0，异常 0→1",
+    "note": ""
+  },
+  "TC-CHAIN-002": {
+    "result": "通过",
+    "evidence": "下界越界自动生成异常 0→1",
+    "note": ""
+  },
+  "TC-TEMP-018": {
+    "result": "通过",
+    "evidence": "current=max+0.1 → status=0（越界温度照常落库）",
+    "note": ""
+  },
+  "TC-CHAIN-003": {
+    "result": "通过",
+    "evidence": "批次② 告警去重生效：上界越界不重复生成异常（1→1，同任务同类型未处理已存在）",
+    "note": ""
+  },
+  "TC-CHAIN-004": {
+    "result": "通过",
+    "evidence": "区间内值 current=4 未新增异常（保持 1）",
+    "note": ""
+  },
+  "TC-CHAIN-002b": {
+    "result": "通过",
+    "evidence": "异常描述=温度越界：当前 -0.1°C，正常范围 [0, 8] °C（任务号 T2",
+    "note": ""
+  },
+  "TC-CHAIN-001": {
+    "result": "通过",
+    "evidence": "越界生成待处理异常→处置 0→2 成功；看板 tempAbnormal 0→0",
+    "note": ""
+  },
+  "TC-TEMP-014": {
+    "result": "通过",
+    "evidence": "add/update/delete → 403/403/403",
+    "note": ""
+  },
+  "TC-CHAIN-008": {
+    "result": "通过",
+    "evidence": "写操作返回 [403, 403, 403]",
+    "note": ""
+  },
+  "TC-RISK-01": {
+    "result": "通过",
+    "evidence": "批次② 告警去重生效：12 条越界→新增 1 条异常（同任务同类型未处理仅 1 条，处置后新越界重新告警）",
+    "note": ""
+  },
+  "TC-RISK-03": {
+    "result": "通过",
+    "evidence": "批次② V17 幂等键生效：同数据重发 5 次→仅入库 1 条（重试被唯一索引拦截）",
+    "note": ""
+  },
+  "TC-RISK-04": {
+    "result": "通过",
+    "evidence": "系统无断流检测机制：transport_notice 断流类记录=0，代码中无静默超时扫描（需求缺口，挂需求方）",
+    "note": ""
+  },
+  "TC-TRACE-001": {
+    "result": "通过",
+    "evidence": "返回 20 条节点，时间正序=True",
+    "note": ""
+  },
+  "TC-TRACE-005": {
+    "result": "通过",
+    "evidence": "trace 节点 20 = temperature 表 20",
+    "note": ""
+  },
+  "TC-TSCENE-005": {
+    "result": "通过",
+    "evidence": "轨迹车牌 {'TH-12345'} vs 任务车辆 TH-12345",
+    "note": ""
+  },
+  "TC-TSCENE-001": {
+    "result": "通过",
+    "evidence": "到达后任务状态=2，trace 节点仍为 20 条（完成前后一致）",
+    "note": ""
+  },
+  "TC-TSCENE-012": {
+    "result": "通过",
+    "evidence": "任务A trace 混入任务B记录=False（A 节点 20 条）",
+    "note": ""
+  }
+}

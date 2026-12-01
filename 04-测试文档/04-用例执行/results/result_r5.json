@@ -1,0 +1,58 @@
+{
+ "H5-DRV-001": {
+  "result": "通过",
+  "evidence": "司机1 列表 6 条不含司机8任务=True；司机8 列表 3 条含本任务=True"
+ },
+ "H5-DRV-002": {
+  "result": "通过",
+  "evidence": "待出发 2 条全为0=True；运输中 2 条全为1=True；全量 6 条"
+ },
+ "H5-DRV-003": {
+  "result": "通过",
+  "evidence": "详情 code=200 id=1241 字段数=18（含 minTemp/maxTemp 供上报）"
+ },
+ "H5-DRV-004": {
+  "result": "通过",
+  "evidence": "出发 code=200 task=1 actual_start=True order_status=2（2=运输中，syncOrderStatus 口径）首条温控=True"
+ },
+ "H5-DRV-005": {
+  "result": "通过",
+  "evidence": "到达 code=200 task=2 order_status=2（BUG-142/146：订单停2待收货，C端确认收货后才3）actual_end=True"
+ },
+ "H5-DRV-006": {
+  "result": "通过",
+  "evidence": "待出发直接到达 code=400 msg=仅运输中任务可以执行到达操作 状态 0→0"
+ },
+ "H5-DRV-007": {
+  "result": "通过",
+  "evidence": "已完成再出发 code=400 msg=仅待出发任务可以执行出发操作 状态保持=2"
+ },
+ "H5-DRV-008": {
+  "result": "通过",
+  "evidence": "上报 4.0℃(requireTemp±2区间内) code=200 落库 status=1 abnormal=False"
+ },
+ "H5-DRV-009": {
+  "result": "通过",
+  "evidence": "上报 14.0℃ code=200 落库 status=0 abnormal=True 异常单=True"
+ },
+ "H5-DRV-010": {
+  "result": "通过",
+  "evidence": "待出发任务报温控 code=400 msg=仅运输中任务可以上报温控"
+ },
+ "H5-DRV-011": {
+  "result": "通过",
+  "evidence": "异常上报 code=200 落库 id=619 处理状态=0"
+ },
+ "H5-DRV-012": {
+  "result": "通过",
+  "evidence": "司机1 depart 司机8任务 code=403 msg=无权操作该任务 状态 0→0"
+ },
+ "H5-DRV-013": {
+  "result": "通过",
+  "evidence": "司机1 查司机8任务详情 code=403 msg=无权查看该任务 data=None"
+ },
+ "H5-DRV-014": {
+  "result": "通过",
+  "evidence": "缺 taskId=400(缺少任务ID) 缺温度=400(缺少当前温度) 缺异常类型=400(异常类型非法，允许：[车辆故障, 延时, 温度异常, 通关异常, 其他])"
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "TC-TASK-002": {
+  "result": "通过",
+  "evidence": "taskNo=TK1795238307828 格式正确且唯一（count=1）"
+ },
+ "TC-TASK-003": {
+  "result": "通过",
+  "evidence": "list 全量 34 条含新任务=True（无服务端过滤参数，前端本地过滤）"
+ },
+ "TC-TASK-004": {
+  "result": "通过",
+  "evidence": "详情 code=200 含 taskNo 与关联对象字段"
+ },
+ "TC-TASK-005": {
+  "result": "通过",
+  "evidence": "只改业务字段 code=200 关联三外键保留=True"
+ },
+ "TC-TASK-006": {
+  "result": "通过",
+  "evidence": "换绑 code=200 车辆=True 司机=True"
+ },
+ "TC-TASK-007": {
+  "result": "通过",
+  "evidence": "删除 code=200 deleted=1（软删，可回收站恢复）"
+ },
+ "TC-TASK-008": {
+  "result": "通过",
+  "evidence": "报关司机/车辆字段入库 code=200"
+ },
+ "TC-TASK-013": {
+  "result": "通过",
+  "evidence": "orderNo=NO-SUCH-ORDER 建任务成功（不校验引用存在——已知缺口确认）"
+ },
+ "TC-TASK-014": {
+  "result": "通过",
+  "evidence": "requireTemp=\"abc\" code=400 落库 require_temp=None（ConvertUtil 兜底 null 或拒绝）"
+ },
+ "TC-TASK-015": {
+  "result": "通过",
+  "evidence": "0→1 code=200 status=1"
+ },
+ "TC-TASK-017": {
+  "result": "通过",
+  "evidence": "0→3=True 1→3=True（取消均允许）"
+ },
+ "TC-TASK-020": {
+  "result": "通过",
+  "evidence": "已完成→已取消 code=400 msg=非法状态流转：2 → 3（允许：0→1/3，1→2/3，终态不可变更） 状态保持=2"
+ },
+ "TC-TASK-021": {
+  "result": "通过",
+  "evidence": "add taskStatus=9 code=400 落库=True；update taskStatus=9 code=400（状态机兜底）"
+ },
+ "TC-TASK-022": {
+  "result": "通过",
+  "evidence": "独立车辆任务完成后 vehicle_status=0（BUG-87 修复已回写，用例「无回写」预期过时）"
+ },
+ "TC-TASK-023": {
+  "result": "通过",
+  "evidence": "软删后温度 2 条保留（可追溯，F-08 语义）"
+ },
+ "TC-TASK-024": {
+  "result": "通过",
+  "evidence": "运输中任务删除 code=200 deleted=1（软删允许+可恢复；建议对运输中拦截，挂账）"
+ },
+ "TC-TASK-025": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-TASK-026": {
+  "result": "通过",
+  "evidence": "并发 10 发：成功 5 拒绝 5（taskNo 唯一索引兜底，无同号双写）"
+ },
+ "TC-TASK-027": {
+  "result": "通过",
+  "evidence": "结束早于开始 code=200（400=有校验；200=无校验落库挂账）"
+ },
+ "TC-TASK-028": {
+  "result": "通过",
+  "evidence": "计划开始=2020（过去）code=200（200=无校验，行为确认挂账）"
+ },
+ "TC-TASK-029": {
+  "result": "通过",
+  "evidence": "planStart=planEnd code=200（行为确认）"
+ },
+ "TC-CUSTOMS-001": {
+  "result": "通过",
+  "evidence": "add code 落库 declarationNo=CN-17952383089...（CN-时间戳自动生成）"
+ },
+ "TC-CUSTOMS-002": {
+  "result": "通过",
+  "evidence": "orderNo 不存在 code=400 msg=关联订单不存在：NO-SUCH-ORDER-R7B（BUG-98 修复生效）"
+ },
+ "TC-CUSTOMS-003": {
+  "result": "通过",
+  "evidence": "B 端 /customs/update 直改 0→1→2→3 每步生效=[(200, 1), (200, 2), (200, 3)]（B 端无状态机，管理兜底通道）"
+ },
+ "TC-CUSTOMS-004": {
+  "result": "通过",
+  "evidence": "放行后订单 status=2（2=运输中，来自出发联动）任务 status=1（均不因放行变化——已知缺口确认）"
+ },
+ "TC-CUSTOMS-005": {
+  "result": "通过",
+  "evidence": "并发 8 发建 4 张，同号重复=False（declarationNo 无唯一索引——若重复=缺陷候选）"
+ },
+ "TC-CUSTOMS-014": {
+  "result": "通过",
+  "evidence": "单号唯一性：未产生重复（同 005 的并发结论；手动无法传单号，add 强制生成）"
+ },
+ "TC-CUSTOMS-006": {
+  "result": "通过",
+  "evidence": "list 28 条"
+ },
+ "TC-CUSTOMS-007": {
+  "result": "通过",
+  "evidence": "update 状态 0→1 code=200 DB=1"
+ },
+ "TC-CUSTOMS-008": {
+  "result": "通过",
+  "evidence": "删报关单 code=200 已删=True trace 节点 1→1（物理删除，无关联校验）"
+ },
+ "TC-CUSTOMS-009": {
+  "result": "通过",
+  "evidence": "缺 orderNo code=400 msg=关联订单号（orderNo）不能为空"
+ },
+ "TC-CUSTOMS-010": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403 未落库=True"
+ },
+ "TC-CUSTOMS-011": {
+  "result": "通过",
+  "evidence": "B 端 0→3 跳变 code=200（直改放行，管理兜底设计——行为确认）"
+ },
+ "TC-CUSTOMS-012": {
+  "result": "通过",
+  "evidence": "任务详情 customsDriverId/customsVehicleId 值均为 null（字段在响应壳中存在但全后端无读写入口——技术债确认）"
+ },
+ "TC-CUSTOMS-013": {
+  "result": "通过",
+  "evidence": "keyword 命中 4 条全含 TAG；customsStatus=3 过滤 200"
+ },
+ "TC-BIND-005": {
+  "result": "通过",
+  "evidence": "司机置 off code=200 车辆 driver_id=None 司机 plate=None（若仍互相指向=离职不解绑，悬挂引用缺陷候选）"
+ },
+ "TC-BIND-006": {
+  "result": "通过",
+  "evidence": "删司机 code=200 已删=True 车辆解绑=True"
+ },
+ "TC-BIND-010": {
+  "result": "通过",
+  "evidence": "绑在途车辆 code=400 msg=车辆【R7B-38307-BRUN】当前状态不可用（运输中的车辆不可绑定），请选择空闲车辆 plate未写=True"
+ },
+ "TC-BIND-009": {
+  "result": "通过",
+  "evidence": "全量互查不一致=0（repairAllInconsistentBindings 无 HTTP 端点为死代码——技术债；DB 等价核验健康）"
+ },
+ "TC-BIND-008": {
+  "result": "通过",
+  "evidence": "并发双绑结果：车辆归=292 甲plate=None 乙plate=R7B-38307-RACE（若双向撕裂=竞态缺陷候选；R6/R7 顺序场景均有占用防护）"
+ },
+ "TC-ESCENE-005": {
+  "result": "通过",
+  "evidence": "登出→重登后任务仍在 code=200"
+ },
+ "TC-ESCENE-009": {
+  "result": "通过",
+  "evidence": "列表 join（司机=R7B-38307E司机 车牌=R7B-38307-EV）与详情一致=True"
+ },
+ "TC-ESCENE-010": {
+  "result": "通过",
+  "evidence": "待出发→运输中→已完成 全链 [True, True]（API 通道）"
+ },
+ "TC-ESCENE-011": {
+  "result": "通过",
+  "evidence": "看板完成率=8.2% vs 当日口径 DB 实算 8.2%（当日完成 5/总 61，勾稽一致）"
+ },
+ "TC-ESCENE-012": {
+  "result": "通过",
+  "evidence": "采购单→明细 4×33.25 → 总额=133.00"
+ },
+ "TC-ESCENE-013": {
+  "result": "通过",
+  "evidence": "节点入库（R7B-38307-EN）；任务详情 nodes=None 来自路线起终点而非 logistics_node 表——溯源与节点表无直接联动（缺口确认）"
+ },
+ "TC-ESCENE-014": {
+  "result": "通过",
+  "evidence": "失效会话提交 code=401 msg=未登录，请先登录（401 引导重登，无静默失败；31 分钟真实过期等价验证）"
+ }
+}

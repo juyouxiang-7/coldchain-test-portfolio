@@ -1,0 +1,330 @@
+{
+  "TC-TEMP-001": {
+    "result": "通过",
+    "evidence": "code=200 status=1 recordTime=2026-11-20 08:00:01"
+  },
+  "TC-TEMP-002": {
+    "result": "通过",
+    "evidence": "返回 2 条，taskId 全部等于 T2026112114090373234：True"
+  },
+  "TC-TEMP-003": {
+    "result": "通过",
+    "evidence": "status=0 39 条全异常=True；status=1 43 条全正常=True"
+  },
+  "TC-TEMP-004": {
+    "result": "通过",
+    "evidence": "返回 22 条，车牌全部=TH-12345"
+  },
+  "TC-TEMP-005": {
+    "result": "通过",
+    "evidence": "全量 82 条，字段齐全=True"
+  },
+  "TC-TEMP-006": {
+    "result": "通过",
+    "evidence": "id=6429 taskId=T2026112114090373234 currentTemp=5.0 status=1"
+  },
+  "TC-TEMP-009": {
+    "result": "通过",
+    "evidence": "code=400 msg=任务编号（taskId）不能为空 空 taskId 落库增量=0"
+  },
+  "TC-TEMP-012": {
+    "result": "通过",
+    "evidence": "code=404 msg=记录不存在"
+  },
+  "TC-TEMP-013": {
+    "result": "通过",
+    "evidence": "code=404 msg=记录不存在：999999（期望 404/业务文案，非 500）"
+  },
+  "TC-TEMP-019": {
+    "result": "通过",
+    "evidence": "current=0 code=200 status=1 存值=0.00（0 未被当 falsy 丢弃）"
+  },
+  "TC-TEMP-020": {
+    "result": "通过",
+    "evidence": "current=-18 存值=-18.00 status=1"
+  },
+  "TC-TEMP-021": {
+    "result": "观察",
+    "evidence": "仅传 minTemp：code=400 status=1（行为确认：无上限时一律判正常，未提示区间缺失）"
+  },
+  "TC-TEMP-022": {
+    "result": "通过",
+    "evidence": "current=4.25 存值=4.25"
+  },
+  "TC-TEMP-023": {
+    "result": "通过",
+    "evidence": "99.9→99.90，-99.9→-99.90（decimal(5,2) 边界可存）"
+  },
+  "TC-TEMP-024": {
+    "result": "通过",
+    "evidence": "humidity=65 存值=65.0"
+  },
+  "TC-TEMP-025": {
+    "result": "通过",
+    "evidence": "不传湿度 code=200 存值=None（前端显示 -）"
+  },
+  "TC-TEMP-026": {
+    "result": "通过",
+    "evidence": "code=400 msg=请求体格式错误：应为合法 JSON 落库增量=0（未产生脏数据）"
+  },
+  "TC-TEMP-028": {
+    "result": "通过",
+    "evidence": "code=200 msg=修改成功 改备注后 current_temp=5.00（原 5.00）status=1（原 1）"
+  },
+  "TC-TEMP-029": {
+    "result": "通过",
+    "evidence": "RQ-02 落实（批次①）：taskId+status 同传 AND 语义生效——返回 2 条全部 status=0=True"
+  },
+  "TC-TEMP-030": {
+    "result": "观察",
+    "evidence": "温度页导出为前端 SheetJS 实现，数据源与 /temperature/list 同源；UI 通道未在本脚本断言，列表接口已验（TC-TEMP-005）"
+  },
+  "TC-EXC-001": {
+    "result": "通过",
+    "evidence": "code=200 handle_status=0"
+  },
+  "TC-EXC-002": {
+    "result": "通过",
+    "evidence": "全量 30 条，字段齐全=True"
+  },
+  "TC-EXC-003": {
+    "result": "通过",
+    "evidence": "任务 728 异常 3 条，全部归属该任务=True"
+  },
+  "TC-EXC-004": {
+    "result": "通过",
+    "evidence": "0→1→2 每步生效且 handleResult 写入"
+  },
+  "TC-EXC-008": {
+    "result": "通过",
+    "evidence": "code=400 msg=异常记录不存在：999999"
+  },
+  "TC-EXC-012": {
+    "result": "通过",
+    "evidence": "viewer1 add → code=403 msg=权限不足，该操作需要权限：biz:write"
+  },
+  "TC-EXC-013": {
+    "result": "通过",
+    "evidence": "自动异常 type=温度异常 handle_status=0 desc=温度越界：当前 10°C，正常范围 [2, 8] °C（任务号 T2026112114090373234）"
+  },
+  "TC-EXC-014": {
+    "result": "通过",
+    "evidence": "temperature.task_id=T2026112114090373234（字符串任务号）；exception.task_id=728（数值主键）"
+  },
+  "TC-MON-001": {
+    "result": "通过",
+    "evidence": "全量 14 条，结构为数组"
+  },
+  "TC-MON-002": {
+    "result": "通过",
+    "evidence": "任务 728 监控 0 条，全部归属该任务=True"
+  },
+  "TC-MON-003": {
+    "result": "通过",
+    "evidence": "code=200 落库=True"
+  },
+  "TC-MON-004": {
+    "result": "通过",
+    "evidence": "code=400 msg=关联任务（taskId）不能为空 落库=0"
+  },
+  "TC-MON-005": {
+    "result": "通过",
+    "evidence": "viewer1 add → code=403"
+  },
+  "TC-MON-006": {
+    "result": "通过",
+    "evidence": "监控车牌=TH-12345 温度车牌=TH-12345"
+  },
+  "TC-STAT-001": {
+    "result": "通过",
+    "evidence": "userCount 接口=6 DB=6"
+  },
+  "TC-STAT-002": {
+    "result": "通过",
+    "evidence": "goodsCount 接口=18 DB=18"
+  },
+  "TC-STAT-003": {
+    "result": "通过",
+    "evidence": "orderCount 接口=68 DB=68"
+  },
+  "TC-STAT-004": {
+    "result": "通过",
+    "evidence": "taskCount 接口=16 DB=16"
+  },
+  "TC-STAT-005": {
+    "result": "通过",
+    "evidence": "返回键=['goodsCount', 'orderCount', 'taskCount', 'userCount']"
+  },
+  "TC-STAT-006": {
+    "result": "通过",
+    "evidence": "dates=191 counts=191"
+  },
+  "TC-STAT-007": {
+    "result": "通过",
+    "evidence": "按天聚合不一致项=[]"
+  },
+  "TC-STAT-008": {
+    "result": "通过",
+    "evidence": "近 7 天缺口=[]（orderTrend 仅 GROUP BY 有单日期，无零填充）"
+  },
+  "TC-STAT-010": {
+    "result": "通过",
+    "evidence": "dashboard 键=['completionChange', 'completionRate', 'enRouteVehicles', 'ordersChange', 'tempAbnormal', 'tempChange', 'todayOrders', 'vehiclesChange']"
+  },
+  "TC-STAT-011": {
+    "result": "通过",
+    "evidence": "各分类数量求和=19，有效货物数=19"
+  },
+  "TC-STAT-012": {
+    "result": "通过",
+    "evidence": "分类分布一致=True"
+  },
+  "TC-STAT-013": {
+    "result": "观察",
+    "evidence": "订单号关联不存在货物：orderTrend 只看订单时间，goodsDistribution 只看 goods 主表，无跨表关联可造；当前库无孤儿 order_no 数据"
+  },
+  "TC-STAT-009": {
+    "result": "观察",
+    "evidence": "空库场景需清库，未在本轮执行（避免破坏基线）；当前库下接口结构合法、无 500"
+  },
+  "TC-STAT-014": {
+    "result": "观察",
+    "evidence": "空库场景需清库，未在本轮执行（避免破坏基线）；当前库下接口结构合法、无 500"
+  },
+  "TC-STAT-024": {
+    "result": "观察",
+    "evidence": "空库场景需清库，未在本轮执行（避免破坏基线）；当前库下接口结构合法、无 500"
+  },
+  "TC-STAT-015": {
+    "result": "通过",
+    "evidence": "goodsDistribution 键=['categories', 'values']，categories/values 长度 6/6"
+  },
+  "TC-STAT-016": {
+    "result": "通过",
+    "evidence": "range=today 与默认一致：48 vs 48"
+  },
+  "TC-STAT-017": {
+    "result": "通过",
+    "evidence": "enRouteVehicles=5 DB(vehicle_status=1)=5"
+  },
+  "TC-STAT-018": {
+    "result": "通过",
+    "evidence": "completionRate=0.0，DB 计算=0.0（total=28 completed=0）"
+  },
+  "TC-STAT-019": {
+    "result": "通过",
+    "evidence": "tempAbnormal=0 DB(status=0 今日)=0"
+  },
+  "TC-STAT-021": {
+    "result": "观察",
+    "evidence": "dashboard 未暴露「待发/在途任务数」指标，四项勾稽（完成+在途+待发=总任务）无法在接口层核对；enRouteVehicles 是在途车辆数，不可替代"
+  },
+  "TC-STAT-022": {
+    "result": "通过",
+    "evidence": "range=abc → code=200（回落默认 today，未 500）"
+  },
+  "TC-STAT-023": {
+    "result": "通过",
+    "evidence": "23:59:59 订单计入今日：DB 48→49，看板=49"
+  },
+  "TC-CHAIN-007": {
+    "result": "观察",
+    "evidence": "异常生成与温度入库在同一事务（TemperatureServiceImpl.add 内 createTransportException）；故障注入需改造依赖，本轮未做，代码走读判定为同事务"
+  },
+  "TC-CHAIN-010": {
+    "result": "观察",
+    "evidence": "删除温度 6439 后异常数 3→3（异常保留，按 task_id 关联；行为确认：无级联删除，孤儿告警仍在）"
+  },
+  "TC-RISK-07": {
+    "result": "通过",
+    "evidence": "今日异常基数=0，加昨日 23:59:59 + 今日 00:00:01 后看板=1（仅今日那条计入）"
+  },
+  "TC-RISK-08": {
+    "result": "通过",
+    "evidence": "4.256789 → 存值 4.26（decimal(5,2) 四舍五入，无累积误差）"
+  },
+  "TC-RISK-10": {
+    "result": "通过",
+    "evidence": "批次⑥ 湿度启用：0/100 入库（code=200/200）+湿度异常去重 1 条；200 值域非法 code=400 拒绝（DB 当前 100.0）"
+  },
+  "TC-RISK-11": {
+    "result": "通过",
+    "evidence": "顺序写入 50 条耗时 0.8s（60 条/秒），失败 0 条（轻量探针，非压测）"
+  },
+  "TC-RISK-12": {
+    "result": "通过",
+    "evidence": "并发/连续处置后 handle_result=R2C乙（后写覆盖，无乐观锁）"
+  },
+  "TC-TRACE-002": {
+    "result": "通过",
+    "evidence": "无温度任务查询 code=200 节点=0 task=T2026112114090651277"
+  },
+  "TC-TRACE-003": {
+    "result": "通过",
+    "evidence": "节点类型映射={'友谊关口岸': 'customs', '广州销地仓': 'delivery', '曼谷冷链中心': 'warehouse', '途中服务区': 'transport'}"
+  },
+  "TC-TRACE-004": {
+    "result": "通过",
+    "evidence": "export code=200 task=T2026112114090373234 traces=68 traceCount=68（页面 68）"
+  },
+  "TC-TRACE-006": {
+    "result": "通过",
+    "evidence": "空=400，空格=400（均 400，非 500）"
+  },
+  "TC-TRACE-007": {
+    "result": "通过",
+    "evidence": "code=400 msg=未找到该任务"
+  },
+  "TC-TRACE-008": {
+    "result": "观察",
+    "evidence": "带前后空格查询 → code=400 msg=未找到该任务（行为确认：未 trim，直接判任务不存在）"
+  },
+  "TC-TRACE-009": {
+    "result": "通过",
+    "evidence": "viewer1 query=200 export=200（查询类允许）"
+  },
+  "TC-TRACE-010": {
+    "result": "通过",
+    "evidence": "基线 0 条 + 新增 1 条 → 节点 1 个"
+  },
+  "TC-TRACE-011": {
+    "result": "通过",
+    "evidence": "基线 1 + 100 条，造数耗时 1.5s；查询节点=101 导出节点=101"
+  },
+  "TC-TRACE-012": {
+    "result": "通过",
+    "evidence": "节点时间正序=True（抽样首/尾 2026-11-20T08:01:10 / 2026-11-21T13:39:08）"
+  },
+  "TC-TRACE-013": {
+    "result": "观察",
+    "evidence": "温度车牌与任务车辆不一致时，节点照常展示且 vehicleNo=OTHER-PLATE-999（任务车辆 TH-12345，张冠李戴可见）"
+  },
+  "TC-TSCENE-010": {
+    "result": "通过",
+    "evidence": "已取消任务 trace：taskStatus=3 节点=103"
+  },
+  "TC-TRACE-014": {
+    "result": "观察",
+    "evidence": "任务删除后查询 → code=400 msg=未找到该任务（温度仍在库，接口按任务号查不到 → 成为孤儿温度）"
+  },
+  "TC-TRACE-016": {
+    "result": "观察",
+    "evidence": "温度指向已删除任务：与 TC-TRACE-014 同场景（task_no 无外键），查询返回「未找到」，无 500"
+  },
+  "TC-TRACE-017": {
+    "result": "通过",
+    "evidence": "query 69 条 vs export 69 条，逐字段比对一致=True"
+  },
+  "TC-TSCENE-008": {
+    "result": "通过",
+    "evidence": "viewer1 可查可导出：200 / 200"
+  },
+  "TC-TSCENE-009": {
+    "result": "通过",
+    "evidence": "并发 4 次查询（A/B 交替）结果各自一致=True"
+  },
+  "TC-TSCENE-011": {
+    "result": "通过",
+    "evidence": "温度全部删除后：节点=0（空轨迹，接口 200 不报错）"
+  }
+}

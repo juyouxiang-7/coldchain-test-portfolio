@@ -1,0 +1,38 @@
+{
+  "TC-REL-078": {
+    "result": "通过",
+    "evidence": "C 端下单 code=200 订单=C20261122195915446 B端列表可见=True"
+  },
+  "TC-REL-080": {
+    "result": "通过",
+    "evidence": "code=400 msg=订单尚未支付，不能确认。请客户先完成支付 任务数=0"
+  },
+  "TC-REL-079": {
+    "result": "通过",
+    "evidence": "code=200 payment_status=1 pay_time=2026-11-22 19:59:15"
+  },
+  "TC-REL-081": {
+    "result": "通过",
+    "evidence": "code=200 msg=确认成功，已自动生成运输任务 任务=T2026112219591542732"
+  },
+  "TC-REL-082": {
+    "result": "通过",
+    "evidence": "核心引用 route/vehicle/driver 落库=['route_id', 'vehicle_id', 'driver_id']，通关引用=484/4"
+  },
+  "TC-REL-083": {
+    "result": "通过",
+    "evidence": "越界前异常=0 越界后=1 最新异常=温度异常"
+  },
+  "TC-REL-084": {
+    "result": "通过",
+    "evidence": "删除后任务 deleted=1 异常剩余=1（软删不物理删异常）"
+  },
+  "TC-REL-085": {
+    "result": "通过",
+    "evidence": "到达 code=200 任务=2 订单=2（BUG-142/146：任务完成订单停2待收货，C端确认收货后才3，不再自动签收）"
+  },
+  "TC-REL-086": {
+    "result": "通过",
+    "evidence": "任务已删除，温度记录孤儿数=0（temperature 无 FK，已知隐患，属数据质量项）"
+  }
+}

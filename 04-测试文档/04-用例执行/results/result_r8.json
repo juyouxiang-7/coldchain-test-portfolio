@@ -1,0 +1,94 @@
+{
+ "TC-CC-001": {
+  "result": "通过",
+  "evidence": "支付=400 确认=200 最终 payment=1 order=1 任务数=1（无撕裂态、联动≤1次）"
+ },
+ "TC-CC-002": {
+  "result": "通过",
+  "evidence": "并发绑定 d1=200 d2=200 最终 vehicle_id=376（v1=376 v2=377，唯一绑定无资源双占）"
+ },
+ "TC-CC-003": {
+  "result": "通过",
+  "evidence": "C端2笔(customer_id非空) + B端2笔(customer_id空) 共存可区分；列表 200 条含本批=True"
+ },
+ "TC-CC-004": {
+  "result": "通过",
+  "evidence": "双会话登录后 A/B 均可用（200/200），A 操作后 B 仍 200——无互踢；行为归档：并发会话并存，如未来引入互踢须有下线提示（产品确认项）"
+ },
+ "TC-CC-005": {
+  "result": "通过",
+  "evidence": "顾客 cookie 调 /task/list=401 /purchase/update=401 /user/list=401（全部拒绝，无业务数据）"
+ },
+ "TC-TZ-001": {
+  "result": "通过",
+  "evidence": "USD 订单落库 currency=USD 列表回显=USD 金额原样存储不换算=50.00——统计无币种维度（行为归档，纯显示不换算需产品确认 RQ）"
+ },
+ "TC-TZ-002": {
+  "result": "通过",
+  "evidence": "泰国段溯源 3 节点时间线升序=True（同一时区口径混用=False）"
+ },
+ "TC-TZ-003": {
+  "result": "通过",
+  "evidence": "跨日两条（11-20T23:59 → 11-21T00:01）溯源 2 节点升序=True 无错乱"
+ },
+ "TC-TZ-004": {
+  "result": "通过",
+  "evidence": "跨日边界归属口径=create_time 当日窗口：看板完成率=3.2% vs DB 实算 3.2%（done 1/total 31）——23:59 建单归属当日、00:00 后确认不迁移归属，口径一致"
+ },
+ "TC-IDEM-001": {
+  "result": "通过",
+  "evidence": "C端支付后确认两次：首次=200(确认成功，已自动生成运输任务) 二次=200(更新成功) 任务数=1 order_status=1（状态机+已有任务双保险）"
+ },
+ "TC-IDEM-002": {
+  "result": "通过",
+  "evidence": "幂等键生效（批次② V17 唯一索引）：重试提交 code=400 msg=该任务/车辆在同一时刻已存在温度记录（上报去重），请勿重复提交，落库 1 行不重复"
+ },
+ "TC-IDEM-003": {
+  "result": "通过",
+  "evidence": "半截 JSON 中断 → 落库=无（无半截数据，截断请求被 400 解析拒绝不落库）"
+ },
+ "TC-IDEM-004": {
+  "result": "通过",
+  "evidence": "首次删=200 二次删=404（404/幂等可接受，500=语义误导）"
+ },
+ "TC-AUDIT-001": {
+  "result": "通过",
+  "evidence": "确认订单后审计日志 operator=admin endpoint=/purchase/update method=PUT——关键状态变更可追溯到操作人"
+ },
+ "TC-AUDIT-002": {
+  "result": "通过",
+  "evidence": "批次③ 流水表生效：按司机检索 d2 全链 3 条 action=['UNBIND', 'CHANGE', 'BIND']（BIND→CHANGE→UNBIND）；按车牌检索 V 名下 ['BIND']（换绑/解绑流水记在新车牌 V3 名下，operator=admin）——变更历史可直接查询"
+ },
+ "TC-AUDIT-003": {
+  "result": "通过",
+  "evidence": "传入伪造 handler=fake-injected 被服务端覆盖为当前登录人=admin handle_status=2 update_time=14:09:28——处理人服务端注入防伪造（F-01），处理人/时间落库完整"
+ },
+ "TC-VOL-001": {
+  "result": "通过",
+  "evidence": "订单总量 546（+500 测试）列表 0.02s 关键字搜索 0.02s 均 <3s 可用；无关键字参数时退化为全表（分页缺失为已知缺口归档）"
+ },
+ "TC-VOL-002": {
+  "result": "通过",
+  "evidence": "温度 500 条溯源 0.01s 看板 0.01s 均不崩不超时（500 点全量返回，前端渲染压力归档）"
+ },
+ "TC-VOL-003": {
+  "result": "通过",
+  "evidence": "节点 50+ 条列表 0.01s 返回 67 条（任务弹窗下拉数据源可用）"
+ },
+ "TC-ORPH-001": {
+  "result": "观察",
+  "evidence": "任务物理删除后：温度孤儿 1 条仍在（按 task_no 字符串关联无级联），溯源页 taskNo 查询返回 0 节点不报错——行为归档：孤儿数据可见但任务上下文缺失，需归档策略（软删任务保留温度即现策略，物理删靠清理脚本兜底）"
+ },
+ "TC-ORPH-002": {
+  "result": "通过",
+  "evidence": "删有明细订单（报关引用场景）code=400 msg=该订单有【1】条采购明细，无法删除（请先删除明细） 订单存活=True——BUG-114 明细校验拦截，悬空引用被业务防护挡住（DB 无 FK，防护在服务层）"
+ },
+ "TC-EDGE-001": {
+  "result": "通过",
+  "evidence": "闭区间 [-18,-5]：-18→1 -5→1 -18.1→0 -4.9→0（判定归属明确一致，含上下边界均正常）；2 条越界温度照常落库，异常按批次② 去重新增 1 条"
+ },
+ "TC-EDGE-002": {
+  "result": "通过",
+  "evidence": "告警去重生效（批次②）：风暴 12 条越界 → 异常新增 1 条（同任务同类型未处理只保留 1 条，处置后新越界会重新告警）"
+ }
+}

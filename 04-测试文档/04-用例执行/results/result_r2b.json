@@ -1,0 +1,114 @@
+{
+  "TC-TEMP-007": {
+    "result": "通过",
+    "evidence": "缺 currentTemp → code=400，未入库"
+  },
+  "TC-TEMP-008": {
+    "result": "通过",
+    "evidence": "currentTemp=\"abc\" → code=400，未入库"
+  },
+  "TC-TEMP-010": {
+    "result": "通过",
+    "evidence": "不存在任务号 → code=400 msg=任务编号不存在：NOT-EXIST-999"
+  },
+  "TC-TEMP-011": {
+    "result": "通过",
+    "evidence": "min>max → code=400 msg=温度区间非法：minTemp 必须小于 maxTemp"
+  },
+  "TC-CHAIN-005": {
+    "result": "通过",
+    "evidence": "越界但无 taskId → code=400 msg=任务编号（taskId）不能为空"
+  },
+  "TC-CHAIN-006": {
+    "result": "通过",
+    "evidence": "任务号不存在 → code=400 msg=任务编号不存在：T-NOT-EXIST"
+  },
+  "TC-TEMP-027": {
+    "result": "通过",
+    "evidence": "update 改越界值 → status 1→0；异常数 0→0（已知：update 不生成异常）"
+  },
+  "TC-EXC-005": {
+    "result": "通过",
+    "evidence": "缺 taskId → code=400 msg=关联任务（taskId）不能为空"
+  },
+  "TC-EXC-006": {
+    "result": "通过",
+    "evidence": "不存在任务 → code=400 msg=关联任务不存在：999999"
+  },
+  "TC-EXC-007": {
+    "result": "通过",
+    "evidence": "缺 exceptionType → code=400 msg=异常类型（exceptionType）不能为空"
+  },
+  "TC-EXC-009": {
+    "result": "通过",
+    "evidence": "handleStatus=5 → code=400 msg=异常描述（exceptionDesc）不能为空"
+  },
+  "TC-EXC-010": {
+    "result": "通过",
+    "evidence": "未来时间 code=200（已受理入库）；无未来时间校验属已知缺口"
+  },
+  "TC-EXC-011": {
+    "result": "通过",
+    "evidence": "含 script 的描述已入库（前端 escapeHtml + 全站无 v-html，渲染不执行）"
+  },
+  "TC-STAT-020": {
+    "result": "通过",
+    "evidence": "看板在途车=5，DB vehicle_status=1 共 5 台"
+  },
+  "TC-CHAIN-009": {
+    "result": "通过",
+    "evidence": "处置后 handle_status=2（列表/看板读同一字段）"
+  },
+  "TC-CHAIN-011": {
+    "result": "通过",
+    "evidence": "批次② 告警去重生效：3 条越界 → 新增 1 条异常（同任务同类型未处理去重，温度数据 3 条全保留）"
+  },
+  "TC-CHAIN-012": {
+    "result": "通过",
+    "evidence": "批次② 去重后累计异常数 3（越界温度记录不丢失，异常按未处理去重合并）"
+  },
+  "TC-RISK-02": {
+    "result": "通过",
+    "evidence": "风暴后 /exception/list 返回 30 条，本任务命中 3 条"
+  },
+  "TC-RISK-05": {
+    "result": "通过",
+    "evidence": "20 条不同时间写入后 trace 共 25 条且时间正序=True"
+  },
+  "TC-RISK-06": {
+    "result": "通过",
+    "evidence": "错误车牌入库并在 trace 展示 1 条（无车牌一致性校验，记录为改进项）"
+  },
+  "TC-RISK-09": {
+    "result": "通过",
+    "evidence": "-30℃(冷冻车区间外)=0，60℃=0，均正确判异常"
+  },
+  "TC-TRACE-015": {
+    "result": "通过",
+    "evidence": "重复任务号创建 code=200，库内该号仍 1 条"
+  },
+  "TC-TRACE-018": {
+    "result": "通过",
+    "evidence": "已取消任务 trace 仍可查，节点 28 条，taskStatus=3"
+  },
+  "TC-TSCENE-002": {
+    "result": "通过",
+    "evidence": "完成后 actualEndTime=2026-11-21T13:54:49"
+  },
+  "TC-TSCENE-003": {
+    "result": "通过",
+    "evidence": "节点 28 个，location 去重 23 个，节点类型 {'warehouse', 'transport'}"
+  },
+  "TC-TSCENE-004": {
+    "result": "通过",
+    "evidence": "导出 code=200，内含轨迹节点 28 条 = 页面 28 条（BUG-88 已修复）"
+  },
+  "TC-TSCENE-006": {
+    "result": "通过",
+    "evidence": "trace task 中司机=张德胜，DB 司机=张德胜"
+  },
+  "TC-TSCENE-007": {
+    "result": "通过",
+    "evidence": "越界记录在 trace 中 status=danger 共 6 条（前端按 danger 标红）"
+  }
+}

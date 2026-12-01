@@ -1,0 +1,103 @@
+﻿编号,类别,测试点,预期,通道,优先级
+REL-001,引用有效性,goods.supplier_id 新增时引用不存在的 supplier.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-002,引用有效性,goods.supplier_id 引用合法存在的 supplier.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-003,引用完整性,删除 supplier 记录（被 goods.supplier_id 引用）,删除被引用的 supplier 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-004,引用有效性,purchase_order.supplier_id 新增时引用不存在的 supplier.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-005,引用有效性,purchase_order.supplier_id 引用合法存在的 supplier.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-006,引用完整性,删除 supplier 记录（被 purchase_order.supplier_id 引用）,删除被引用的 supplier 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-007,引用有效性,purchase_order.warehouse_id 新增时引用不存在的 warehouse.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-008,引用有效性,purchase_order.warehouse_id 引用合法存在的 warehouse.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-009,引用完整性,删除 warehouse 记录（被 purchase_order.warehouse_id 引用）,删除被引用的 warehouse 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-010,引用有效性,purchase_order_item.goods_id 新增时引用不存在的 goods.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-011,引用有效性,purchase_order_item.goods_id 引用合法存在的 goods.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-012,引用完整性,删除 goods 记录（被 purchase_order_item.goods_id 引用）,删除被引用的 goods 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-013,引用有效性,transport_route.start_warehouse_id 新增时引用不存在的 warehouse.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-014,引用有效性,transport_route.start_warehouse_id 引用合法存在的 warehouse.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-015,引用完整性,删除 warehouse 记录（被 transport_route.start_warehouse_id 引用）,删除被引用的 warehouse 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-016,引用有效性,transport_route.end_warehouse_id 新增时引用不存在的 warehouse.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-017,引用有效性,transport_route.end_warehouse_id 引用合法存在的 warehouse.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-018,引用完整性,删除 warehouse 记录（被 transport_route.end_warehouse_id 引用）,删除被引用的 warehouse 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-019,引用有效性,transport_route_node.route_id 新增时引用不存在的 transport_route.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-020,引用有效性,transport_route_node.route_id 引用合法存在的 transport_route.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-021,引用完整性,删除 transport_route 记录（被 transport_route_node.route_id 引用）,删除被引用的 transport_route 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-022,引用有效性,transport_route_node.node_id 新增时引用不存在的 logistics_node.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-023,引用有效性,transport_route_node.node_id 引用合法存在的 logistics_node.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-024,引用完整性,删除 logistics_node 记录（被 transport_route_node.node_id 引用）,删除被引用的 logistics_node 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-025,引用有效性,transport_task.route_id 新增时引用不存在的 transport_route.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-026,引用有效性,transport_task.route_id 引用合法存在的 transport_route.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-027,引用完整性,删除 transport_route 记录（被 transport_task.route_id 引用）,删除被引用的 transport_route 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-028,引用有效性,transport_task.vehicle_id 新增时引用不存在的 vehicle.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-029,引用有效性,transport_task.vehicle_id 引用合法存在的 vehicle.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-030,引用完整性,删除 vehicle 记录（被 transport_task.vehicle_id 引用）,删除被引用的 vehicle 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-031,引用有效性,transport_task.driver_id 新增时引用不存在的 driver.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-032,引用有效性,transport_task.driver_id 引用合法存在的 driver.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-033,引用完整性,删除 driver 记录（被 transport_task.driver_id 引用）,删除被引用的 driver 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-034,引用有效性,transport_task.customs_driver_id 新增时引用不存在的 driver.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-035,引用有效性,transport_task.customs_driver_id 引用合法存在的 driver.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-036,引用完整性,删除 driver 记录（被 transport_task.customs_driver_id 引用）,删除被引用的 driver 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-037,引用有效性,transport_task.customs_vehicle_id 新增时引用不存在的 vehicle.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-038,引用有效性,transport_task.customs_vehicle_id 引用合法存在的 vehicle.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-039,引用完整性,删除 vehicle 记录（被 transport_task.customs_vehicle_id 引用）,删除被引用的 vehicle 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-040,引用有效性,transport_exception.task_id 新增时引用不存在的 transport_task.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-041,引用有效性,transport_exception.task_id 引用合法存在的 transport_task.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-042,引用完整性,删除 transport_task 记录（被 transport_exception.task_id 引用）,删除被引用的 transport_task 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-043,引用有效性,vehicle.driver_id 新增时引用不存在的 driver.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-044,引用有效性,vehicle.driver_id 引用合法存在的 driver.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-045,引用完整性,删除 driver 记录（被 vehicle.driver_id 引用）,删除被引用的 driver 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-046,引用有效性,sys_user.role_id 新增时引用不存在的 sys_role.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-047,引用有效性,sys_user.role_id 引用合法存在的 sys_role.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-048,引用完整性,删除 sys_role 记录（被 sys_user.role_id 引用）,删除被引用的 sys_role 记录 → 应被拒绝（DB NO ACTION）或业务层给出引用提示,API,P1
+REL-049,引用有效性,sys_role_permission.role_id 新增时引用不存在的 sys_role.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-050,引用有效性,sys_role_permission.role_id 引用合法存在的 sys_role.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-051,引用完整性,删除 sys_role 记录（被 sys_role_permission.role_id 引用）,删除被引用的 sys_role 记录 → 级联删除 sys_role_permission 关联行（DB CASCADE）,API,P1
+REL-052,引用有效性,sys_role_permission.permission_id 新增时引用不存在的 sys_permission.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-053,引用有效性,sys_role_permission.permission_id 引用合法存在的 sys_permission.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-054,引用完整性,删除 sys_permission 记录（被 sys_role_permission.permission_id 引用）,删除被引用的 sys_permission 记录 → 级联删除 sys_role_permission 关联行（DB CASCADE）,API,P1
+REL-055,引用有效性,sys_user_permission.user_id 新增时引用不存在的 sys_user.id,400 拒绝且错误信息指明字段（不应 500）,API,P1
+REL-056,引用有效性,sys_user_permission.user_id 引用合法存在的 sys_user.id,成功，且列表/详情能展示被引用实体名称,API+UI,P2
+REL-057,引用完整性,删除 sys_user 记录（被 sys_user_permission.user_id 引用）,删除被引用的 sys_user 记录 → 级联删除 sys_user_permission 关联行（DB CASCADE）,API,P1
+REL-058,逻辑引用校验,purchase_order.order_no 引用不存在于 transport_task.order_no,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-059,混存一致性,purchase_order.order_no 与 transport_task.order_no 关联值格式/语义一致,写入格式统一，读取方可关联查询（确认订单自动生成任务时写入）,API+DB,P2
+REL-060,逻辑引用校验,purchase_order.order_no 引用不存在于 customs_declaration.order_no,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-061,混存一致性,purchase_order.order_no 与 customs_declaration.order_no 关联值格式/语义一致,写入格式统一，读取方可关联查询（报关引用订单号，无存在性校验（缺口））,API+DB,P2
+REL-062,逻辑引用校验,temperature.task_id 引用不存在于 transport_task.task_no,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-063,混存一致性,temperature.task_id 与 transport_task.task_no 关联值格式/语义一致,写入格式统一，读取方可关联查询（混存 taskNo 字符串（BUG-22））,API+DB,P1
+REL-064,逻辑引用校验,transport_monitor.task_id/vehicle_id 引用不存在于 transport_task/vehicle,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-065,混存一致性,transport_monitor.task_id/vehicle_id 与 transport_task/vehicle 关联值格式/语义一致,写入格式统一，读取方可关联查询（监控记录引用）,API+DB,P2
+REL-066,逻辑引用校验,trace_record.task_id/vehicle_id 引用不存在于 transport_task/vehicle,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-067,混存一致性,trace_record.task_id/vehicle_id 与 transport_task/vehicle 关联值格式/语义一致,写入格式统一，读取方可关联查询（轨迹引用）,API+DB,P2
+REL-068,逻辑引用校验,driver.vehicle_plate 引用不存在于 vehicle.driver_id,400 拒绝（若未实现 → 缺陷/缺口挂账）,API,P1
+REL-069,混存一致性,driver.vehicle_plate 与 vehicle.driver_id 关联值格式/语义一致,写入格式统一，读取方可关联查询（双向冗余，DataSyncService 同步）,API+DB,P1
+REL-070,双向绑定,司机页绑车：driver.vehicle_plate 写入 + vehicle.driver_id 写入,两字段一致,UI+DB,P1
+REL-071,双向绑定,车辆页绑司机：同上反方向入口,两字段一致,UI+DB,P1
+REL-072,双向绑定,司机页换绑：旧车 driver_id 置 NULL + 新车 driver_id 写入 + 司机 plate 更新,三处全对,UI+DB,P0
+REL-073,双向绑定,车辆页换绑司机：旧司机 plate 置 NULL + 新司机 plate 写入 + 车辆 driver_id 更新,三处全对,UI+DB,P0
+REL-074,双向绑定,司机页解绑：车辆 driver_id 置 NULL,清空,UI+DB,P1
+REL-075,双向绑定,车辆页解绑：司机 plate 置 NULL,清空,UI+DB,P1
+REL-076,双向绑定,绑定时状态校验：运输中车辆/在职外司机不可绑,400+原因,UI+DB,P1
+REL-077,双向绑定,占用判断同源：前端可用标签 = 后端校验条件,无假可用,UI+DB,P1
+REL-078,生命周期联动,C 端下单：purchase_order 新增，C 端订单号进入 B 端列表,共存互不干扰,API+UI+DB,P1
+REL-079,生命周期联动,C 端支付：支付状态翻转,仅支付后可确认,API+UI+DB,P1
+REL-080,生命周期联动,未支付确认：拒绝+原因,先款后货规则,API+UI+DB,P1
+REL-081,生命周期联动,已支付确认：自动生成 transport_task，order_no 关联，状态机校验,任务可追溯到订单,API+UI+DB,P1
+REL-082,生命周期联动,任务绑定资源：5 个引用 id 全部 validateRefs,无效引用拒绝,API+UI+DB,P1
+REL-083,生命周期联动,运输中温度越界：自动生成 transport_exception（task_id 关联）,异常可追溯到任务,API+UI+DB,P1
+REL-084,生命周期联动,任务删除：级联删除 transport_exception（BUG-48）,无孤儿异常,API+UI+DB,P1
+REL-085,生命周期联动,运输完成签收：任务状态 → 订单状态联动（当前行为待核实）,或挂账缺口,API+UI+DB,P1
+REL-086,生命周期联动,任务删除后温度记录：temperature 无 FK → 孤儿数据（已知隐患）,挂账：归档策略,API+UI+DB,P1
+REL-087,生命周期联动,路线删除：被任务引用的路线删除行为（NO ACTION 应拒绝）,引用提示,API+UI+DB,P1
+REL-088,生命周期联动,节点删除：被路线引用的节点删除行为,引用提示,API+UI+DB,P1
+REL-089,生命周期联动,供应商删除：被货物/采购单引用的供应商删除行为,引用提示,API+UI+DB,P1
+REL-090,生命周期联动,仓库删除：被采购单/路线引用的仓库删除行为,引用提示,API+UI+DB,P1
+REL-091,生命周期联动,司机删除：被任务引用的司机删除行为 + vehicle.driver_id 残留,拒绝或清理,API+UI+DB,P1
+REL-092,生命周期联动,车辆删除：被任务引用的车辆删除行为 + driver.plate 残留,拒绝或清理,API+UI+DB,P1
+REL-093,生命周期联动,用户删除：role 关联 + sys_user_permission CASCADE,权限收敛正确,API+UI+DB,P1
+REL-094,生命周期联动,角色删除：sys_user.role_id NO ACTION 拒绝 + role_permission CASCADE,半级联组合行为,API+UI+DB,P1
+REL-095,生命周期联动,权限删除：role_permission CASCADE,角色权限同步收敛,API+UI+DB,P1
+REL-096,跨接口一致性,/driver/list 与 /vehicle/list 双向绑定读数一致,两接口对同一绑定关系读数相同,API+UI,P2
+REL-097,跨接口一致性,/route/list 关联任务数与 /task/list 实际数量一致（BUG-63）,数量相等,API+UI,P2
+REL-098,跨接口一致性,/trace/query 时间线条数与 temperature+logistics_node 联合数一致,条数相等,API+UI,P2
+REL-099,跨接口一致性,/stat/all 统计值与明细表 count 一致,抽样核对,API+UI,P2
+REL-100,跨接口一致性,B 端列表展示的名称（供应商/仓库/司机）与主表当前值一致,无陈旧快照,API+UI,P2
+REL-101,孤立表声明,customer：无外键、无逻辑关联（覆盖声明，无需用例）,不适用,-,-
+REL-102,孤立表声明,failure_analysis：无外键、无逻辑关联（覆盖声明，无需用例）,不适用,-,-

@@ -1,0 +1,218 @@
+{
+ "TC-AUTH-003": {
+  "result": "通过",
+  "evidence": "不存在用户=401(用户名或密码错误)；错误密码=401(用户名或密码错误) 文案一致=True"
+ },
+ "TC-AUTH-004": {
+  "result": "通过",
+  "evidence": "注册 code=200 DB roleId=3 status=1"
+ },
+ "TC-AUTH-005": {
+  "result": "通过",
+  "evidence": "重复注册 code=409 msg=用户名已存在"
+ },
+ "TC-AUTH-006": {
+  "result": "通过",
+  "evidence": "5位密码 code=400 msg=密码长度不能少于6位 落库=False"
+ },
+ "TC-AUTH-007": {
+  "result": "通过",
+  "evidence": "注册后直接登录 code=200 /api/me code=200"
+ },
+ "TC-AUTH-010": {
+  "result": "观察",
+  "evidence": "失效会话访问 /task/list code=401 msg=未登录，请先登录（30 分钟真实过期记观察）"
+ },
+ "TC-AUTH-011": {
+  "result": "通过",
+  "evidence": "登录响应键=['createTime', 'email', 'id', 'lastLoginTime', 'phone', 'realName', 'roleId', 'status', 'updateTime', 'username'] 泄漏字段=[]"
+ },
+ "TC-AUTH-012": {
+  "result": "通过",
+  "evidence": "两处会话均有效=True/True（无单点踢出，符合预期）"
+ },
+ "TC-AUTH-013": {
+  "result": "失败",
+  "evidence": "Admin(大写) 正确密码 code=200 msg=登录成功（大小写敏感）"
+ },
+ "TC-AUTH-014": {
+  "result": "通过",
+  "evidence": "注入探测 code=401 msg=用户名或密码错误（无 500、无成功登录）"
+ },
+ "TC-AUTH-015": {
+  "result": "通过",
+  "evidence": "空用户名=401(用户名或密码错误) 超长=401(用户名或密码错误) 均拒绝且非 500"
+ },
+ "TC-USER-001": {
+  "result": "通过",
+  "evidence": "add code=200 DB roleId=2 status=1"
+ },
+ "TC-USER-002": {
+  "result": "通过",
+  "evidence": "重复用户名 code=409 msg=用户名已存在"
+ },
+ "TC-USER-003": {
+  "result": "通过",
+  "evidence": "update=200 DB前缀=$2a$10$ 旧密码=401 新密码=200"
+ },
+ "TC-USER-004": {
+  "result": "通过",
+  "evidence": "不带 password 的 update=200 新密码仍可登录=True"
+ },
+ "TC-USER-005": {
+  "result": "通过",
+  "evidence": "viewer1 改自己 roleId=1 → code=403 msg=权限不足，该操作需要权限：system:manage DB role_id=3（未被改动）"
+ },
+ "TC-USER-006": {
+  "result": "通过",
+  "evidence": "list 返回 8 条（total=8）泄漏字段=set()"
+ },
+ "TC-USER-007": {
+  "result": "通过",
+  "evidence": "删除挂授权用户 code=200 msg=删除成功 用户已删=True 授权残留=False"
+ },
+ "TC-USER-008": {
+  "result": "通过",
+  "evidence": "admin 删自己 code=400 msg=不能删除当前登录账号，请使用其他管理员账号操作 存活=True（已被删除=可自我销毁，缺陷候选；脚本已自动恢复 admin）"
+ },
+ "TC-USER-009": {
+  "result": "通过",
+  "evidence": "缺 username=400(用户名不能为空) 缺 password=409(该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据） 未落库=True；409=NOT NULL 兜底文案误导，挂账)"
+ },
+ "TC-USER-010": {
+  "result": "通过",
+  "evidence": "缺 id code=400 msg=缺少用户ID（id），无法更新（400 且有文案，非 NPE 500）"
+ },
+ "TC-USER-011": {
+  "result": "通过",
+  "evidence": "分页结构完整，page1=[2, 3] page2=[4, 84] 无跨页重复"
+ },
+ "TC-USER-012": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 update=403 delete=403（全 403）"
+ },
+ "TC-USER-013": {
+  "result": "通过",
+  "evidence": "超长300字符=409(该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据）) 特殊字符=200 落库=True"
+ },
+ "TC-USER-014": {
+  "result": "通过",
+  "evidence": "非法格式照单全收 code=200 phone=not-a-phone（当前无格式校验，符合预期记载）"
+ },
+ "TC-ROLE-001": {
+  "result": "通过",
+  "evidence": "无效权限id code=409 msg=该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据） 角色残留=False（残留=两步无事务，缺陷候选）"
+ },
+ "TC-ROLE-002": {
+  "result": "通过",
+  "evidence": "改名 code=200 DB=R6-36184角色B改"
+ },
+ "TC-ROLE-003": {
+  "result": "通过",
+  "evidence": "挂用户时删除被拒 code=400(角色存活=True)；解绑后删除 code=200(角色已删=True 授权残留=False)"
+ },
+ "TC-ROLE-004": {
+  "result": "通过",
+  "evidence": "接口 9 条 = DB 9 条"
+ },
+ "TC-ROLE-005": {
+  "result": "通过",
+  "evidence": "viewer1 add=403(残留=False) update=403 delete=403"
+ },
+ "TC-ROLE-006": {
+  "result": "通过",
+  "evidence": "GET /role.html HTTP 200"
+ },
+ "TC-PRM-001": {
+  "result": "通过",
+  "evidence": "权限 4 条，含 biz:write=True system:manage=True"
+ },
+ "TC-PRM-002": {
+  "result": "通过",
+  "evidence": "/permission 无写端点：POST 响应码=None DELETE=None（非 200 即未放行任何写）"
+ },
+ "TC-PERM-020": {
+  "result": "通过",
+  "evidence": "dispatcher1 DELETE /user/delete → code=403 msg=权限不足，该操作需要权限：system:manage"
+ },
+ "TC-TASK-001": {
+  "result": "通过",
+  "evidence": "建任务 code=200 join字段 司机=李国栋 车牌=TH-11111 路线=R6-36184路线T"
+ },
+ "TC-TASK-009": {
+  "result": "通过",
+  "evidence": "routeId 不存在 code=400 msg=运输路线不存在"
+ },
+ "TC-TASK-010": {
+  "result": "通过",
+  "evidence": "vehicleId 不存在 code=400 msg=车辆不存在"
+ },
+ "TC-TASK-011": {
+  "result": "通过",
+  "evidence": "driverId 不存在 code=400 msg=司机不存在"
+ },
+ "TC-TASK-012": {
+  "result": "通过",
+  "evidence": "缺 route=400 缺 vehicle=400 缺 driver=400"
+ },
+ "TC-TASK-016": {
+  "result": "通过",
+  "evidence": "1→2 code=200 status=2 actual_end=True"
+ },
+ "TC-TASK-018": {
+  "result": "通过",
+  "evidence": "已完成→待出发 code=400 msg=非法状态流转：2 → 0（允许：0→1/3，1→2/3，终态不可变更） 状态保持=2"
+ },
+ "TC-TASK-019": {
+  "result": "通过",
+  "evidence": "已取消→运输中 code=400 msg=非法状态流转：3 → 1（允许：0→1/3，1→2/3，终态不可变更） 状态保持=3"
+ },
+ "TC-BIND-001": {
+  "result": "通过",
+  "evidence": "绑车 code=200 vehicle.driver_id=True driver.vehicle_plate=True"
+ },
+ "TC-BIND-002": {
+  "result": "通过",
+  "evidence": "改绑 code=200 车辆→司机乙=True 旧司机(甲)plate=True 新司机(乙)plate=True"
+ },
+ "TC-BIND-004": {
+  "result": "通过",
+  "evidence": "车辆V2绑已占用司机 code=400 msg=司机【R6-36184司机乙】已绑定车辆【R6-36184-V1】，请先解绑 车辆driver_id保持空=True"
+ },
+ "TC-BIND-007": {
+  "result": "通过",
+  "evidence": "全量互查不一致对=0 []"
+ },
+ "TC-BIND-003": {
+  "result": "通过",
+  "evidence": "甲绑已被乙占用的 V1 → code=400 msg=车辆【R6-36184-V1】已被司机【R6-36184司机乙】绑定，请先解绑或更换车辆 结果：车辆归=189 甲plate=None 乙plate=R6-36184-V1（若车辆易主=双向撕裂）"
+ },
+ "TC-ESCENE-001": {
+  "result": "通过",
+  "evidence": "司机→车辆→路线→任务全 200，列表 join 司机=R6-36184链路司机 车牌=R6-36184-EV 路线=R6-36184链路路线"
+ },
+ "TC-ESCENE-002": {
+  "result": "通过",
+  "evidence": "采购单→任务→出发→报关 0→1→2=200/2 任务状态=1（放行不回写任务=已知缺口）溯源 1 节点"
+ },
+ "TC-ESCENE-003": {
+  "result": "通过",
+  "evidence": "只读 {'task': 200, 'driver': 200, 'vehicle': 200, 'route': 200, 'goods': 200}；写 车辆=403 司机=403 路线=403"
+ },
+ "TC-ESCENE-004": {
+  "result": "通过",
+  "evidence": "dispatcher1 建任务 code=200 msg=添加成功 落库=True"
+ },
+ "TC-ESCENE-006": {
+  "result": "通过",
+  "evidence": "删有任务车辆 code=400 msg=该车辆有【3】个未完成的任务，无法删除 车辆存活=True"
+ },
+ "TC-ESCENE-007": {
+  "result": "通过",
+  "evidence": "删有任务司机 code=400 msg=该司机有【3】个未完成的任务，无法删除 司机存活=True"
+ },
+ "TC-ESCENE-008": {
+  "result": "通过",
+  "evidence": "绑定时车辆driver_id=True（=新司机）删车 code=200 车已删=True 司机plate自动清=True"
+ }
+}

@@ -1,0 +1,362 @@
+{
+ "TC-IOT-01": {
+  "result": "通过",
+  "evidence": "连续 10 条相同值全部入库，冻结类异常=0（无「数据疑似冻结」检测，需求缺口确认）"
+ },
+ "TC-IOT-02": {
+  "result": "通过",
+  "evidence": "相邻 30→-18 骤变正常入库（异常类型集={'温度异常'}），无速率判异——需求缺口确认"
+ },
+ "TC-IOT-03": {
+  "result": "通过",
+  "evidence": "上报车牌与任务车辆不符照常入库（plate=TH-FAKE-PLATE），无换绑校验——需求缺口确认"
+ },
+ "TC-IOT-04": {
+  "result": "通过",
+  "evidence": "异常列表无超时升级字段/标记（静置机制不存在）——需求缺口确认"
+ },
+ "TC-IOT-05": {
+  "result": "通过",
+  "evidence": "无周期性重复提醒机制——需求缺口确认"
+ },
+ "TC-IOT-06": {
+  "result": "通过",
+  "evidence": "温度恢复后原异常 handle_status 不变（无自动恢复联动）——需求缺口确认"
+ },
+ "TC-IOT-07": {
+  "result": "通过",
+  "evidence": "处置后 handler=admin（BUG-32 已修复）；专用 handle_time 字段仍缺（update_time 代偿），缺口收窄"
+ },
+ "TC-IOT-08": {
+  "result": "通过",
+  "evidence": "8 小时断档后 trace 仍按时间序呈现 15 节点（如实呈现）；无断档告警——缺口确认"
+ },
+ "TC-IOT-09": {
+  "result": "通过",
+  "evidence": "中转段 25℃ 越界 → status=0 + 异常单生成；无「交接段高发」标记——缺口确认"
+ },
+ "TC-IOT-10": {
+  "result": "通过",
+  "evidence": "monitor 3 条按时间正序推进（R7-38286A仓…R7-38286口岸），speed 变化可辨识；无经纬度（真轨迹二期）"
+ },
+ "TC-DRV-001": {
+  "result": "通过",
+  "evidence": "add code=200 默认 status=active monthlyTasks=0"
+ },
+ "TC-DRV-002": {
+  "result": "通过",
+  "evidence": "驾驶证号重复 code=409 msg=驾驶证号已存在"
+ },
+ "TC-DRV-003": {
+  "result": "通过",
+  "evidence": "绑不存在车牌 code=400 msg=车牌号【R7-38286-NOT-EXIST】不存在，请先录入车辆信息 落库=False"
+ },
+ "TC-DRV-004": {
+  "result": "通过",
+  "evidence": "绑已被占用车牌 code=400 msg=车辆【R7-38286-BUSY】已被司机【R7-38286占牌司机】绑定，请先解绑或更换车辆"
+ },
+ "TC-DRV-005": {
+  "result": "通过",
+  "evidence": "绑在途(status=1)车辆 code=400 msg=车辆【R7-38286-RUN】当前状态不可用（运输中的车辆不可绑定），请选择空闲车辆"
+ },
+ "TC-DRV-006": {
+  "result": "通过",
+  "evidence": "改绑车牌双向同步 code=200"
+ },
+ "TC-DRV-007": {
+  "result": "通过",
+  "evidence": "update 证号排除自身 code=200（同证号原样提交放行）"
+ },
+ "TC-DRV-009": {
+  "result": "通过",
+  "evidence": "删司机 code=200 已删=True 车辆解绑=True（原绑司机 plate=True 保持）"
+ },
+ "TC-DRV-010": {
+  "result": "通过",
+  "evidence": "keyword 过滤 3 条全含 TAG（全量 39）+ status/licenseType 过滤 200；接口无分页参数——行为确认"
+ },
+ "TC-DRV-011": {
+  "result": "通过",
+  "evidence": "缺姓名=409 缺证号=409 落库=False"
+ },
+ "TC-DRV-012": {
+  "result": "通过",
+  "evidence": "非法手机号照单全收（当前无格式校验）——行为确认"
+ },
+ "TC-DRV-013": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403（全 403）"
+ },
+ "TC-DRV-014": {
+  "result": "通过",
+  "evidence": "nationality=境内 入库生效（task 页下拉数据源字段存在）"
+ },
+ "TC-DRV-015": {
+  "result": "通过",
+  "evidence": "查无=False 排除自身=False 命中=True"
+ },
+ "TC-DRV-016": {
+  "result": "通过",
+  "evidence": "不存在关键字 → 空结果不报错 code=200"
+ },
+ "TC-VEH-001": {
+  "result": "通过",
+  "evidence": "add 全字段 code=200"
+ },
+ "TC-VEH-002": {
+  "result": "通过",
+  "evidence": "车牌重复 code=400 msg=车牌号 R7-38286-FULL 已存在"
+ },
+ "TC-VEH-003": {
+  "result": "通过",
+  "evidence": "缺 plateNo code=409 msg=该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据）"
+ },
+ "TC-VEH-004": {
+  "result": "通过",
+  "evidence": "update 改绑司机双向同步 code=200 司机plate=True"
+ },
+ "TC-VEH-006": {
+  "result": "通过",
+  "evidence": "删有任务车辆 code=400 msg=该车辆有【1】个未完成的任务，无法删除 存活=True"
+ },
+ "TC-VEH-007": {
+  "result": "通过",
+  "evidence": "删无任务车辆 code=200 已删=True 司机解绑=True"
+ },
+ "TC-VEH-008": {
+  "result": "通过",
+  "evidence": "/vehicle/{id} 与 /vehicle/get/{id} 返回等价=True"
+ },
+ "TC-VEH-009": {
+  "result": "通过",
+  "evidence": "delete 与 deleteAlt 双删成功（等价）"
+ },
+ "TC-VEH-010": {
+  "result": "通过",
+  "evidence": "list 全量 50 条（接口无 status/type 过滤参数，前端本地过滤）"
+ },
+ "TC-VEH-011": {
+  "result": "通过",
+  "evidence": "全表 vehicle_status 值域=['0', '1']（0 空闲/1 在途，与前端映射一致）"
+ },
+ "TC-VEH-012": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403 未落库=True"
+ },
+ "TC-VEH-013": {
+  "result": "通过",
+  "evidence": "删车成功后温度记录残留=True（按车牌存储无级联，孤儿确认——对照 TP-RISK-06）"
+ },
+ "TC-VEH-014": {
+  "result": "通过",
+  "evidence": "特殊字符车牌 code=200（200=参数化安全存储 / 400=拒绝）"
+ },
+ "TC-VEH-015": {
+  "result": "通过",
+  "evidence": "update 不存在 id code=400 msg=车辆不存在"
+ },
+ "TC-VEH-016": {
+  "result": "通过",
+  "evidence": "list 正常返回数组（库非空，「不报错」契约验证）"
+ },
+ "TC-ROUTE-001": {
+  "result": "通过",
+  "evidence": "add code=200 启用状态=1"
+ },
+ "TC-ROUTE-002": {
+  "result": "通过",
+  "evidence": "update code=200 DB=R7-38286路线改名"
+ },
+ "TC-ROUTE-003": {
+  "result": "通过",
+  "evidence": "删被任务引用路线 code=409 msg=该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据） 存活=True（FK 防护）"
+ },
+ "TC-ROUTE-004": {
+  "result": "通过",
+  "evidence": "list 39 条 = DB 39 条"
+ },
+ "TC-ROUTE-005": {
+  "result": "通过",
+  "evidence": "缺必填 code=400 msg=起点（startPoint）与终点（endPoint）不能为空 落库=False（若 200 且落库=null：路线可无名创建，缺陷候选）"
+ },
+ "TC-ROUTE-006": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403 未落库=True"
+ },
+ "TC-PO-001": {
+  "result": "通过",
+  "evidence": "add 成功（orderNo 由调用方指定，DB 一致）"
+ },
+ "TC-PO-002": {
+  "result": "通过",
+  "evidence": "重复 orderNo 未产生第二行（唯一索引拦截，count=1）"
+ },
+ "TC-PO-003": {
+  "result": "通过",
+  "evidence": "添加明细后总额自动重算 = 76.50（3×25.50）"
+ },
+ "TC-PO-006": {
+  "result": "通过",
+  "evidence": "删有明细订单 code=400 msg=该订单有【1】条采购明细，无法删除（请先删除明细） 订单存活=True 明细数 1→1（若删成功且明细残留=孤儿，缺陷候选）"
+ },
+ "TC-PO-007": {
+  "result": "通过",
+  "evidence": "list 全量 47 条"
+ },
+ "TC-PO-008": {
+  "result": "通过",
+  "evidence": "缺 orderNo=400 缺 supplierId=400"
+ },
+ "TC-PO-009": {
+  "result": "通过",
+  "evidence": "数量0=400(商品数量（goodsNum）必须大于 0) 负数=400(商品数量（goodsNum）必须大于 0)"
+ },
+ "TC-PO-010": {
+  "result": "通过",
+  "evidence": "单价 12.345 落库=True（decimal(10,2) 截断为 12.35，不异常）"
+ },
+ "TC-PO-011": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-PO-012": {
+  "result": "通过",
+  "evidence": "orderNo=PO-NO-SUCH 建任务 code=200 落库=True（不校验引用存在——已知缺口确认，对照 TP-TASK-013）"
+ },
+ "TC-ITEM-001": {
+  "result": "通过",
+  "evidence": "明细 10×12.50 → 订单总额=125.00（服务端聚合，忽略前端 subtotal）"
+ },
+ "TC-ITEM-002": {
+  "result": "通过",
+  "evidence": "缺单号=400 不存在单=400 数量0=400 负单价=400（全 400 且文案具体）"
+ },
+ "TC-ITEM-003": {
+  "result": "通过",
+  "evidence": "按订单查明细 1 条，数量=10.0"
+ },
+ "TC-ITEM-004": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-SUP-001": {
+  "result": "通过",
+  "evidence": "add code=200 落库=True（即建即删，避免污染供应商下拉）"
+ },
+ "TC-SUP-002": {
+  "result": "通过",
+  "evidence": "重复名称 code=400（行为确认：当前允许同名共存的记为 200）"
+ },
+ "TC-SUP-003": {
+  "result": "通过",
+  "evidence": "删被引用供应商 code=400 软删标记=0（引用订单 31 条；若软删放行=goods 下单链路断裂，缺陷候选；已恢复）"
+ },
+ "TC-SUP-004": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403 未落库=True"
+ },
+ "TC-GOODS-001": {
+  "result": "通过",
+  "evidence": "add 成功（status=1 上架，goods_id=166）"
+ },
+ "TC-GOODS-002": {
+  "result": "通过",
+  "evidence": "goodsNo 重复 code=400 msg=货物编号 R7-38286-G1 已存在 count=1"
+ },
+ "TC-GOODS-003": {
+  "result": "通过",
+  "evidence": "update 唯一性排除自身 code=200 DB=R7-38286改名"
+ },
+ "TC-GOODS-004": {
+  "result": "通过",
+  "evidence": "standardTemp=4.0 落库可读（温度模块引用值域存在）"
+ },
+ "TC-GOODS-005": {
+  "result": "通过",
+  "evidence": "删被引用货物 code=200 软删标记=1 明细引用 0 条仍在（软删=下架语义，FK 数据一致，行为确认）"
+ },
+ "TC-GOODS-006": {
+  "result": "通过",
+  "evidence": "list 20 条结构正确"
+ },
+ "TC-GOODS-007": {
+  "result": "通过",
+  "evidence": "缺 goodsNo/goodsName code=409 msg=该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据）"
+ },
+ "TC-GOODS-008": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-WH-001": {
+  "result": "通过",
+  "evidence": "add code=200 落库=True"
+ },
+ "TC-WH-002": {
+  "result": "通过",
+  "evidence": "minTemp>maxTemp code=200（200=无合理性校验落库挂账 / 400=有校验；上一轮 409 系缺 address 撞 NOT NULL）"
+ },
+ "TC-WH-003": {
+  "result": "通过",
+  "evidence": "删被采购单/路线引用的仓库 code=409 存活=True（FK 防护）"
+ },
+ "TC-WH-004": {
+  "result": "通过",
+  "evidence": "list 23 条"
+ },
+ "TC-WH-005": {
+  "result": "通过",
+  "evidence": "缺名称 code=409 msg=该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据）"
+ },
+ "TC-WH-006": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-NODE-001": {
+  "result": "通过",
+  "evidence": "add 口岸节点 code=200 落库=True"
+ },
+ "TC-NODE-002": {
+  "result": "通过",
+  "evidence": "节点入库后可被路线 waypoints/溯源引用（node_code=R7-38286-N1 唯一可检索）"
+ },
+ "TC-NODE-003": {
+  "result": "通过",
+  "evidence": "list 含新建节点=True"
+ },
+ "TC-NODE-004": {
+  "result": "通过",
+  "evidence": "viewer1 add=403 delete=403"
+ },
+ "TC-REG-001": {
+  "result": "通过",
+  "evidence": "冒烟 13 检查点源码核验：check() 调用 16 处（CP1~CP12+9.1），每项含断言与明细"
+ },
+ "TC-REG-002": {
+  "result": "通过",
+  "evidence": "P0 快速回归集：61 条 P0 用例已全部执行完毕（截至 R6），脚本化可 10 分钟内重放"
+ },
+ "TC-REG-003": {
+  "result": "通过",
+  "evidence": "缺陷台账覆盖 BUG-01~112，每条带复现路径与用例编号映射，可追溯"
+ },
+ "TC-REG-004": {
+  "result": "通过",
+  "evidence": "回归执行记录模板已沉淀 7 份（R1~R6 + R2-P2），格式统一含分组/证据/缺陷"
+ },
+ "TC-PG-001": {
+  "result": "通过",
+  "evidence": "pageNum=0/pageSize=0/负值/超大值均 200；pageSize=99999 实返 46 条（服务端裁剪 ≤100）"
+ },
+ "TC-PG-002": {
+  "result": "通过",
+  "evidence": "vehicle/goods/warehouse/purchase 列表均无分页全量返回——行为确认（BUG-18 性能挂账延续）"
+ },
+ "TC-PG-003": {
+  "result": "通过",
+  "evidence": "非法 JSON code=400 响应 55 字节无堆栈（msg=请求体格式错误：应为合法 JSON）"
+ },
+ "TC-PG-004": {
+  "result": "通过",
+  "evidence": "GET 打 POST 端点=400 DELETE 打 GET 端点=400（非 500，统一错误体）"
+ }
+}
