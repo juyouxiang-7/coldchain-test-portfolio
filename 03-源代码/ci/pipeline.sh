@@ -30,12 +30,27 @@ DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-3306}"
 DB_USER="${DB_USER:-root}"
 
-MVN_HOME="${MVN_HOME:-D:\\tools\\maven\\apache-maven-3.9.16}"
-MVN="$MVN_HOME/bin/mvn"
-JAVA_BIN="${JAVA_BIN:-C:\\Program Files\\Java\\jdk1.8.0_261\\bin\\java.exe}"
-PY="${PY:-D:\\python\\python.exe}"
-MYSQL="${MYSQL:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe}"
-DUMP="${DUMP:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqldump.exe}"
+# 工具链：本机（Git Bash）用固定路径，Linux/macOS（含 GitHub Actions）走 PATH。
+# 云端与本地跑的是同一份脚本，差别只在下面这几行默认值。
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    MVN_HOME="${MVN_HOME:-D:\\tools\\maven\\apache-maven-3.9.16}"
+    MVN="$MVN_HOME/bin/mvn"
+    JAVA_BIN="${JAVA_BIN:-C:\\Program Files\\Java\\jdk1.8.0_261\\bin\\java.exe}"
+    PY="${PY:-D:\\python\\python.exe}"
+    MYSQL="${MYSQL:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe}"
+    DUMP="${DUMP:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqldump.exe}"
+    DEF_JAVA_HOME="C:\\Program Files\\Java\\jdk1.8.0_261"
+    ;;
+  *)
+    MVN="${MVN:-mvn}"
+    JAVA_BIN="${JAVA_BIN:-java}"
+    PY="${PY:-python3}"
+    MYSQL="${MYSQL:-mysql}"
+    DUMP="${DUMP:-mysqldump}"
+    DEF_JAVA_HOME=""
+    ;;
+esac
 # clone=从开发库现场复制基线（默认，保证用例数据一致）；fresh=只用建表脚本从零建（校验资产完整性）
 DB_INIT="${DB_INIT:-clone}"
 
@@ -79,9 +94,11 @@ trap stop_app EXIT
 # =============================================================================
 step "环境自检"
 # =============================================================================
-[ -x "$MVN" ]       || die "Maven 不存在: $MVN（用 MVN_HOME 覆盖）"
-[ -x "$PY" ]        || die "Python 不存在: $PY"
-[ -f "$MYSQL" ]     || die "mysql 客户端不存在: $MYSQL"
+have(){ [ -x "$1" ] || command -v "$1" >/dev/null 2>&1; }
+
+have "$MVN"          || die "Maven 不存在: $MVN（用 MVN_HOME 覆盖）"
+have "$PY"           || die "Python 不存在: $PY"
+have "$MYSQL"        || die "mysql 客户端不存在: $MYSQL"
 ok "Maven / Python / MySQL 客户端就位"
 
 # 口令：优先环境变量，其次本地覆盖文件（绝不写死在脚本里）
@@ -107,7 +124,9 @@ if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
 step "构建 + 单测 + 覆盖率"
 # =============================================================================
 cd "$ROOT" || die "进不了 $ROOT"
-export JAVA_HOME="${JAVA_HOME:-C:\\Program Files\\Java\\jdk1.8.0_261}"
+if [ -n "$DEF_JAVA_HOME" ]; then
+  export JAVA_HOME="${JAVA_HOME:-$DEF_JAVA_HOME}"
+fi
 # 工程路径含中文：Maven 主进程若不跑 UTF-8，jacoco 的 destfile 会被写成乱码路径
 # （日志里表现为 coldchain????\03-????），覆盖率文件直接落不下来
 export MAVEN_OPTS="${MAVEN_OPTS:--Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8}"
