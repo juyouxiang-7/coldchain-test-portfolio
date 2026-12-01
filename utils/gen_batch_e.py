@@ -7,6 +7,7 @@
   生命周期联动（批B/C 部分覆盖）/ CASCADE 与联动删除（需自建链）
 - 差异标注写入备注列，REL 编号保持与矩阵一一对应
 """
+import os
 import csv
 import pymysql
 from openpyxl import load_workbook
@@ -30,7 +31,7 @@ def q(cur, sql):
 
 def main():
     rows = list(csv.reader(open(CSV, encoding="utf-8-sig")))[1:]
-    conn = pymysql.connect(host="localhost", user="root", password="REDACTED",
+    conn = pymysql.connect(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""),
                            database="transport_db", charset="utf8mb4")
     cur = conn.cursor()
 
@@ -91,7 +92,7 @@ def main():
         "vehicle.driver_id": ("/vehicle/add",
             '{"plateNo":"E-VH-%s","vehicleType":"冷藏车","maxLoad":10,"tempMin":-18,"tempMax":8,"driverId":%d}' % (RUN, NOID)),
         "sys_user.role_id": ("/user/add",
-            '{"username":"E-U-%s","password":"x123456","realName":"E测用户","roleId":%d,"status":1}' % (RUN, NOID)),
+            '{"username":"E-U-%s","password":"Abc12345@","realName":"E测用户","roleId":%d,"status":1}' % (RUN, NOID)),
     }
 
     # 子表.列 → 删除端点（父 id 动态实查）

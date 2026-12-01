@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""将 docs/test-cases.xlsx 转换为 jkzdh 列格式，分四个批次 Sheet：
+"""将 03-测试用例/用例库_654条.xlsx 转换为 jkzdh 列格式，分四个批次 Sheet：
 
 批A_权限与会话   已跑通 24 条（从旧文件原样搬运）
 批B_行为确认     ⚠️ 点中可 API 实证的行 + 已由模拟器实证的标注行（is_true=False）
@@ -60,10 +60,10 @@ def batch_a():
         rows.append(row(True,'TC-PERM-%03d' % i,'权限矩阵','viewer 遍历写端点',
             'viewer1 调 POST /%s 应 403' % ep,'POST','/'+ep,'viewer','$.code',403,
             json_body='{}',prio='P0',note='TP-PERM-%03d' % i))
-    rows.append(row(True,'TC-PERM-015','权限矩阵','viewer 遍历管理端点','viewer1 调 POST /user/add 应 403','POST','/user/add','viewer','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='permuser001',pwd='Abc12345'),prio='P0',note='TP-PERM-015'))
+    rows.append(row(True,'TC-PERM-015','权限矩阵','viewer 遍历管理端点','viewer1 调 POST /user/add 应 403','POST','/user/add','viewer','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='permuser001',pwd='Abc12345@'),prio='P0',note='TP-PERM-015'))
     rows.append(row(True,'TC-PERM-016','权限矩阵','viewer 遍历管理端点','viewer1 调 POST /role/add 应 403','POST','/role/add','viewer','$.code',403,json_body='{"roleName":"x","roleCode":"X1"}',prio='P0',note='TP-PERM-015'))
     rows.append(row(True,'TC-PERM-017','权限矩阵','dispatcher 放行验证','dispatcher1 建任务应 200（V2 生效）','POST','/task/add','dispatcher','$.code',200,json_body=PAYLOAD['/task/add'] % dict(tag='PERM测试',status=0),prio='P0',note='TP-PERM-016；执行后清理 PERM测试 任务'))
-    rows.append(row(True,'TC-PERM-018','权限矩阵','dispatcher 越权管理端点','dispatcher1 调 /user/add 应 403','POST','/user/add','dispatcher','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='permuser002',pwd='Abc12345'),prio='P0',note='TP-PERM-020'))
+    rows.append(row(True,'TC-PERM-018','权限矩阵','dispatcher 越权管理端点','dispatcher1 调 /user/add 应 403','POST','/user/add','dispatcher','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='permuser002',pwd='Abc12345@'),prio='P0',note='TP-PERM-020'))
     rows.append(row(True,'TC-PERM-019','权限矩阵','未登录写端点','未登录 POST /task/add 应 401','POST','/task/add','','$.code',401,json_body=PAYLOAD['/task/add'] % dict(tag='批A',status=0),prio='P0',note='TP-PERM-019'))
     rows.append(row(True,'TC-AUTH-008a','登录会话','登出接口','POST /api/logout 成功','POST','/api/logout','admin','$.code',200,prio='P0',note='TP-AUTH-008'))
     rows.append(row(True,'TC-AUTH-008b','登录会话','登出后旧会话失效','登出后携旧 Cookie 应 401','GET','/task/list','admin','$.code',401,prio='P0',note='TP-AUTH-008；驱动层 401 自动重置会话'))
@@ -99,14 +99,14 @@ def batch_b():
     r.append(row(True,'TC-TRACE-006','物流溯源','参数校验','taskNo 为空应拒','GET','/trace/query?taskNo=','admin','$.code',400,prio='P2',note='⚠️行为确认'))
     r.append(row(True,'TC-TRACE-007','物流溯源','参数校验','taskNo 不存在','GET','/trace/query?taskNo=TK-NO-SUCH','admin','$.code',400,prio='P2',note='实际契约：code=400 未找到该任务（已按实测修正预期）'))
     r.append(row(False,'TC-TRACE-008','物流溯源','参数校验','taskNo 前后空格 trim','GET','/trace/query?taskNo=%20TK-20260520-001','admin','$.code',200,prio='P2',note='缺口挂账：服务端未 trim'))
-    r.append(row(True,'TC-AUTH-004','登录会话','注册','注册成功默认只读角色','POST','/api/register','','$.code',200,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345","realName":"批测用户"}',prio='P1',note='⚠️行为确认：默认 roleId=3'))
-    r.append(row(True,'TC-AUTH-005','登录会话','注册','重复用户名注册应拒','POST','/api/register','','$.code',409,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345","realName":"批测用户2"}',prio='P1',note='⚠️行为确认：当前可能 500 或 200'))
+    r.append(row(True,'TC-AUTH-004','登录会话','注册','注册成功默认只读角色','POST','/api/register','','$.code',200,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345@","realName":"批测用户"}',prio='P1',note='⚠️行为确认：默认 roleId=3'))
+    r.append(row(True,'TC-AUTH-005','登录会话','注册','重复用户名注册应拒','POST','/api/register','','$.code',409,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345@","realName":"批测用户2"}',prio='P1',note='⚠️行为确认：当前可能 500 或 200'))
     r.append(row(True,'TC-AUTH-006','登录会话','注册','密码<6 位应拒','POST','/api/register','','$.code',400,json_body='{"username":"batchuser02","password":"123","realName":"批测用户"}',prio='P1',note='TP-AUTH-006'))
-    r.append(row(True,'TC-AUTH-007','登录会话','注册','注册后直接登录','POST','/api/login','','$.code',200,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345"}',prio='P1',note='TP-AUTH-007'))
+    r.append(row(True,'TC-AUTH-007','登录会话','注册','注册后直接登录','POST','/api/login','','$.code',200,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345@"}',prio='P1',note='TP-AUTH-007'))
     r.append(row(True,'TC-AUTH-014','登录会话','安全','SQL 注入探测','POST','/api/login','','$.code',401,json_body='{"username":"admin\' or 1=1 --","password":"x"}',prio='P1',note='TP-AUTH-014'))
     r.append(row(False,'TC-AUTH-015','登录会话','参数校验','空用户名应拒','POST','/api/login','','$.code',400,json_body='{"username":"","password":"123456"}',prio='P1',note='⚠️行为确认：可能 401/500'))
     r.append(row(True,'TC-USER-011','用户管理','查询','list 全量返回(无分页)','GET','/user/list','admin','$.code',200,prio='P2',note='⚠️行为确认：无分页挂账 BUG-18'))
-    r.append(row(True,'TC-USER-014','用户管理','参数校验','phone 非法格式行为','POST','/user/add','admin','$.code',200,json_body='{"username":"batchuser03_{{RUN_ID}}","password":"x123456","realName":"批测","phone":"not-a-phone","roleId":3,"status":1}',prio='P2',note='⚠️行为确认：无格式校验——缺口'))
+    r.append(row(True,'TC-USER-014','用户管理','参数校验','phone 非法格式行为','POST','/user/add','admin','$.code',200,json_body='{"username":"batchuser03_{{RUN_ID}}","password":"Abc12345@","realName":"批测","phone":"not-a-phone","roleId":3,"status":1}',prio='P2',note='⚠️行为确认：无格式校验——缺口'))
     r.append(row(True,'TC-ROLE-004','角色管理','查询','角色列表','GET','/role/list','admin','$.code',200,prio='P2',note='TP-ROLE-004'))
     r.append(row(True,'TC-ROLE-005','角色管理','越权','viewer 写角色应拒','POST','/role/add','viewer','$.code',403,json_body='{"roleName":"x","roleCode":"X1"}',prio='P1',note='TP-ROLE-005'))
     r.append(row(True,'TC-PRM-001','权限管理','查询','权限列表含 biz:write','GET','/permission/list','admin','$.code',200,prio='P2',note='TP-PRM-001；biz:write 人工核对'))
@@ -229,10 +229,10 @@ def batch_d():
     r.append(row(True,'TC-STAT-001','统计看板','数值','statAll 可达','GET','/stat/all','admin','$.code',200,prio='P2',note='TP-STAT-001；数值一致性人工核对'))
     r.append(row(True,'TC-STAT-006','统计看板','数值','orderTrend 结构','GET','/stat/orderTrend','admin','$.code',200,prio='P2',note='TP-STAT-006；等长人工核对'))
     r.append(row(True,'TC-STAT-024','统计看板','数值','dashboard 可达','GET','/stat/dashboard','admin','$.code',200,prio='P2',note='TP-STAT-024'))
-    r.append(row(True,'TC-USER-001','用户管理','CRUD链','新增批测用户','POST','/user/add','admin','$.code',200,json_body=PAYLOAD['/user/add'] % dict(uname='batchuser10_{{RUN_ID}}',pwd='Abc12345'),prio='P2',note='TP-USER-001'))
-    r.append(row(True,'TC-USER-002','用户管理','CRUD链','重复用户名应拒','POST','/user/add','admin','$.code',409,json_body=PAYLOAD['/user/add'] % dict(uname='batchuser10_{{RUN_ID}}',pwd='Abc12345'),prio='P1',note='TP-USER-002'))
+    r.append(row(True,'TC-USER-001','用户管理','CRUD链','新增批测用户','POST','/user/add','admin','$.code',200,json_body=PAYLOAD['/user/add'] % dict(uname='batchuser10_{{RUN_ID}}',pwd='Abc12345@'),prio='P2',note='TP-USER-001'))
+    r.append(row(True,'TC-USER-002','用户管理','CRUD链','重复用户名应拒','POST','/user/add','admin','$.code',409,json_body=PAYLOAD['/user/add'] % dict(uname='batchuser10_{{RUN_ID}}',pwd='Abc12345@'),prio='P1',note='TP-USER-002'))
     r.append(row(True,'TC-USER-010','用户管理','CRUD链','update 缺 id 应 400','PUT','/user/update','admin','$.code',400,json_body='{"realName":"x"}',prio='P1',note='TP-USER-010（NPE 修复回归）'))
-    r.append(row(True,'TC-USER-012','用户管理','越权','viewer 增删改应拒','POST','/user/add','viewer','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='batchuserX',pwd='Abc12345'),prio='P1',note='TP-USER-012'))
+    r.append(row(True,'TC-USER-012','用户管理','越权','viewer 增删改应拒','POST','/user/add','viewer','$.code',403,json_body=PAYLOAD['/user/add'] % dict(uname='batchuserX',pwd='Abc12345@'),prio='P1',note='TP-USER-012'))
     return r
 
 

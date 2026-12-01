@@ -18,9 +18,10 @@ USERS = {
     "viewer":     {"username": "viewer1",     "password": "123456"},
 }
 
-# 本地 MySQL（transport_db）
-DB_HOST = "localhost"
-DB_PORT = 3306
-DB_USER = "root"
-DB_PASSWORD = "REDACTED"
-DB_NAME = "transport_db"
+# 本地 MySQL（默认 transport_db）。CI 用环境变量指向隔离库 transport_ci，
+# 库口令一律环境变量注入，仓库内不留明文。
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_USER = os.getenv("DB_USER", "root")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+DB_NAME = os.getenv("DB_NAME", "transport_db")

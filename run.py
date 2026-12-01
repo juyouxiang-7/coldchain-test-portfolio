@@ -2,28 +2,30 @@
 # -*- coding: utf-8 -*-
 """接口自动化统一入口。
 
-不改动任何现有文件，只负责：体检 -> 跑用例 -> 汇总。
+职责：体检 -> 跑用例 -> 汇总 ->（可选）出报告 ->（可选）清理测试数据。
 解释器只用 D:\\python\\python.exe（本机唯一装齐依赖的那个），缺包直接报，不自动切换。
 
 常用：
-    D:\\python\\python.exe run.py          跑默认批次（config.WORKSHEET，默认 批D_全量API）
-    python run.py --sheet all             五个批次依次全跑，出汇总表
-    python run.py --sheets                列出全部批次及条数
-    python run.py --sheet 批A_权限与会话    指定批次
-    python run.py --case TC-TEMP-009      只跑匹配的用例（pytest -k）
-    python run.py --check                 只体检，不跑用例
-    python run.py --suite all             主用例 + H5 专项 + 行为确认
-    python run.py --cleanup               跑完自动清理测试遗留数据（删前备份 JSON）
-    python run.py --suite none --cleanup-dry   只看清理范围，不删
-    python run.py --suite h5              只跑 H5 多角色（脚本模式）
-    python run.py --suite confirm         只跑行为确认（脚本模式）
+    python run.py                          跑默认批次（config.WORKSHEET，默认 批D_全量API）
+    python run.py --sheet all              五个批次依次全跑，出汇总表
+    python run.py --sheets                 列出全部批次及条数
+    python run.py --sheet 批A_权限与会话     指定批次
+    python run.py --case TC-AUTH-001       只跑匹配的用例（pytest -k）
+    python run.py --check                  只体检，不跑用例
+    python run.py --suite all              主用例 + H5 专项 + 行为确认
+    python run.py --suite h5               只跑 H5 多角色（脚本模式）
+    python run.py --suite confirm          只跑行为确认（脚本模式）
+    python run.py --report                 出全套报告（allure + junit + summary.json + md）
+    python run.py --sheet all --report --cleanup   跑完出报告并清库
+    python run.py --suite none --cleanup-dry       只预览清理范围，不删
     python run.py --base-url http://127.0.0.1:8084
-    python run.py --fail-fast             首个失败即停
+    python run.py --fail-fast              首个失败即停
     python run.py --junitxml report/junit.xml
 
-退出码：0 全通过；1 有用例失败/体检不过；2 环境不满足（缺依赖/缺数据）。
+退出码：0 全通过；1 有用例失败/体检不过/清理失败；2 环境不满足（缺依赖/缺数据）。
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -190,29 +192,52 @@ def preflight(base_url, sheet, info):
 
 
 def _parse_junit(path):
-    """返回 (总数, 通过, 失败, 跳过, 错误, 失败用例名列表)。"""
+    """解析 junit，返回 dict：total/passed/failed/skipped/errors/cases[]。"""
     import xml.etree.ElementTree as ET
-    root = ET.parse(path).getroot()
+    out = {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
+           "duration": 0.0, "cases": []}
+    try:
+        root = ET.parse(path).getroot()
+    except Exception:
+        return out
     suite = root if root.tag == "testsuite" else root.find("testsuite")
     if suite is None:
-        return 0, 0, 0, 0, 0, []
-    total = int(suite.get("tests", 0))
-    fail = int(suite.get("failures", 0))
-    err = int(suite.get("errors", 0))
-    skip = int(suite.get("skipped", 0))
-    passed = total - fail - err - skip
-    ids = [tc.get("name") for tc in suite.iter("testcase")
-           if tc.find("failure") is not None or tc.find("error") is not None]
-    return total, passed, fail, skip, err, ids
+        return out
+    out["total"] = int(suite.get("tests", 0))
+    out["failed"] = int(suite.get("failures", 0))
+    out["errors"] = int(suite.get("errors", 0))
+    out["skipped"] = int(suite.get("skipped", 0))
+    out["duration"] = float(suite.get("time", 0) or 0)
+    out["passed"] = out["total"] - out["failed"] - out["errors"] - out["skipped"]
+    for tc in suite.iter("testcase"):
+        # 不能用 `tc.find("failure") or tc.find("error")`：<failure> 无子元素，len()==0，
+        # Element 布尔值为 False，or 会短路成 None，失败用例会被误记成 passed。
+        node = tc.find("failure")
+        if node is None:
+            node = tc.find("error")
+        status = "passed"
+        if node is not None:
+            status = "failed" if tc.find("failure") is not None else "error"
+        elif tc.find("skipped") is not None:
+            status = "skipped"
+        msg = ""
+        if node is not None:
+            raw = (node.get("message") or node.text or "").strip()
+            msg = raw.splitlines()[0][:300] if raw else ""
+        out["cases"].append({"name": tc.get("name"), "classname": tc.get("classname"),
+                             "status": status, "message": msg, "time": tc.get("time")})
+    return out
 
 
-def run_sheet(sheet, case, base_url, fail_fast, junit_out=None):
-    """跑一个批次（子进程）。返回 (rc, 用时, (总数, 通过, 失败, 跳过, 错误, 失败名))。"""
+def run_sheet(sheet, case, base_url, fail_fast, junit_out=None, allure_dir=None):
+    """跑一个批次（子进程）。返回 dict（含 rc / cost / 统计 / 用例明细）。"""
     tmpdir = tempfile.mkdtemp(prefix="cc_run_")
     xml = os.path.join(tmpdir, "junit.xml")
     args = ["-q", "--no-header", "-p", "no:cacheprovider",
-            "-W", "ignore::pytest.PytestConfigWarning",   # pytest.ini 里 python_methods 不是合法项
             "testcases/test_cases.py", "--junitxml", xml]
+    if allure_dir:
+        os.makedirs(allure_dir, exist_ok=True)
+        args += ["--alluredir", allure_dir]
     if case:
         args += ["-k", case]
     if fail_fast:
@@ -232,7 +257,8 @@ def run_sheet(sheet, case, base_url, fail_fast, junit_out=None):
     r = subprocess.run([sys.executable, "-c", _WRAPPER] + args, cwd=ROOT, env=env)
     cost = time.time() - t0
 
-    stats = _parse_junit(xml) if os.path.exists(xml) else (0, 0, 0, 0, 0, [])
+    stats = _parse_junit(xml) if os.path.exists(xml) else _parse_junit("")
+    stats.update({"sheet": sheet, "rc": r.returncode, "cost": cost})
     if junit_out:
         os.makedirs(os.path.dirname(os.path.abspath(junit_out)) or ROOT, exist_ok=True)
         try:
@@ -240,12 +266,12 @@ def run_sheet(sheet, case, base_url, fail_fast, junit_out=None):
         except Exception as e:
             _out("[WARN] junit 导出失败: %s" % e)
     shutil.rmtree(tmpdir, ignore_errors=True)
-    return r.returncode, cost, stats
+    return stats
 
 
-def run_api(sheets, case, base_url, fail_fast, junitxml):
-    """跑一个或多个批次；多批次时出汇总表。"""
-    rows = []
+def run_api(sheets, case, base_url, fail_fast, junitxml, allure_dir=None):
+    """跑一个或多个批次；多批次时出汇总表。返回 (rc, 每个批次的统计)。"""
+    results = []
     rc = 0
     for sheet in sheets:
         jp = None
@@ -255,48 +281,266 @@ def run_api(sheets, case, base_url, fail_fast, junitxml):
             else:
                 base, ext = os.path.splitext(os.path.join(ROOT, junitxml))
                 jp = "%s.%s%s" % (base, sheet, ext or ".xml")
-        r, cost, (total, passed, fail, skip, err, ids) = run_sheet(
-            sheet, case, base_url, fail_fast, jp)
-        if r not in (0, 5):
+        st = run_sheet(sheet, case, base_url, fail_fast, jp, allure_dir)
+        if st["rc"] not in (0, 5):
             rc = 1
-        if r == 5 and total == 0:
+        if st["rc"] == 5 and st["total"] == 0:
             _out("   [WARN] 没有用例匹配过滤条件（-k %s）" % (case or "-"))
-        rows.append((sheet, total, passed, fail, skip, err, cost))
+        results.append(st)
+
         if len(sheets) == 1:
             _out("")
             _rule("汇总")
             _out("通过 %d / 失败 %d / 跳过 %d / 错误 %d    用时 %.1fs"
-                 % (passed, fail, skip, err, cost))
-            for nid in ids[:15]:
-                _out("  FAILED %s" % nid)
-            if len(ids) > 15:
-                _out("  ... 另有 %d 条，见上方 pytest 输出" % (len(ids) - 15))
-            if fail or err:
+                 % (st["passed"], st["failed"], st["skipped"], st["errors"], st["cost"]))
+            bad = [c for c in st["cases"] if c["status"] in ("failed", "error")]
+            for c in bad[:15]:
+                _out("  FAILED %s" % c["name"])
+            if len(bad) > 15:
+                _out("  ... 另有 %d 条，见上方 pytest 输出" % (len(bad) - 15))
+            if st["failed"] or st["errors"]:
                 rc = 1
+        else:
+            _out("   -> 通过 %d / 失败 %d / 跳过 %d / 错误 %d，%.1fs"
+                 % (st["passed"], st["failed"], st["skipped"], st["errors"], st["cost"]))
 
     if len(sheets) > 1:
         _rule("汇总")
         _out("%-22s %5s %5s %5s %5s %5s %8s" % ("批次", "条数", "通过", "失败", "跳过", "错误", "用时"))
         _out("-" * 64)
-        for sheet, total, passed, fail, skip, err, cost in rows:
+        for st in results:
             _out("%-22s %5d %5d %5d %5d %5d %7.1fs"
-                 % (sheet, total, passed, fail, skip, err, cost))
+                 % (st["sheet"], st["total"], st["passed"], st["failed"],
+                    st["skipped"], st["errors"], st["cost"]))
         _out("-" * 64)
         _out("%-22s %5d %5d %5d %5d %5d %7.1fs" % (
             "合计",
-            sum(r[1] for r in rows), sum(r[2] for r in rows), sum(r[3] for r in rows),
-            sum(r[4] for r in rows), sum(r[5] for r in rows), sum(r[6] for r in rows)))
-    return rc
+            sum(s["total"] for s in results), sum(s["passed"] for s in results),
+            sum(s["failed"] for s in results), sum(s["skipped"] for s in results),
+            sum(s["errors"] for s in results), sum(s["cost"] for s in results)))
+    return rc, results
 
 
 def run_script(script):
-    """H5 专项 / 行为确认 是脚本式（没有 test_ 函数），直接当脚本执行。"""
+    """H5 专项 / 行为确认 是脚本式（没有 test_ 函数），直接当脚本执行并统计结果标记。"""
     path = os.path.join(ROOT, "testcases", script)
     _rule("执行 %s" % script)
     t0 = time.time()
-    r = subprocess.run([sys.executable, path], cwd=ROOT)
-    _out("== %s 结束，退出码 %d，用时 %.1fs" % (script, r.returncode, time.time() - t0))
-    return 0 if r.returncode == 0 else 1
+    r = subprocess.run([sys.executable, path], cwd=ROOT, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    cost = time.time() - t0
+    out = (r.stdout or "") + (r.stderr or "")
+    print(out, end="", flush=True)
+    _out("== %s 结束，退出码 %d，用时 %.1fs" % (script, r.returncode, cost))
+
+    def cnt(tag):
+        return sum(1 for line in out.splitlines() if line.lstrip().startswith(tag))
+
+    return {"sheet": script, "rc": r.returncode, "cost": cost,
+            "total": cnt("[PASS]") + cnt("[FAIL]") + cnt("[QUALIFY]"),
+            "passed": cnt("[PASS]"), "failed": cnt("[FAIL]"),
+            "skipped": cnt("[QUALIFY]"), "errors": 0, "cases": []}
+
+
+# ---------------------------------------------------------------- 报告产物
+ALLURE_BATS = [r"D:\allure\bin\allure.bat", r"C:\allure\bin\allure.bat"]
+
+
+def _allure_exe():
+    exe = shutil.which("allure")
+    if exe:
+        return exe
+    for p in ALLURE_BATS:
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def _allure_generate(results_dir, report_dir):
+    """allure generate：把 allure-results 变成可离线双击打开的静态 HTML。"""
+    if not os.path.isdir(results_dir) or not os.listdir(results_dir):
+        _out("[WARN] allure-results 为空，跳过 HTML 生成")
+        return None
+    exe = _allure_exe()
+    if not exe:
+        _out("[WARN] 找不到 allure 命令行，HTML 未生成；allure-results 已保留，可手工 generate")
+        return None
+    cmd = [exe, "generate", results_dir, "-o", report_dir, "--clean"]
+    if exe.lower().endswith((".bat", ".cmd")):
+        cmd = ["cmd", "/c"] + cmd
+    _out("生成 allure 离线报告: %s" % report_dir)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        _out("[WARN] allure generate 失败: %s" % (r.stderr or r.stdout or "")[:200])
+        return None
+    _out("离线报告入口: %s" % os.path.join(report_dir, "index.html"))
+    return report_dir
+
+
+def _cmd_version(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
+        txt = (r.stdout or "") + (r.stderr or "")
+        return txt.strip().splitlines()[-1][:40] if txt.strip() else "?"
+    except Exception:
+        return "?"
+
+
+def _db_info():
+    try:
+        from config.config import DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+        import pymysql
+        conn = pymysql.connect(host=DB_HOST, port=DB_PORT, user=DB_USER,
+                               password=DB_PASSWORD, database=DB_NAME, charset="utf8mb4")
+        try:
+            with conn.cursor() as cur:
+                cur.execute("select version()")
+                ver = cur.fetchone()[0]
+                cur.execute("select count(*) from information_schema.tables "
+                            "where table_schema=%s", (DB_NAME,))
+                n = cur.fetchone()[0]
+            return "%s / %s / %d 张表" % (DB_NAME, ver, n)
+        finally:
+            conn.close()
+    except Exception as e:
+        return "不可用（%s）" % str(e)[:60]
+
+
+def _git_info():
+    try:
+        head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
+                              capture_output=True, text=True, timeout=15).stdout.strip()
+        dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
+                               capture_output=True, text=True, timeout=15).stdout.strip()
+        if not head:
+            return "未纳入 git"
+        return "%s（未提交 %d 个文件）" % (head, len(dirty.splitlines())) if dirty else head
+    except Exception:
+        return "未纳入 git"
+
+
+def _env_snapshot(base_url):
+    import platform
+    import pytest
+    exe = _allure_exe()
+    return {
+        "执行时间": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "解释器": "%s (%s)" % (sys.version.split()[0], sys.executable),
+        "操作系统": platform.platform(),
+        "pytest": pytest.__version__,
+        "allure": _cmd_version(["cmd", "/c", exe, "--version"]) if exe else "未安装",
+        "应用基址": base_url,
+        "数据库": _db_info(),
+        "代码版本": _git_info(),
+        "工作目录": ROOT,
+    }
+
+
+def _rate(passed, total):
+    return "%.1f%%" % (passed * 100.0 / total) if total else "-"
+
+
+def _write_report(out_md, out_json, title, env, results, notes=None):
+    """生成 Markdown 报告 + 机器可读 summary.json。"""
+    totals = {k: sum(r.get(k, 0) for r in results)
+              for k in ("total", "passed", "failed", "skipped", "errors")}
+    totals["cost"] = sum(r.get("cost", 0) for r in results)
+    lines = []
+    a = lines.append
+
+    a("# %s" % title)
+    a("")
+    a("> 生成时间：%s　|　通过率：%s　|　总耗时：%.1fs"
+      % (env["执行时间"], _rate(totals["passed"], totals["total"]), totals["cost"]))
+    a("")
+
+    a("## 一、环境快照")
+    a("")
+    a("| 项 | 值 |")
+    a("|---|---|")
+    for k, v in env.items():
+        a("| %s | %s |" % (k, v))
+    a("")
+
+    a("## 二、执行概要")
+    a("")
+    a("| 指标 | 数值 |")
+    a("|---|---|")
+    a("| 执行用例 | %d 条 |" % totals["total"])
+    a("| 通过 | %d 条 |" % totals["passed"])
+    a("| 失败 | %d 条 |" % totals["failed"])
+    a("| 错误 | %d 条 |" % totals["errors"])
+    a("| 跳过/观察 | %d 条 |" % totals["skipped"])
+    a("| 通过率 | %s |" % _rate(totals["passed"], totals["total"]))
+    a("| 总耗时 | %.1f 秒 |" % totals["cost"])
+    a("")
+
+    a("## 三、测试范围")
+    a("")
+    a("| 批次/套件 | 条数 | 说明 |")
+    a("|---|---|---|")
+    for r in results:
+        a("| %s | %d | %s |" % (r["sheet"], r["total"], _range_note(r["sheet"])))
+    a("")
+
+    a("## 四、结果表")
+    a("")
+    a("| 批次/套件 | 条数 | 通过 | 失败 | 跳过 | 错误 | 通过率 | 耗时 |")
+    a("|---|---|---|---|---|---|---|---|")
+    for r in results:
+        a("| %s | %d | %d | %d | %d | %d | %s | %.1fs |"
+          % (r["sheet"], r["total"], r["passed"], r["failed"], r["skipped"],
+             r["errors"], _rate(r["passed"], r["total"]), r["cost"]))
+    a("| **合计** | **%d** | **%d** | **%d** | **%d** | **%d** | **%s** | **%.1fs** |"
+      % (totals["total"], totals["passed"], totals["failed"], totals["skipped"],
+         totals["errors"], _rate(totals["passed"], totals["total"]), totals["cost"]))
+    a("")
+
+    a("## 五、失败明细")
+    a("")
+    bad = [(r["sheet"], c) for r in results for c in r.get("cases", [])
+           if c.get("status") in ("failed", "error")]
+    if not bad:
+        a("无失败用例。")
+    else:
+        a("| 批次 | 用例 | 状态 | 断言/异常摘要 |")
+        a("|---|---|---|---|")
+        for sheet, c in bad:
+            msg = (c.get("message") or "").replace("|", "\\|")[:200]
+            a("| %s | %s | %s | %s |" % (sheet, c.get("name"), c.get("status"), msg or "-"))
+    a("")
+    if notes:
+        a("## 六、结论与风险")
+        a("")
+        for n in notes:
+            a("- %s" % n)
+        a("")
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_md)) or ROOT, exist_ok=True)
+    with open(out_md, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(lines))
+
+    payload = {"generated_at": env["执行时间"], "env": env,
+               "totals": totals,
+               "results": [{k: v for k, v in r.items() if k != "cases"} for r in results],
+               "failures": [{"sheet": s, "case": c} for s, c in bad]}
+    with open(out_json, "w", encoding="utf-8", newline="") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return out_md, out_json
+
+
+def _range_note(sheet):
+    table = {
+        "批A_权限与会话": "登录/未登录拒绝/角色越权/会话失效",
+        "批B_行为确认": "行为定性确认（无法稳定断言的观察项）",
+        "批C_P0场景": "P0 主流程场景",
+        "批D_全量API": "全量接口回归（默认批次）",
+        "批E_REL矩阵": "数据关联完整性矩阵（外键+逻辑关联）",
+        "test_h5_multirole.py": "H5 多角色专项（脚本模式）",
+        "test_behavior_confirm.py": "行为确认专项（脚本模式）",
+    }
+    return table.get(sheet, "-")
 
 
 # 清理脚本只认「测试前缀」，正式数据有保护名单，删前自动备份 JSON。
@@ -347,6 +591,10 @@ def main():
     ap.add_argument("--check", action="store_true", help="只体检")
     ap.add_argument("--fail-fast", action="store_true", help="首个失败即停")
     ap.add_argument("--junitxml", default=None, help="导出 JUnit XML（多批次时按批次加后缀）")
+    ap.add_argument("--report", action="store_true",
+                    help="生成全套报告：allure-results + allure 离线 HTML + junit + summary.json + md")
+    ap.add_argument("--allure-dir", default=None, help="allure 原始结果目录（默认 report/allure-results）")
+    ap.add_argument("--md", default=None, help="Markdown 报告输出路径（配合 --report 有默认值）")
     ap.add_argument("--cleanup", action="store_true", help="跑完清理测试遗留数据（删前自动备份）")
     ap.add_argument("--cleanup-dry", action="store_true",
                     help="只预览清理范围，不删；可单独用：--suite none --cleanup-dry")
@@ -373,6 +621,15 @@ def main():
     _out("解释器: %s" % sys.executable)
     _out("目录  : %s" % ROOT)
 
+    # 只清理（--suite none + --cleanup）：应用可能已经崩了，跳过体检直接清库
+    only_cleanup = (args.cleanup or args.cleanup_dry) and args.suite == "none" and not (
+        args.check or args.report or args.case or args.fail_fast or args.md)
+    if only_cleanup:
+        rc = run_cleanup(dry=args.cleanup_dry and not args.cleanup)
+        _rule()
+        _out("总结果：%s" % ("清理完成" if rc == 0 else "清理失败，见上方报错"))
+        return 0 if rc == 0 else 1
+
     ok = preflight(base_url, sheet if args.suite in ("api", "all") else None, info)
     if args.check:
         return 0 if ok else 1
@@ -380,18 +637,57 @@ def main():
         _out("体检未通过，已中止。要跳过硬跑：先修环境。")
         return 1
 
+    # ---- 报告产物路径：--report 一次性铺好，也可单独覆盖
+    out_dir = os.path.join(ROOT, "report")
+    allure_dir = args.allure_dir
+    md_path = args.md
+    json_path = None
+    if args.report:
+        os.makedirs(out_dir, exist_ok=True)
+        allure_dir = allure_dir or os.path.join(out_dir, "allure-results")
+        if not args.junitxml:
+            args.junitxml = os.path.join("report", "api_all.xml")
+        md_path = md_path or os.path.join(out_dir, "接口自动化执行报告_%s.md" % time.strftime("%Y%m%d_%H%M"))
+        json_path = os.path.join(out_dir, "summary.json")
+    elif allure_dir:
+        os.makedirs(allure_dir, exist_ok=True)
+
     rc = 0
+    results = []
     if args.suite in ("api", "all"):
         sheets = list(info.keys()) if want_all else [sheet]
         if want_all and info is None:
             return 2
-        rc |= run_api(sheets, args.case, base_url, args.fail_fast, args.junitxml)
+        r, results = run_api(sheets, args.case, base_url, args.fail_fast, args.junitxml, allure_dir)
+        rc |= r
     if args.suite in ("h5", "all"):
-        rc |= run_script("test_h5_multirole.py")
+        st = run_script("test_h5_multirole.py")
+        results.append(st)
+        rc |= 0 if st["rc"] == 0 else 1
     if args.suite in ("confirm", "all"):
-        rc |= run_script("test_behavior_confirm.py")
+        st = run_script("test_behavior_confirm.py")
+        results.append(st)
+        rc |= 0 if st["rc"] == 0 else 1
     if args.cleanup or args.cleanup_dry:
         rc |= run_cleanup(dry=args.cleanup_dry and not args.cleanup)
+
+    if (args.report or md_path) and results:
+        env = _env_snapshot(base_url)
+        md_path = md_path or os.path.join(out_dir, "接口自动化执行报告_%s.md" % time.strftime("%Y%m%d_%H%M"))
+        json_path = json_path or os.path.splitext(md_path)[0] + ".json"
+        notes = [
+            "本次结果为 %s 实跑产出，未引用历史数据。" % env["执行时间"],
+            "失败用例按「产品缺陷 / 用例问题 / 环境问题」归类后再决定是否修，报告不修改断言。",
+            "接口层用例含 SQL 断言，数据库不可用时相关用例必然失败，属环境问题。",
+        ]
+        md, js = _write_report(md_path, json_path, "接口自动化测试执行报告", env, results, notes)
+        _rule("报告产物")
+        _out("Markdown     : %s" % md)
+        _out("汇总 JSON    : %s" % js)
+        if args.report:
+            _out("allure 原始  : %s" % allure_dir)
+            _out("junit XML    : %s" % os.path.join(ROOT, args.junitxml))
+            _allure_generate(allure_dir, os.path.join(out_dir, "allure-report"))
 
     _rule()
     _out("总结果：%s" % ("全部通过" if rc == 0 else "有失败，见上方明细"))

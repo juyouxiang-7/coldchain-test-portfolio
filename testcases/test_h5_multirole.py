@@ -4,13 +4,14 @@
 执行方式：接口自动化（requests.Session 角色会话），数据自建自清。
 产出：逐条 PASS/FAIL/QUALIFY（行为确认）清单 + 汇总。
 """
+import os
 import time
 
 import pymysql
 import requests
 
 BASE = "http://localhost:8084"
-DB = dict(host="localhost", user="root", password="REDACTED", database="transport_db", autocommit=True)
+DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database="transport_db", autocommit=True)
 results = []
 
 

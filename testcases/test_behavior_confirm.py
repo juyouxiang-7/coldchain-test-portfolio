@@ -1,23 +1,27 @@
 # -*- coding: utf-8 -*-
 """
 行为确认类定性 · 自动执行脚本（36 条中待执行的 27 条 + E 组抄录）
-对应底稿：docs/行为确认定性工作底稿.md
+对应底稿：04-公开版/04-用例执行/行为确认工作底稿.md
 判定口径（与底稿一致）：
   ✅ 符合预期   = 该拒的拒了（400 且 msg 说人话）
   ⚠️ 缺口       = 该拒没拒(200)/500 不友好 —— 功能没做，算缺口不算 bug
   ❌ 缺陷       = 200 且脏数据入库 / NaN / XSS 执行
 数据纪律：
   - 每组前快照 max(id)，组后按 id>snap 精确清理（只删本脚本插入的）
-  - pymysql 必须 autocommit=True（REPEATABLE READ 快照会读到旧值，2026-11-18 教训）
-运行：D:/py_all_project/jkzdh/.venv/Scripts/python.exe testcases/test_behavior_confirm.py
+  - pymysql 必须 autocommit=True（REPEATABLE READ 快照会读到旧值）
+运行：D:\\python\\python.exe testcases/test_behavior_confirm.py
 """
 import json
+import os
+import subprocess
+import sys
 import time
 import requests
 import pymysql
 
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 BASE = "http://localhost:8084"
-DB = dict(host="localhost", user="root", password="REDACTED", database="transport_db", autocommit=True)
+DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database="transport_db", autocommit=True)
 TASK = "TK-20260520-001"   # 基线任务（有温度记录）
 DEAD_TASK = "TK-20260521-002"  # 基线任务（无温度记录，用于空态）
 
@@ -289,7 +293,7 @@ def group_d():
     print("\n--- D 组 认证用户 ---")
     # 23 注册默认角色
     S2 = requests.Session()  # register 是公开接口，不用登录态
-    r = S2.post(f"{BASE}/api/register", json={"username": "confirmuser01", "password": "Abc12345", "realName": "定性测试"})
+    r = S2.post(f"{BASE}/api/register", json={"username": "confirmuser01", "password": "Abc12345@", "realName": "定性测试"})
     c = code_of(r)
     if c == 200:
         role = q("SELECT role_id FROM sys_user WHERE username='confirmuser01'")
@@ -304,7 +308,7 @@ def group_d():
 
     # 24 重复注册（依赖 #23）
     if rid != "-" and rid != "未找到":
-        r = S2.post(f"{BASE}/api/register", json={"username": "confirmuser01", "password": "Abc12345", "realName": "重复注册"})
+        r = S2.post(f"{BASE}/api/register", json={"username": "confirmuser01", "password": "Abc12345@", "realName": "重复注册"})
         c = code_of(r)
         if c in (400, 409):
             v, a = "✅", f"code={c} msg={msg_of(r)}"
@@ -338,7 +342,7 @@ def group_d():
         "用户量增长后全量返回会拖垮列表页——缺口维持挂账")
 
     # 27 phone 非法格式
-    r = S.post(f"{BASE}/user/add", json={"username": "confirmuser02", "password": "x123456",
+    r = S.post(f"{BASE}/user/add", json={"username": "confirmuser02", "password": "Abc12345@",
                                          "realName": "格式测试", "phone": "not-a-phone", "roleId": 3, "status": 1})
     v, a = v400(r)
     if code_of(r) == 200:
@@ -364,7 +368,7 @@ def group_f(xss_stored):
     print("\n--- F 组 页面渲染 ---")
     # 32 XSS 渲染复核（Selenium 独立跑，见 render_check.py）
     # 33 溯源空态：API(#21) + 页面静态检查
-    page = open(r"D:/doubao_work/ColdFreshCrossBorderLogistics/src/main/resources/static/trace.html",
+    page = open(os.path.join(ROOT, '03-源代码', 'src', 'main', 'resources', 'static', 'trace.html'),
                 encoding="utf-8").read()
     has_empty = ("暂无" in page) or ("empty" in page.lower()) or ("v-if" in page)
     if xss_stored:
@@ -379,7 +383,7 @@ def cleanup():
     print("\n--- 清理 ---")
     x("DELETE FROM temperature WHERE id>%s AND (task_id=%s OR task_id IS NULL OR task_id='')", (snap["temp"], TASK))
     print("temperature 清:", cur.rowcount)
-    x("DELETE FROM transport_exception WHERE id>%s", (snap["exc"],))  # task_id 是数值列，不能比任务号字符串（1292教训）
+    x("DELETE FROM transport_exception WHERE id>%s", (snap["exc"],))  # task_id 是数值列，不能与任务号字符串比较（否则报 1292）
     print("exception 清(新id):", cur.rowcount)
     x("DELETE FROM transport_exception WHERE exception_desc LIKE '%%行为确认%%' OR exception_desc LIKE '%%枚举测试%%' OR exception_desc LIKE '%%未来时间%%' OR exception_desc LIKE '%%script%%'")
     print("exception 清(标记):", cur.rowcount)
@@ -402,14 +406,18 @@ if __name__ == "__main__":
 
     # 巡检终检
     print("\n--- 巡检 ---")
-    import subprocess
-    out = subprocess.run([r"D:/py_all_project/coldchain/.venv/Scripts/python.exe",
-                          r"D:/doubao_work/ColdFreshCrossBorderLogistics/scripts/data_hygiene_check.py"],
-                         capture_output=True, text=True, timeout=60)
+    env = os.environ.copy()
+    env.setdefault('DB_HOST', DB['host'])
+    env.setdefault('DB_USER', DB['user'])
+    env.setdefault('DB_PASSWORD', DB['password'])
+    env.setdefault('DB_NAME', DB['database'])
+    out = subprocess.run([sys.executable,
+                          os.path.join(ROOT, '04-公开版', '_自动化', '05-回归复验', 'data_hygiene_check.py')],
+                         capture_output=True, text=True, timeout=60, env=env)
     dirty = [l for l in (out.stdout + out.stderr).splitlines() if "DIRTY" in l]
     print("巡检脏项:", dirty if dirty else "无（全绿）")
 
-    with open(r"D:/doubao_work/ColdFreshCrossBorderLogistics/docs/行为确认定性_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, '04-公开版', '04-用例执行', '行为确认定性_results.json'), "w", encoding="utf-8") as f:
         json.dump(RESULTS, f, ensure_ascii=False, indent=1)
     n_ok = sum(1 for r in RESULTS if r["verdict"].startswith("✅"))
     n_gap = sum(1 for r in RESULTS if r["verdict"].startswith("⚠️"))
