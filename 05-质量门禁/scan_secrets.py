@@ -111,6 +111,7 @@ PLACEHOLDER_HINTS = (
     "${", "#{", "{{", "os.getenv", "getenv(", "environ", "%s", "{}",
     "***", "xxx", "your_", "your-", "<", ">", "null", "none", "changeme", "todo",
     "password", "secret", "token",  # 形如 PASSWORD = "password" 的字段名回显
+    "redacted",  # 历史清洗写回的替换标记，本身不是口令
 )
 
 # 纯变量引用：$VAR / ${VAR} / %(var)s / <placeholder> —— 都是"从外面拿值"，不是硬编码
