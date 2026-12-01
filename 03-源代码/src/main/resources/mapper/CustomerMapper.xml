@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.CustomerMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Customer">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,username,password,nickname,phone,email,status,create_time,update_time
+    </sql>
+    <select id="getByUsername" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customer where username=#{username}
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from customer where id=#{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into customer(username,password,nickname,phone,email,status,create_time,update_time)
+        values(#{username},#{password},#{nickname},#{phone},#{email},1,now(),now())
+    </insert>
+</mapper>

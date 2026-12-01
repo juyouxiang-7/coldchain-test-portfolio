@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.SysAuditLogMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.SysAuditLog">
+        <id column="id" property="id"/>
+        <result column="operator" property="operator"/>
+        <result column="endpoint" property="endpoint"/>
+        <result column="http_method" property="httpMethod"/>
+        <result column="params_digest" property="paramsDigest"/>
+        <result column="result_code" property="resultCode"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_audit_log(operator, endpoint, http_method, params_digest, result_code, create_time)
+        VALUES(#{operator}, #{endpoint}, #{httpMethod}, #{paramsDigest}, #{resultCode}, NOW())
+    </insert>
+
+    <sql id="listWhere">
+        <where>
+            <if test="operator != null and operator != ''">AND operator = #{operator}</if>
+            <if test="endpoint != null and endpoint != ''">AND endpoint LIKE CONCAT('%', #{endpoint}, '%')</if>
+            <!-- RQ-06① 时间范围含头含尾：start >= 当日 00:00:00；end 用 +1 天做半开区间，
+                 保证 endTime 当天 23:59:59 的记录也命中 -->
+            <if test="startTime != null and startTime != ''">AND create_time &gt;= #{startTime}</if>
+            <if test="endTime != null and endTime != ''">AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)</if>
+        </where>
+    </sql>
+
+    <select id="list" resultMap="BaseResultMap">
+        SELECT id, operator, endpoint, http_method, params_digest, result_code, create_time
+        FROM sys_audit_log
+        <include refid="listWhere"/>
+        ORDER BY id DESC
+    </select>
+
+    <!-- RQ-07：审计真分页（先筛后分页），page 与 count 共用同一 where 防总数与列表错位 -->
+    <select id="page" resultMap="BaseResultMap">
+        SELECT id, operator, endpoint, http_method, params_digest, result_code, create_time
+        FROM sys_audit_log
+        <include refid="listWhere"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM sys_audit_log
+        <include refid="listWhere"/>
+    </select>
+</mapper>

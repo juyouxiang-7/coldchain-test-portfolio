@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.TransportExceptionMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.TransportException">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="exception_type" property="exceptionType"/>
+        <result column="exception_desc" property="exceptionDesc"/>
+        <result column="handle_status" property="handleStatus"/>
+        <result column="handle_result" property="handleResult"/>
+        <result column="handler" property="handler"/>
+        <result column="exception_time" property="exceptionTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,task_id,exception_type,exception_desc,handle_status,handle_result,handler,exception_time,create_time,update_time
+    </sql>
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM transport_exception WHERE id=#{id}
+    </select>
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM transport_exception
+    </select>
+    <select id="listByTaskId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM transport_exception WHERE task_id=#{taskId}
+    </select>
+
+    <!-- G6：任务是否存在未处理的指定类型异常（防重复告警） -->
+    <select id="countOpenByType" resultType="int">
+        SELECT COUNT(*) FROM transport_exception
+        WHERE task_id = #{taskId} AND exception_type = #{exceptionType} AND handle_status = 0
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO transport_exception(task_id,exception_type,exception_desc,handle_status,handle_result,handler,exception_time,create_time,update_time)
+        VALUES(#{taskId},#{exceptionType},#{exceptionDesc},#{handleStatus},#{handleResult},#{handler},#{exceptionTime},NOW(),NOW())
+    </insert>
+    <update id="update">
+        UPDATE transport_exception
+        <set>
+            <if test="handleStatus!=null">handle_status=#{handleStatus},</if>
+            <if test="handleResult!=null">handle_result=#{handleResult},</if>
+            <if test="handler!=null">handler=#{handler},</if>
+            update_time=NOW()
+        </set>
+        WHERE id=#{id}
+    </update>
+    <delete id="deleteByTaskId">
+        DELETE FROM transport_exception WHERE task_id=#{taskId}
+    </delete>
+</mapper>

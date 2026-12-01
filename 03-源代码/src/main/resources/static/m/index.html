@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 首页</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar">
+    <span class="title">❄️ 鲜达冷链</span>
+    <a href="/m/trace.html">溯源查询</a>
+  </div>
+
+  <div class="page-pad">
+    <!-- 我的身份条 -->
+    <div class="card" v-if="me" style="display:flex;justify-content:space-between;align-items:center">
+      <span>👋 {{ me.nickname || me.username }}</span>
+      <a href="/m/orders.html" style="color:#1e88e5;font-size:13px">我的订单 →</a>
+    </div>
+
+    <!-- 搜索 -->
+    <div class="card" style="padding:10px">
+      <input v-model.trim="keyword" placeholder="搜索商品名称" style="width:100%;padding:10px 12px;border:1px solid #dcdfe6;border-radius:8px">
+    </div>
+
+    <!-- 商品列表 -->
+    <div class="card" v-for="g in filteredGoods" :key="g.id">
+      <div class="row">
+        <span style="font-weight:600;font-size:15px">{{ g.goodsName }}</span>
+        <span class="tag ok" v-if="g.standardTemp != null">{{ g.standardTemp }}°C 冷链</span>
+      </div>
+      <div class="row">
+        <span class="label">{{ g.goodsCategory }} · {{ g.goodsNo }}<template v-if="g.shelfLife"> · 保质期{{ g.shelfLife }}天</template></span>
+        <span style="color:#f44336;font-weight:600">¥{{ g.price }}<small style="color:#999">/{{ g.unit || '件' }}</small></span>
+      </div>
+      <div class="row">
+        <span class="label">数量 <input v-model.number="qty[g.id]" type="number" min="0.1" step="0.1" style="width:70px;padding:5px 8px;border:1px solid #dcdfe6;border-radius:6px;margin:0 4px"></span>
+        <button class="btn small" @click="openOrder(g)">立即下单</button>
+      </div>
+    </div>
+    <div class="empty" v-if="!loading && filteredGoods.length===0">暂无上架商品</div>
+
+    <!-- 下单弹层 -->
+    <div v-if="ordering" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;max-width:480px;left:50%;transform:translateX(-50%)">
+      <div style="background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px 24px">
+        <div style="font-weight:600;margin-bottom:12px">下单：{{ ordering.goodsName }}</div>
+        <div class="field">
+          <label>购买数量（{{ ordering.unit || '件' }}）</label>
+          <input v-model.number="orderQty" type="number" min="0.1" step="0.1">
+        </div>
+        <div class="field">
+          <label>收货仓库</label>
+          <select v-model.number="warehouseId">
+            <option v-for="w in warehouses" :key="w.id" :value="w.id">{{ w.warehouseName }}（{{ w.address }}）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>预计金额</label>
+          <div style="color:#f44336;font-weight:600;font-size:18px">¥{{ (ordering.price * (orderQty || 0)).toFixed(2) }}</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn plain" style="flex:1" @click="ordering=null">取消</button>
+          <button class="btn" style="flex:2" :disabled="ordering===undefined || submitting" @click="submitOrder">{{ submitting ? '提交中…' : '确认下单' }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="tabbar">
+    <a href="/m/index.html" class="active"><span class="ico">🏠</span>首页</a>
+    <a href="/m/orders.html"><span class="ico">📦</span>订单</a>
+    <a href="/m/trace.html"><span class="ico">🔍</span>溯源</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, reactive, ref, computed, onMounted } = Vue;
+createApp({
+  setup() {
+    const me = ref(null);
+    const goods = ref([]);
+    const warehouses = ref([]);
+    const keyword = ref('');
+    const loading = ref(true);
+    const qty = reactive({});
+    const ordering = ref(null);
+    const orderQty = ref(1);
+    const warehouseId = ref(null);
+    const submitting = ref(false);
+
+    const filteredGoods = computed(() => {
+      if (!keyword.value) return goods.value;
+      return goods.value.filter(g => g.goodsName && g.goodsName.includes(keyword.value));
+    });
+
+    async function init() {
+      try {
+        const info = await cApi.get('/c/customer/info');
+        me.value = info.data;
+        const g = await cApi.get('/c/goods/list');
+        goods.value = g.data;
+        g.data.forEach(item => { qty[item.id] = 1; });
+        const w = await cApi.get('/c/warehouse/list');
+        warehouses.value = w.data;
+        if (warehouses.value.length) warehouseId.value = warehouses.value[0].id;
+      } catch (e) {
+        // 401 已被 api.js 统一跳登录
+      } finally {
+        loading.value = false;
+      }
+    }
+
+    function openOrder(g) {
+      ordering.value = g;
+      orderQty.value = qty[g.id] || 1;
+    }
+
+    async function submitOrder() {
+      if (submitting.value) return;
+      submitting.value = true;
+      try {
+        const r = await cApi.post('/c/order', {
+          goodsId: ordering.value.id,
+          warehouseId: warehouseId.value,
+          quantity: orderQty.value
+        });
+        cToast('下单成功：' + r.data.orderNo);
+        ordering.value = null;
+        location.href = '/m/orders.html';
+      } catch (e) {
+        cToast(e.message);
+      } finally {
+        submitting.value = false;
+      }
+    }
+
+    async function logout() {
+      try { await cApi.post('/c/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    onMounted(init);
+    return { me, goods, warehouses, keyword, loading, qty, filteredGoods, ordering, orderQty, warehouseId, submitting, openOrder, submitOrder, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

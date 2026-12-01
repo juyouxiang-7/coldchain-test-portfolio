@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.TransportMonitorMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.TransportMonitor">
+        <id column="id" property="id"/>
+        <result column="task_id" property="taskId"/>
+        <result column="vehicle_id" property="vehicleId"/>
+        <result column="record_time" property="recordTime"/>
+        <result column="current_temp" property="currentTemp"/>
+        <result column="current_humidity" property="currentHumidity"/>
+        <result column="location" property="location"/>
+        <result column="speed" property="speed"/>
+        <result column="temp_status" property="tempStatus"/>
+        <result column="device_no" property="deviceNo"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,task_id,vehicle_id,record_time,current_temp,current_humidity,location,speed,temp_status,device_no,create_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from transport_monitor
+    </select>
+    <select id="listByTaskId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from transport_monitor where task_id=#{taskId}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into transport_monitor(task_id,vehicle_id,record_time,current_temp,current_humidity,location,speed,temp_status,device_no,create_time)
+        values(#{taskId},#{vehicleId},#{recordTime},#{currentTemp},#{currentHumidity},#{location},#{speed},#{tempStatus},#{deviceNo},now())
+    </insert>
+</mapper>

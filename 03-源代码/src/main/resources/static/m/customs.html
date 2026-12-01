@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 通关专员</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">🛃 通关工作台</span><a href="javascript:void(0)" @click="logout">退出</a></div>
+
+  <div class="page-pad">
+    <div class="card" style="display:flex;gap:8px;padding:10px">
+      <button class="btn small" :class="filter===null ? '' : 'plain'" style="flex:1" @click="filter=null;load()">全部</button>
+      <button class="btn small" :class="filter===0 ? '' : 'plain'" style="flex:1" @click="filter=0;load()">待报关</button>
+      <button class="btn small" :class="filter===1 ? '' : 'plain'" style="flex:1" @click="filter=1;load()">报关中</button>
+      <button class="btn small" :class="filter===2 ? '' : 'plain'" style="flex:1" @click="filter=2;load()">放行</button>
+      <button class="btn small" :class="filter===3 ? '' : 'plain'" style="flex:1" @click="filter=3;load()">受阻</button>
+    </div>
+
+    <div class="card" v-for="d in declarations" :key="d.id">
+      <div class="row">
+        <span style="font-family:monospace;font-size:13px">{{ d.declarationNo }}</span>
+        <span class="tag" :class="d.customsStatus===2 ? 'ok' : (d.customsStatus===3 ? 'bad' : (d.customsStatus===1 ? 's2' : 's0'))">{{ d.customsStatusText }}</span>
+      </div>
+      <div class="row">
+        <span style="font-weight:600">{{ d.cargoName }}</span>
+        <span class="label">{{ d.port }}</span>
+      </div>
+      <div class="row">
+        <span class="label">{{ d.origin }} · 订单 {{ d.orderNo }}</span>
+        <span class="label">货值 ¥{{ d.value }}</span>
+      </div>
+      <!-- G7：驳回原因展示 -->
+      <div class="row" v-if="d.customsStatus===3 && d.rejectReason">
+        <span class="label" style="color:#f44336">❌ 驳回原因：{{ d.rejectReason }}</span>
+      </div>
+      <div class="row" v-if="d.customsStatus < 2 || d.customsStatus===3">
+        <span class="label">报关时间：{{ formatTime(d.declareTime) }}</span>
+        <span style="display:flex;gap:8px">
+          <!-- G7：驳回后重新发起 -->
+          <button class="btn small" v-if="d.customsStatus===3" :disabled="acting===d.id" @click="reopen(d)">
+            {{ acting===d.id ? '提交中…' : '重新发起报关' }}
+          </button>
+          <template v-else>
+            <button class="btn small plain" style="border-color:#f44336;color:#f44336" :disabled="acting===d.id" @click="reject(d)">驳回</button>
+            <button class="btn small" :disabled="acting===d.id" @click="advance(d)">
+              {{ acting===d.id ? '推进中…' : (d.customsStatus===0 ? '开始报关' : '放行') }}
+            </button>
+          </template>
+        </span>
+      </div>
+    </div>
+    <div class="empty" v-if="!loading && declarations.length===0">该状态下暂无报关单</div>
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/customs.html" class="active"><span class="ico">🛃</span>通关</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const declarations = ref([]);
+    const filter = ref(null);
+    const loading = ref(true);
+    const acting = ref(null);
+
+    function formatTime(t) { return t ? String(t).replace('T', ' ').slice(0, 16) : '-'; }
+
+    async function load() {
+      loading.value = true;
+      try {
+        const url = filter.value === null ? '/m/customs/declarations' : '/m/customs/declarations?customsStatus=' + filter.value;
+        const r = await cApi.get(url);
+        declarations.value = r.data;
+      } catch (e) { cToast(e.message); }
+      finally { loading.value = false; }
+    }
+
+    async function advance(d) {
+      if (acting.value) return;
+      // H5-08：放行是不可逆终态操作，推进前二次确认（复用 driver.html confirmAction 模式）
+      const label = d.customsStatus === 0 ? '开始报关' : '放行';
+      const tip = d.customsStatus === 0
+        ? '确认开始报关？该报关单状态将变为「报关中」。'
+        : '确认放行？放行为不可逆终态操作，放行后货物进入境内配送环节。';
+      const ok = await confirmAction('⚠️ ' + label + '：' + tip);
+      if (!ok) return; // 取消确认不发出任何请求
+      acting.value = d.id;
+      try {
+        const r = await cApi.post('/m/customs/declaration/' + d.id + '/status',
+          { customsStatus: d.customsStatus + 1 });
+        cToast(r.msg || '推进成功');
+        load();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    // G7：驳回报关单（必填原因，输入后确认）
+    async function reject(d) {
+      if (acting.value) return;
+      const reason = window.prompt('请输入驳回报关单的原因（必填）：');
+      if (reason === null) return; // 取消不发请求
+      if (!reason.trim()) { cToast('驳回原因不能为空'); return; }
+      const ok = await confirmAction('确认驳回报关单 ' + d.declarationNo + '？货物将显示「报关受阻」，且不允许到达确认。');
+      if (!ok) return;
+      acting.value = d.id;
+      try {
+        const r = await cApi.post('/m/customs/declaration/' + d.id + '/status',
+          { customsStatus: 3, rejectReason: reason.trim() });
+        cToast(r.msg || '已驳回');
+        load();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    // G7：驳回后重新发起报关（3 → 0）
+    async function reopen(d) {
+      if (acting.value) return;
+      const ok = await confirmAction('确认重新发起报关？该报关单将回到「待报关」状态。');
+      if (!ok) return;
+      acting.value = d.id;
+      try {
+        const r = await cApi.post('/m/customs/declaration/' + d.id + '/status', { customsStatus: 0 });
+        cToast(r.msg || '已重新发起报关');
+        load();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = null; }
+    }
+
+    // 页面内确认弹窗（复用 driver.html 模式，替代原生 confirm）
+    function confirmAction(msg) {
+      const overlay = document.createElement('div');
+      overlay.className = 'detail-modal-overlay';
+      overlay.style.zIndex = 3000;
+      overlay.innerHTML = `<div class="detail-modal-content" style="width:320px">
+        <div class="detail-modal-header"><span>⚠️ 操作确认</span></div>
+        <div class="detail-modal-body"><p style="margin:0;font-size:14px;line-height:1.6">${msg}</p></div>
+        <div style="padding:16px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #eee">
+          <button class="btn-secondary btn-sm" id="ca-no">取消</button>
+          <button class="btn-primary btn-sm" id="ca-ok">确认</button>
+        </div></div>`;
+      document.body.appendChild(overlay);
+      return new Promise(resolve => {
+        overlay.querySelector('#ca-ok').onclick = () => { overlay.remove(); resolve(true); };
+        overlay.querySelector('#ca-no').onclick = () => { overlay.remove(); resolve(false); };
+        overlay.onclick = e => { if (e.target === overlay) { overlay.remove(); resolve(false); } };
+      });
+    }
+
+    async function logout() {
+      try { await cApi.post('/m/auth/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    onMounted(async () => {
+      try {
+        const r = await cApi.get('/m/auth/me');
+        if (r.data.role !== 'customs') { location.href = '/m/staff-home.html'; return; }
+        load();
+      } catch (e) {
+        location.href = '/m/login.html?role=customs';
+      }
+    });
+    return { declarations, filter, loading, acting, formatTime, load, advance, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

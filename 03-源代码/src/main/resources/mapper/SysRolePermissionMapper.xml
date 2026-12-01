@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.SysRolePermissionMapper">
+
+    <resultMap id="rolePermissionMap" type="SysRolePermission">
+        <id property="id" column="id"/>
+        <result property="roleId" column="role_id"/>
+        <result property="permissionId" column="permission_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findByRoleId" resultMap="rolePermissionMap">
+        SELECT * FROM sys_role_permission WHERE role_id = #{roleId}
+    </select>
+
+    <select id="findByPermissionId" resultMap="rolePermissionMap">
+        SELECT * FROM sys_role_permission WHERE permission_id = #{permissionId}
+    </select>
+
+    <insert id="insert" parameterType="SysRolePermission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_role_permission (role_id, permission_id)
+        VALUES (#{roleId}, #{permissionId})
+    </insert>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO sys_role_permission (role_id, permission_id) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId}, #{item.permissionId})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByRoleId">
+        DELETE FROM sys_role_permission WHERE role_id = #{roleId}
+    </delete>
+
+    <delete id="deleteByRoleIdAndPermissionId">
+        DELETE FROM sys_role_permission
+        WHERE role_id = #{roleId} AND permission_id = #{permissionId}
+    </delete>
+
+    <delete id="deleteByPermissionId">
+        DELETE FROM sys_role_permission WHERE permission_id = #{permissionId}
+    </delete>
+
+</mapper>

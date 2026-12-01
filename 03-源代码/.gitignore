@@ -1,0 +1,27 @@
+# 构建产物
+target/
+out/
+*.class
+
+# IDE（各人本地配置不同，不入库）
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+
+# 本地数据库导出
+*.sql.bak
+
+# 本地覆盖配置（含真实口令，禁止入库）
+/config/
+
+# 本地 CI 产物（日志/报告，不入库）
+/ci/out/

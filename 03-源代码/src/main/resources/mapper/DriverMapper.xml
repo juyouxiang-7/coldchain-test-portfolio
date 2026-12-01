@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.DriverMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Driver">
+        <id column="id" property="id"/>
+        <result column="driver_name" property="driverName"/>
+        <result column="phone" property="phone"/>
+        <result column="license_no" property="licenseNo"/>
+        <result column="license_type" property="licenseType"/>
+        <result column="age" property="age"/>
+        <result column="driving_years" property="drivingYears"/>
+        <result column="status" property="status"/>
+        <result column="nationality" property="nationality"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="account_status" property="accountStatus"/>
+        <result column="vehicle_plate" property="vehiclePlate"/>
+        <result column="monthly_tasks" property="monthlyTasks"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, driver_name, phone, license_no, license_type, age, driving_years,
+        status, nationality, username, password, account_status, vehicle_plate, monthly_tasks, create_time, update_time
+    </sql>
+
+    <select id="listAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM driver ORDER BY id DESC
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM driver WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO driver(driver_name, phone, license_no, license_type, age,
+                           driving_years, status, nationality, vehicle_plate, monthly_tasks,
+                           create_time, update_time)
+        VALUES(#{driverName}, #{phone}, #{licenseNo}, #{licenseType}, #{age},
+               #{drivingYears}, coalesce(#{status}, 'active'), #{nationality}, #{vehiclePlate}, #{monthlyTasks},
+               NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE driver
+        <set>
+            <if test="driverName != null and driverName != ''">driver_name = #{driverName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="licenseNo != null and licenseNo != ''">license_no = #{licenseNo},</if>
+            <if test="licenseType != null and licenseType != ''">license_type = #{licenseType},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="drivingYears != null">driving_years = #{drivingYears},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="nationality != null and nationality != ''">nationality = #{nationality},</if>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="accountStatus != null">account_status = #{accountStatus},</if>
+            <if test="vehiclePlate != null">vehicle_plate = #{vehiclePlate},</if>
+            <if test="monthlyTasks != null">monthly_tasks = #{monthlyTasks},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM driver WHERE id = #{id}
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM driver
+    </select>
+
+    <!-- 根据驾驶证号查询（用于唯一性校验） -->
+    <select id="getByLicenseNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM driver WHERE license_no = #{licenseNo}
+    </select>
+
+    <select id="getByUsername" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM driver WHERE username = #{username}
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="listByPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM driver
+        <where>
+            <if test="keyword != null and keyword != ''">
+                driver_name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR license_no LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="licenseType != null and licenseType != ''">
+                AND license_type = #{licenseType}
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*) FROM driver
+        <where>
+            <if test="keyword != null and keyword != ''">
+                driver_name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR license_no LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="licenseType != null and licenseType != ''">
+                AND license_type = #{licenseType}
+            </if>
+        </where>
+    </select>
+    <!-- 根据车牌号查询司机 -->
+    <select id="getByVehiclePlate" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM driver
+        WHERE vehicle_plate = #{vehiclePlate}
+        LIMIT 1
+    </select>
+    <update id="clearVehiclePlateById">
+        update driver set vehicle_plate=null, update_time=now() where id=#{id}
+    </update>
+</mapper>

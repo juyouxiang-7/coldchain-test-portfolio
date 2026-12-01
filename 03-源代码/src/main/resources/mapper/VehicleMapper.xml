@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.VehicleMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.Vehicle">
+        <id column="id" property="id"/>
+        <result column="plate_no" property="plateNo"/>
+        <result column="vehicle_type" property="vehicleType"/>
+        <result column="max_load" property="maxLoad"/>
+        <result column="temp_min" property="tempMin"/>
+        <result column="temp_max" property="tempMax"/>
+        <result column="driver_id" property="driverId"/>
+        <result column="vehicle_status" property="vehicleStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,plate_no,vehicle_type,max_load,temp_min,temp_max,driver_id,vehicle_status,create_time,update_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from vehicle order by id asc
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from vehicle where id=#{id}
+    </select>
+    <select id="selectByPlateNoForUpdate" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from vehicle where plate_no=#{plateNo} limit 1 for update
+    </select>
+    <select id="getByPlateNo" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from vehicle where plate_no=#{plateNo} limit 1
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into vehicle(plate_no,vehicle_type,max_load,temp_min,temp_max,driver_id,vehicle_status,create_time,update_time)
+        values(#{plateNo},#{vehicleType},#{maxLoad},#{tempMin},#{tempMax},#{driverId},coalesce(#{vehicleStatus},0),now(),now())
+    </insert>
+    <update id="update">
+        update vehicle
+        <set>
+            <if test="plateNo!=null">plate_no=#{plateNo},</if>
+            <if test="vehicleType!=null">vehicle_type=#{vehicleType},</if>
+            <if test="maxLoad!=null">max_load=#{maxLoad},</if>
+            <if test="tempMin!=null">temp_min=#{tempMin},</if>
+            <if test="tempMax!=null">temp_max=#{tempMax},</if>
+            <if test="driverId!=null">driver_id=#{driverId},</if>
+            <if test="vehicleStatus!=null">vehicle_status=#{vehicleStatus},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from vehicle where id=#{id}
+    </delete>
+    <select id="count" resultType="long">
+        select count(*) from vehicle
+    </select>
+    <update id="clearDriverByPlateNo">
+        update vehicle set driver_id=null, update_time=now() where plate_no=#{plateNo}
+    </update>
+    <update id="clearDriverByDriverId">
+        update vehicle set driver_id=null, update_time=now() where driver_id=#{driverId}
+    </update>
+</mapper>

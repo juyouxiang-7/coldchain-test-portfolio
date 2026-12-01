@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.TransportRouteMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.TransportRoute">
+        <id column="id" property="id"/>
+        <result column="route_name" property="routeName"/>
+        <result column="start_warehouse_id" property="startWarehouseId"/>
+        <result column="end_warehouse_id" property="endWarehouseId"/>
+        <result column="start_point" property="startPoint"/>
+        <result column="end_point" property="endPoint"/>
+        <result column="waypoints" property="waypoints"/>
+        <result column="route_distance" property="routeDistance"/>
+        <result column="expected_duration" property="expectedDuration"/>
+        <result column="route_status" property="routeStatus"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,route_name,start_warehouse_id,end_warehouse_id,start_point,end_point,waypoints,route_distance,expected_duration,route_status,remark,create_time,update_time
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from transport_route order by id asc
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from transport_route where id=#{id}
+    </select>
+    <!-- BUG-127：同类主数据统一查重口径（原路线无任何唯一性方法） -->
+    <select id="getByName" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from transport_route where route_name=#{routeName} limit 1
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into transport_route(route_name,start_warehouse_id,end_warehouse_id,start_point,end_point,waypoints,route_distance,expected_duration,route_status,remark,create_time,update_time)
+        values(#{routeName},#{startWarehouseId},#{endWarehouseId},#{startPoint},#{endPoint},#{waypoints},#{routeDistance},#{expectedDuration},#{routeStatus},#{remark},now(),now())
+    </insert>
+    <update id="update">
+        update transport_route
+        <set>
+            <if test="routeName!=null">route_name=#{routeName},</if>
+            <if test="startWarehouseId!=null">start_warehouse_id=#{startWarehouseId},</if>
+            <if test="endWarehouseId!=null">end_warehouse_id=#{endWarehouseId},</if>
+            <if test="startPoint!=null">start_point=#{startPoint},</if>
+            <if test="endPoint!=null">end_point=#{endPoint},</if>
+            <if test="waypoints!=null">waypoints=#{waypoints},</if>
+            <if test="routeDistance!=null">route_distance=#{routeDistance},</if>
+            <if test="expectedDuration!=null">expected_duration=#{expectedDuration},</if>
+            <if test="routeStatus!=null">route_status=#{routeStatus},</if>
+            <if test="remark!=null">remark=#{remark},</if>
+            update_time=now()
+        </set>
+        where id=#{id}
+    </update>
+    <delete id="deleteById">
+        delete from transport_route where id=#{id}
+    </delete>
+    <!-- BUG-132 批次·R4 文案对齐：被引用计数 -->
+    <select id="countTasks" resultType="int">
+        select count(*) from transport_task where route_id=#{routeId}
+    </select>
+    <select id="countRouteNodes" resultType="int">
+        select count(*) from transport_route_node where route_id=#{routeId}
+    </select>
+</mapper>

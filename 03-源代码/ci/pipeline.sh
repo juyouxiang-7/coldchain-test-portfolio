@@ -1,0 +1,373 @@
+#!/usr/bin/env bash
+# =============================================================================
+# 本地 CI 流水线（阶段一）
+# -----------------------------------------------------------------------------
+# 目的：一条命令跑完全部检查，全程无人值守，任何一步失败即整体失败（退出码非 0）。
+#
+# 铁律：绝不触碰开发库与开发实例
+#   · 端口默认 8085（开发实例占 8084）
+#   · 库名默认 transport_ci（开发库是 transport_db）
+#   · SQL 资产只读，库名通过 sed 生成临时副本替换，原始脚本一字不改
+#
+# 用法：
+#   bash ci/pipeline.sh                # 全流程（含 UI 冒烟，约 12 分钟）
+#   bash ci/pipeline.sh --skip-ui      # 跳过 UI，约 5 分钟
+#   PORT=8090 DB_NAME=ci_test bash ci/pipeline.sh
+#
+# 产物：ci/out/{mvn-test.log, app.log, surefire 汇总, jacoco 报告路径}
+# =============================================================================
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # 03-源代码
+COLL="$(cd "$ROOT/.." && pwd)"                            # coldchain集合
+OUT="$ROOT/ci/out"
+mkdir -p "$OUT"
+
+# ---- 可覆盖参数 -------------------------------------------------------------
+PORT="${PORT:-8085}"
+DB_NAME="${DB_NAME:-transport_ci}"
+DB_HOST="${DB_HOST:-localhost}"
+DB_PORT="${DB_PORT:-3306}"
+DB_USER="${DB_USER:-root}"
+
+MVN_HOME="${MVN_HOME:-D:\\tools\\maven\\apache-maven-3.9.16}"
+MVN="$MVN_HOME/bin/mvn"
+JAVA_BIN="${JAVA_BIN:-C:\\Program Files\\Java\\jdk1.8.0_261\\bin\\java.exe}"
+PY="${PY:-D:\\python\\python.exe}"
+MYSQL="${MYSQL:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysql.exe}"
+DUMP="${DUMP:-C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqldump.exe}"
+# clone=从开发库现场复制基线（默认，保证用例数据一致）；fresh=只用建表脚本从零建（校验资产完整性）
+DB_INIT="${DB_INIT:-clone}"
+
+WITH_UI=1
+for a in "$@"; do
+  case "$a" in
+    --skip-ui) WITH_UI=0 ;;
+    --fresh)   DB_INIT=fresh ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "未知参数: $a"; exit 2 ;;
+  esac
+done
+
+# ---- 输出helper -------------------------------------------------------------
+CY=$'\033[36m'; GR=$'\033[32m'; RD=$'\033[31m'; YL=$'\033[33m'; NC=$'\033[0m'
+STEP_NO=0
+FAILED=0
+declare -a RESULT
+
+step(){ STEP_NO=$((STEP_NO+1)); printf "\n${CY}[%d/7] %s${NC}\n" "$STEP_NO" "$*"; }
+ok(){   printf "  ${GR}OK${NC}   %s\n" "$*"; }
+warn(){ printf "  ${YL}WARN${NC} %s\n" "$*"; }
+die(){  printf "  ${RD}FAIL${NC} %s\n" "$*"; RESULT+=("FAIL 第${STEP_NO}步: $*"); FAILED=1; exit 1; }
+note(){ printf "         %s\n" "$*"; }
+
+# mysql 统一入口：必须显式指定 utf8mb4。
+# Windows 中文环境下客户端默认按 GBK 解析，UTF-8 的中文 INSERT 会被判超长
+# （报 Data too long for column 'role_name'），实测踩过。
+mysql_run(){ "$MYSQL" --default-character-set=utf8mb4 -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" "$@"; }
+
+APP_PID=""
+stop_app(){
+  if [ -n "$APP_PID" ] && kill -0 "$APP_PID" 2>/dev/null; then
+    kill "$APP_PID" 2>/dev/null
+    for _ in $(seq 1 10); do kill -0 "$APP_PID" 2>/dev/null || break; sleep 1; done
+    kill -9 "$APP_PID" 2>/dev/null
+  fi
+}
+trap stop_app EXIT
+
+# =============================================================================
+step "环境自检"
+# =============================================================================
+[ -x "$MVN" ]       || die "Maven 不存在: $MVN（用 MVN_HOME 覆盖）"
+[ -x "$PY" ]        || die "Python 不存在: $PY"
+[ -f "$MYSQL" ]     || die "mysql 客户端不存在: $MYSQL"
+ok "Maven / Python / MySQL 客户端就位"
+
+# 口令：优先环境变量，其次本地覆盖文件（绝不写死在脚本里）
+if [ -z "${DB_PASSWORD:-}" ]; then
+  CONF="$ROOT/config/application.properties"
+  [ -f "$CONF" ] || die "缺少 $CONF 且未提供 DB_PASSWORD，无法连库"
+  DB_PASSWORD="$(grep -m1 '^spring.datasource.password=' "$CONF" | cut -d= -f2- | tr -d '\r')"
+fi
+[ -n "$DB_PASSWORD" ] || die "库口令为空"
+# DB_PASSWORD 必须 export：01/02 的测试脚本统一用 os.getenv("DB_PASSWORD") 读，
+# 不 export 就只有本 shell 可见，子进程拿到空串 → 连库失败。
+export DB_PASSWORD
+export MYSQL_PWD="$DB_PASSWORD"
+ok "库口令已加载（来源：${DB_PASSWORD:+本地配置/环境变量}，不回显）"
+
+mysql_run -e "SELECT 1" >/dev/null 2>&1 \
+  || die "MySQL 连不上（$DB_HOST:$DB_PORT / $DB_USER）"
+ok "MySQL 连通 $DB_HOST:$DB_PORT"
+
+if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
+
+# =============================================================================
+step "构建 + 单测 + 覆盖率"
+# =============================================================================
+cd "$ROOT" || die "进不了 $ROOT"
+export JAVA_HOME="${JAVA_HOME:-C:\\Program Files\\Java\\jdk1.8.0_261}"
+# 工程路径含中文：Maven 主进程若不跑 UTF-8，jacoco 的 destfile 会被写成乱码路径
+# （日志里表现为 coldchain????\03-????），覆盖率文件直接落不下来
+export MAVEN_OPTS="${MAVEN_OPTS:--Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8}"
+
+"$MVN" -B test > "$OUT/mvn-test.log" 2>&1
+MVN_RC=$?
+if [ $MVN_RC -ne 0 ]; then
+  note "最近 25 行日志："
+  tail -25 "$OUT/mvn-test.log" | sed 's/^/         /'
+  die "mvn test 失败（完整日志 ci/out/mvn-test.log）"
+fi
+
+# 汇总各测试类：Tests run / Failures / Errors / Skipped
+read -r TOTAL RUN_SKIP FAILS ERRS SKIPS <<<"$(awk -F'[:,]' '
+  /^Tests run:/ {
+    for (i=1;i<=NF;i++){
+      gsub(/[^0-9]/,"",$i)
+      if (i==2) t+=$i; if (i==4) f+=$i; if (i==6) e+=$i; if (i==8) s+=$i
+    }
+  }
+  END { print t+0, t-s+0, f+0, e+0, s+0 }
+' target/surefire-reports/*.txt)"
+PASS=$((TOTAL - FAILS - ERRS - SKIPS))
+ok "单测：统计 ${TOTAL} 个，执行通过 ${PASS} 个，失败 ${FAILS}，错误 ${ERRS}，跳过 ${SKIPS}"
+if [ -f target/site/jacoco/index.html ]; then
+  COV="$("$PY" -c "
+import re
+h = open(r'target/site/jacoco/index.html', encoding='utf-8').read()
+m = re.search(r'<tfoot>(.*?)</tfoot>', h, re.S)
+c = re.findall(r'class=\"ctr2\"[^>]*>([^<]*)<', m.group(1)) if m else []
+print(c[0] if c else '?')
+" 2>/dev/null)"
+  ok "覆盖率报告：target/site/jacoco/index.html（指令覆盖 ${COV:-见报告}）"
+else
+  warn "未生成 jacoco 报告"
+fi
+
+# =============================================================================
+step "重建隔离测试库 $DB_NAME"
+# =============================================================================
+mysql_run -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;" \
+  || die "建库失败 $DB_NAME"
+ok "已建空库 $DB_NAME"
+
+if [ "$DB_INIT" = "fresh" ]; then
+  # ---- 从零建库：校验 db/ 资产自身完整性 ----
+  sed "s/^USE transport_db;/USE \`$DB_NAME\`;/" db/01-建表/transport_db.sql \
+    | mysql_run "$DB_NAME" \
+    || die "建表脚本执行失败"
+  ok "建表完成（db/01-建表/transport_db.sql）"
+
+  MIG_OK=0; MIG_BAD=0
+  for f in $(ls db/02-迁移/*.sql | sort -V); do
+    if sed "s/USE transport_db;/USE \`$DB_NAME\`;/g" "$f" \
+         | mysql_run "$DB_NAME" 2>>"$OUT/migrate.log"; then
+      MIG_OK=$((MIG_OK+1))
+    else
+      MIG_BAD=$((MIG_BAD+1)); note "迁移失败: $(basename "$f")"
+    fi
+  done
+  if [ $MIG_BAD -gt 0 ]; then
+    warn "迁移 ${MIG_OK} 成功 / ${MIG_BAD} 失败（预期内）"
+    note "db/01-建表 是最终结构快照，02-迁移 是历史增量；叠加执行时早批迁移的"
+    note "ALTER ADD COLUMN 必然报 duplicate / unknown column。判据看下方表数与列探针。"
+  else
+    ok "迁移脚本 ${MIG_OK} 个全部执行"
+  fi
+
+  # 种子数据：没有它连 admin 账号都不存在，服务起得来也登不进去。
+  # 云端 CI 没有开发库可克隆，全靠这几步行走到「可测状态」。
+  SEED="db/03-基线数据/seed_baseline.sql"
+  [ -f "$SEED" ] || die "缺少种子数据 $SEED"
+  # 01-建表 自带一套老快照 INSERT，与 seed 撞主键（实测 customs_declaration id=1）。
+  # 先把 seed 要写的表清空，再整体导入，避免「谁先谁赢」的随机结果。
+  SEED_TABLES="$(grep -oE '^INSERT INTO `[a-z_]+`' "$SEED" | sed 's/INSERT INTO `//; s/`//' | sort -u)"
+  # 落临时文件再执行：Git Bash 下 `{...} | mysql` 的管道不送 EOF，mysql 客户端会一直等 stdin。
+  {
+    echo "SET FOREIGN_KEY_CHECKS=0;"
+    for t in $SEED_TABLES; do echo "DELETE FROM \`$t\`;"; done
+    echo "SET FOREIGN_KEY_CHECKS=1;"
+  } > "$OUT/seed_clean.sql"
+  mysql_run "$DB_NAME" < "$OUT/seed_clean.sql" || die "清空种子表失败"
+  # seed 定版于 2026-11-17，当时 temperature 上还没有 uq_temp_report 唯一键；
+  # 实测这份快照里有 7 组 (task,vehicle,record_time) 重复（同键最多 4 行）。
+  # 用 INSERT IGNORE 让冲突行按「先到先得」落地，避免为了导历史数据去动产品约束。
+  sed 's/^INSERT INTO/INSERT IGNORE INTO/' "$SEED" > "$OUT/seed_ignore.sql"
+  mysql_run "$DB_NAME" < "$OUT/seed_ignore.sql" || die "导入种子数据失败"
+  ok "种子数据导入（$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null) 个账号 / $(echo "$SEED_TABLES" | wc -l | tr -d ' ') 张表）"
+else
+  # ---- 基线复制：用例大量依赖开发库历史数据，用建表脚本里的老快照会大面积误红 ----
+  [ -f "$DUMP" ] || die "mysqldump 不存在: $DUMP"
+  "$DUMP" --default-character-set=utf8mb4 --single-transaction --no-tablespaces \
+          --set-gtid-purged=OFF -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" transport_db \
+          > "$OUT/baseline.sql" 2>"$OUT/dump.err" \
+    || { tail -5 "$OUT/dump.err" | sed 's/^/         /'; die "dump 开发库失败"; }
+  mysql_run "$DB_NAME" < "$OUT/baseline.sql" || die "导入基线数据失败"
+  ok "基线导入：$(du -h "$OUT/baseline.sql" | cut -f1)（源 transport_db，仅落 ci/out/，不入库不出机）"
+
+  mysql_run "$DB_NAME" -e "DELETE FROM sys_user WHERE username LIKE 'batchuser%'" 2>/dev/null \
+    && ok "已清理跑批残留账号（batchuser*）"
+fi
+
+TBL=$(mysql_run -N -B \
+      -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME'" 2>/dev/null)
+EXPECT_TBL="${EXPECT_TBL:-27}"
+if [ "${TBL:-0}" -lt "$EXPECT_TBL" ]; then
+  die "库内仅 ${TBL:-0} 张表，少于预期 ${EXPECT_TBL}，结构不完整"
+fi
+ok "库内表数：${TBL}（预期 >=${EXPECT_TBL}）"
+
+# 结构探针：光看表数不够，抽查后续用例依赖的列
+export P_DB_HOST="$DB_HOST" P_DB_PORT="$DB_PORT" P_DB_USER="$DB_USER" P_DB_NAME="$DB_NAME"
+"$PY" - <<'PYPROBE' || die "结构探针失败"
+import pymysql, os, sys
+c = pymysql.connect(host=os.environ["P_DB_HOST"], port=int(os.environ["P_DB_PORT"]),
+                    user=os.environ["P_DB_USER"], password=os.environ["MYSQL_PWD"],
+                    database=os.environ["P_DB_NAME"], charset="utf8mb4")
+cur = c.cursor()
+need = {"sys_user": ["username", "password", "role_id"],
+        "sys_role": ["role_name", "role_code"],
+        "transport_task": ["task_no", "order_no", "task_status"],
+        "purchase_order": ["order_no", "supplier_id"]}
+bad = []
+for t, cols in need.items():
+    cur.execute("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=%s AND table_name=%s",
+                (os.environ["P_DB_NAME"], t))
+    if cur.fetchone()[0] == 0:
+        bad.append(t + " table missing"); continue
+    for col in cols:
+        cur.execute("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=%s AND table_name=%s AND column_name=%s",
+                    (os.environ["P_DB_NAME"], t, col))
+        if cur.fetchone()[0] == 0:
+            bad.append(t + "." + col + " missing")
+cnt = {}
+for t in ("sys_user", "sys_role", "transport_task", "purchase_order", "customer"):
+    cur.execute("SELECT COUNT(*) FROM " + t)
+    cnt[t] = cur.fetchone()[0]
+c.close()
+if bad:
+    print("  issue: " + ", ".join(bad)); sys.exit(1)
+print("         cols ok; " + ", ".join(k + "=" + str(v) for k, v in cnt.items()))
+PYPROBE
+ok "结构探针通过"
+
+# =============================================================================
+step "打包可执行 jar"
+# =============================================================================
+"$MVN" -B -DskipTests package > "$OUT/mvn-package.log" 2>&1 \
+  || { tail -20 "$OUT/mvn-package.log" | sed 's/^/         /'; die "mvn package 失败"; }
+JAR="$(ls target/*.jar 2>/dev/null | grep -v original | head -1)"
+[ -n "$JAR" ] || die "未找到 jar"
+ok "产物：$(basename "$JAR")（$(du -h "$JAR" | cut -f1)）"
+
+# =============================================================================
+step "启动服务（端口 $PORT / 库 $DB_NAME）"
+# =============================================================================
+if "$CURL" -s -o /dev/null --max-time 2 "http://localhost:$PORT/login.html"; then
+  die "端口 $PORT 已被占用，请换 PORT=xxxx 或先停掉占用进程"
+fi
+
+JDBC="jdbc:mysql://$DB_HOST:$DB_PORT/$DB_NAME?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false"
+"$JAVA_BIN" -Dfile.encoding=UTF-8 -jar "$JAR" \
+  --server.port="$PORT" \
+  --spring.datasource.url="$JDBC" \
+  --spring.datasource.username="$DB_USER" \
+  --spring.datasource.password="$DB_PASSWORD" \
+  > "$OUT/app.log" 2>&1 &
+APP_PID=$!
+
+READY=0
+for i in $(seq 1 90); do
+  if [ "$("$CURL" -s -o /dev/null -w '%{http_code}' --max-time 2 "http://localhost:$PORT/login.html")" = "200" ]; then
+    READY=$i; break
+  fi
+  kill -0 "$APP_PID" 2>/dev/null || break
+  sleep 1
+done
+[ "$READY" -gt 0 ] || { tail -30 "$OUT/app.log" | sed 's/^/         /'; die "服务 90s 内未就绪"; }
+ok "服务就绪（${READY}s），PID $APP_PID"
+
+# 探针：确认连的是隔离库而不是开发库
+PROBE=$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null)
+ok "隔离库 sys_user ${PROBE:-?} 条（开发库不受影响）"
+
+# =============================================================================
+step "接口自动化（157 条）"
+# =============================================================================
+cd "$COLL/01-接口自动化" || die "进不了接口工程"
+# DB_NAME 必须指向隔离库：否则用例的数据库断言会打到开发库 transport_db
+BASE_URL="http://localhost:$PORT" \
+DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+  "$PY" run.py --sheet all > "$OUT/api.log" 2>&1
+API_RC=$?
+
+read -r API_TOTAL API_PASS API_FAIL <<<"$(awk '/^合计/{print $2, $3, $4}' "$OUT/api.log" | tail -1)"
+API_LINE="通过 ${API_PASS:-?} / 失败 ${API_FAIL:-?} / 共 ${API_TOTAL:-?}"
+
+if [ $API_RC -eq 0 ]; then
+  ok "接口测试：${API_LINE} 全过"
+else
+  # 失败用例与「已知失败基线」比对：白名单内放行，白名单外才中断
+  # 注意：用例 id 大小写混合（TC-ESCENE-006b），正则必须含 a-z，
+  # 否则这类 id 会被整条漏抓 → 白名单比对为空 → 新回归被静默放行。
+  FAIL_IDS=$(grep -oE "FAILED .*test_api\[[A-Za-z0-9_-]+\]" "$OUT/api.log" \
+             | grep -oE "\[[A-Za-z0-9_-]+\]" | tr -d '[]' | sort -u)
+  KNOWN="$ROOT/ci/known-issues.txt"
+  NEW_FAIL=""; KNOWN_FAIL=""
+  for id in $FAIL_IDS; do
+    if [ -f "$KNOWN" ] && grep -qE "^${id}\|" "$KNOWN"; then
+      KNOWN_FAIL="$KNOWN_FAIL $id"
+    else
+      NEW_FAIL="$NEW_FAIL $id"
+    fi
+  done
+
+  if [ -n "$NEW_FAIL" ]; then
+    tail -30 "$OUT/api.log" | sed 's/^/         /'
+    note "白名单外失败：${NEW_FAIL}"
+    die "接口测试出现新失败（${API_LINE}），需排查 ci/out/api.log"
+  fi
+
+  warn "接口测试：${API_LINE}；其中失败均为已知问题，不阻断"
+  note "已知失败：${KNOWN_FAIL}"
+  note "根因见 ci/known-issues.txt（时序幂等 / 变量链 / 数据依赖三类，属测试资产缺陷）"
+fi
+
+# =============================================================================
+step "UI 冒烟"
+# =============================================================================
+if [ "$WITH_UI" -eq 0 ]; then
+  warn "已跳过（--skip-ui）"
+else
+  cd "$COLL/02-UI自动化" || die "进不了 UI 工程"
+  # 默认只跑后台登录+首页这一类：它是「服务起得来、页面渲染得出来」的最小证据，
+  # 约 40s 可完成。m_login / permission 等重数据类留给 nightly，理由见 ci/known-issues.txt
+  BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless \
+    --case "test_01_bklogin" \
+    > "$OUT/ui.log" 2>&1
+  UI_RC=$?
+  UI_LINE=$(grep -E "passed|failed" "$OUT/ui.log" | tail -1)
+  if [ $UI_RC -ne 0 ]; then
+    tail -25 "$OUT/ui.log" | sed 's/^/         /'
+    die "UI 冒烟失败：${UI_LINE:-见日志}"
+  fi
+  ok "冒烟：${UI_LINE:-通过}"
+fi
+
+# =============================================================================
+printf "\n${CY}======== 汇总 ========${NC}\n"
+# =============================================================================
+stop_app
+cat <<EOF
+
+  单测      ${PASS} 通过 / ${SKIPS} 跳过 / ${FAILS} 失败 / ${ERRS} 错误
+  隔离库    ${DB_NAME}（${TBL:-?} 表，端口 ${DB_PORT}）
+  服务      :${PORT}（已停止）
+  接口      ${API_LINE}${KNOWN_FAIL:+（已知失败:${KNOWN_FAIL}）}
+  UI        $([ "$WITH_UI" -eq 0 ] && echo "已跳过" || echo "${UI_LINE:-通过}")
+  日志      ci/out/
+
+  ${GR}流水线通过${NC}
+EOF
+exit 0

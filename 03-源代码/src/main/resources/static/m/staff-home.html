@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 工作台</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar"><span class="title">❄️ 鲜达冷链</span><a href="javascript:void(0)" @click="logout">退出</a></div>
+
+  <div class="page-pad">
+    <div class="card" v-if="me">
+      <div style="font-weight:600;font-size:16px;margin-bottom:8px">{{ roleName }} · {{ me.name }}</div>
+      <div class="label">角色标识：{{ me.role }} / 用户ID：{{ me.userId }}</div>
+    </div>
+
+    <div class="card" style="text-align:center;padding:30px 14px">
+      <div style="font-size:34px;margin-bottom:10px">🚧</div>
+      <div style="font-weight:600;margin-bottom:6px">功能建设中</div>
+      <div class="label" v-if="me && me.role==='driver'">司机端任务/温控/异常上报将在 Phase 1 上线</div>
+      <div class="label" v-if="me && me.role==='supplier'">供应商端商品/订单/结算将在 Phase 2 上线</div>
+    </div>
+
+    <!-- H5-09：角色与页面错位时自动引导回对应工作台 -->
+    <div class="card" v-if="redirecting" style="text-align:center;border:1px solid #1e88e5">
+      <div style="font-weight:600;margin-bottom:6px">即将跳转…</div>
+      <div class="label" style="margin-bottom:12px">{{ roleName }}角色应使用专属工作台，{{ countdown }} 秒后自动跳转</div>
+      <button class="btn plain" style="width:auto;margin:0 auto" @click="stay">留在此页</button>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/staff-home.html" class="active"><span class="ico">🏠</span>工作台</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const me = ref(null);
+    const roleName = ref('');
+    const NAMES = { customer: '客户', driver: '司机', supplier: '供应商', customs: '通关专员' };
+    // H5-09：各角色专属工作台（customer 无专属页，停留在本页）
+    const HOME = { driver: '/m/driver.html', supplier: '/m/supplier.html', customs: '/m/customs.html' };
+    const redirecting = ref(false);
+    const countdown = ref(3);
+    let redirectTimer = null;
+
+    async function logout() {
+      try { await cApi.post('/m/auth/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    // H5-09：留在此页，取消自动跳转
+    function stay() {
+      clearTimeout(redirectTimer);
+      redirecting.value = false;
+    }
+
+    function scheduleRedirect(role) {
+      redirecting.value = true;
+      countdown.value = 3;
+      redirectTimer = setTimeout(() => { location.href = HOME[role]; }, 3000);
+      const tick = setInterval(() => {
+        countdown.value = Math.max(0, countdown.value - 1);
+        if (countdown.value <= 0) clearInterval(tick);
+      }, 1000);
+    }
+
+    onMounted(async () => {
+      try {
+        const r = await cApi.get('/m/auth/me');
+        me.value = r.data;
+        roleName.value = NAMES[r.data.role] || r.data.role;
+        if (HOME[r.data.role]) { scheduleRedirect(r.data.role); }
+      } catch (e) {
+        location.href = '/m/login.html';
+      }
+    });
+    return { me, roleName, redirecting, countdown, stay, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

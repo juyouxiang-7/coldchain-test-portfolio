@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物流溯源 - 全链路温控系统</title>
+    <script src="lib/vue.global.prod.js"></script>
+    <script src="lib/chart.umd.min.js"></script>
+    <script src="lib/axios.min.js"></script>
+    <script src="js/api.js"></script>
+    <style>
+        :root {
+            --color-primary: #1a365d;
+            --color-primary-dark: #0f2744;
+            --color-primary-light: #2c5282;
+            --color-secondary: #4a4a4a;
+            --color-muted: #8a8a8a;
+            --color-border: #e8e8e8;
+            --color-border-light: #f0f0f0;
+            --color-surface: #fafafa;
+            --color-surface-hover: #f5f5f5;
+            --color-bg: #ffffff;
+            --color-overlay: rgba(26, 26, 26, 0.04);
+            --color-accent: #3182ce;
+            --color-accent-hover: #2b6cb0;
+            --color-accent-light: #ebf8ff;
+            --color-accent-ghost: rgba(49, 130, 206, 0.08);
+            --color-success: #276749;
+            --color-success-light: #e8f5ee;
+            --color-danger: #c53030;
+            --color-danger-light: #fbe8eb;
+            --color-warning: #c05621;
+            --color-warning-light: #fef7e6;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            --text-xs: 14px;
+            --text-sm: 16px;
+            --text-base: 18px;
+            --text-md: 22px;
+            --text-lg: 26px;
+            --text-xl: 34px;
+            --weight-normal: 400;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+            --weight-bold: 700;
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 24px;
+            --space-6: 32px;
+            --space-7: 48px;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04);
+            --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.06);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: var(--text-base);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-primary);
+            background: var(--color-bg);
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color var(--duration-fast) var(--ease-out);
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            outline: none;
+        }
+
+        input, select {
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-secondary);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-muted);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-overlay);
+            color: var(--color-primary);
+        }
+
+        .btn-sm {
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #a02020;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            color: var(--color-primary);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .form-input::placeholder {
+            color: var(--color-muted);
+        }
+
+        .form-input:hover {
+            border-color: var(--color-muted);
+        }
+
+        .form-input:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px var(--color-accent-ghost);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right var(--space-3) center;
+            padding-right: var(--space-7);
+        }
+
+        .card {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--duration-fast) var(--ease-out);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-3);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-full);
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            background: var(--color-success-light);
+            color: var(--color-success);
+        }
+
+        .badge-danger {
+            background: var(--color-danger-light);
+            color: var(--color-danger);
+        }
+
+        .badge-warning {
+            background: var(--color-warning-light);
+            color: var(--color-warning);
+        }
+
+        .badge-info {
+            background: var(--color-accent-light);
+            color: var(--color-accent);
+        }
+
+        .badge-neutral {
+            background: var(--color-surface);
+            color: var(--color-muted);
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--color-surface);
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--color-bg);
+            border-right: 1px solid var(--color-border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: var(--space-5) var(--space-5) var(--space-4);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .sidebar-brand-text {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-bold);
+            letter-spacing: -0.02em;
+            color: var(--color-primary);
+        }
+
+        .sidebar-brand-tagline {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+            margin-top: var(--space-1);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--space-3);
+            overflow-y: auto;
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: 14px 20px;
+            margin-bottom: var(--space-1);
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            color: var(--color-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-primary);
+        }
+
+        .sidebar-nav-item.is-active {
+            background: linear-gradient(135deg, #1a365d, #2c5282, #3182ce);
+            color: #fff;
+        }
+
+        .sidebar-nav-item.is-active .nav-icon {
+            stroke: #fff;
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            transition: stroke var(--duration-fast) var(--ease-out);
+        }
+
+        .sidebar-footer {
+            padding: var(--space-4) var(--space-5);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .sidebar-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: var(--color-accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: var(--weight-semibold);
+            color: var(--color-accent);
+            flex-shrink: 0;
+        }
+
+        .sidebar-user-name {
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-primary);
+        }
+
+        .sidebar-user-role {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 64px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .page-content {
+            flex: 1;
+            padding: var(--space-6);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-5);
+            gap: var(--space-4);
+        }
+
+        .page-header-left {
+            flex: 1;
+        }
+
+        .page-header-title {
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            letter-spacing: -0.02em;
+        }
+
+        .page-header-desc {
+            font-size: var(--text-sm);
+            color: var(--color-muted);
+            margin-top: var(--space-1);
+        }
+
+        .page-header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            flex-shrink: 0;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+            padding: 20px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            flex-wrap: wrap;
+        }
+
+        .trace-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .trace-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .trace-details h4 {
+            font-size: var(--text-sm);
+            font-weight: var(--weight-semibold);
+        }
+
+        .trace-details span {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+        }
+
+        .timeline {
+            position: relative;
+            padding: var(--space-5) 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--color-border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 56px;
+            padding-bottom: var(--space-6);
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 11px;
+            top: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: var(--shadow-sm);
+            z-index: 2;
+        }
+
+        .timeline-dot.success {
+            background: var(--color-success);
+        }
+
+        .timeline-dot.warning {
+            background: var(--color-warning);
+        }
+
+        .timeline-dot.danger {
+            background: var(--color-danger);
+        }
+
+        .timeline-dot.info {
+            background: var(--color-accent);
+        }
+
+        .timeline-dot.neutral {
+            background: var(--color-muted);
+        }
+
+        .timeline-content {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            transition: box-shadow var(--duration-fast) var(--ease-out);
+        }
+
+        .timeline-content:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-2);
+        }
+
+        .timeline-title {
+            font-size: var(--text-sm);
+            font-weight: var(--weight-semibold);
+        }
+
+        .timeline-time {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+            white-space: nowrap;
+        }
+
+        .timeline-desc {
+            font-size: var(--text-xs);
+            color: var(--color-secondary);
+            margin-bottom: var(--space-2);
+        }
+
+        .timeline-meta {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .timeline-meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-7) var(--space-6);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 48px;
+            height: 48px;
+            stroke: var(--color-border);
+            stroke-width: 1.5;
+            fill: none;
+            margin-bottom: var(--space-4);
+        }
+
+        .empty-state-title {
+            font-size: var(--text-md);
+            font-weight: var(--weight-medium);
+            color: var(--color-secondary);
+            margin-bottom: var(--space-2);
+        }
+
+        .empty-state-desc {
+            font-size: var(--text-sm);
+            color: var(--color-muted);
+            max-width: 360px;
+        }
+
+        .toast {
+            position: fixed;
+            top: var(--space-5);
+            right: var(--space-5);
+            padding: var(--space-4) var(--space-5);
+            background: #fff;
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            min-width: 280px;
+            animation: slideIn var(--duration-fast) var(--ease-out);
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--color-danger);
+        }
+
+        .toast-warning {
+            border-left: 4px solid var(--color-warning);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+        }
+
+        .confirm-modal {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            width: 400px;
+            padding: var(--space-5);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .confirm-title {
+            font-size: var(--text-md);
+            font-weight: var(--weight-semibold);
+            margin-bottom: var(--space-3);
+        }
+
+        .confirm-message {
+            font-size: var(--text-sm);
+            color: var(--color-secondary);
+            margin-bottom: var(--space-5);
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-3);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell" id="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-text">全链路温控系统</div>
+            <div class="sidebar-brand-tagline">全程监控 · 溯源可查</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>仪表盘</span>
+            </a>
+            <a href="task.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>运输任务</span>
+            </a>
+            <a href="route.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span>运输路线</span>
+            </a>
+            <a href="node.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>物流节点</span></a>
+            <a href="vehicle.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+                <span>车辆管理</span>
+            </a>
+            <a href="driver.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>司机管理</span>
+            </a>
+            <a href="warehouse.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>仓库管理</span>
+            </a>
+            <a href="goods.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                <span>货物管理</span>
+            </a>
+            <a href="supplier.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>供应商</span>
+            </a>
+            <a href="purchase.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>采购订单</span>
+            </a>
+            <a href="customs.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+                <span>跨境通关</span>
+            </a>
+            <a href="temperature.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                </svg>
+                <span>温控监控</span>
+            </a>
+            <a href="exception.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>异常处理</span></a>
+            <a href="trace.html" class="sidebar-nav-item is-active">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>物流溯源</span>
+            </a>
+            <a href="user.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>用户管理</span>
+            </a>
+            <a href="role.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>角色管理</span></a>
+            <a href="audit.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>审计日志</span></a>
+            <a href="recycle.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span>回收站</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">管</div>
+                <div>
+                    <div class="sidebar-user-name">管理员</div>
+                    <div class="sidebar-user-role">系统管理员</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">物流溯源</div>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost btn-sm" @click="handleLogout">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    退出登录
+                </button>
+            </div>
+        </header>
+        <div class="page-content">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <div class="page-header-title">货物溯源查询</div>
+                    <div class="page-header-desc">追踪货物从出库到交付的全链路流转记录</div>
+                </div>
+                <div class="page-header-actions">
+                    <button class="btn btn-primary" @click="exportTrace" :disabled="exporting">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        {{ exporting ? '导出中...' : '导出报告' }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <select class="form-input form-select" v-model="taskNo" @change="onTaskSelect"
+                        style="flex:1;max-width:400px">
+                    <option value="">-- 请选择运输任务 --</option>
+                    <option v-for="task in taskList" :key="task.id" :value="task.taskNo">
+                        {{ task.taskNo }} — {{ task.cargoType || '未知货物' }}
+                    </option>
+                </select>
+                <select class="form-input form-select" v-model="filterNodeType" style="width:140px">
+                    <option value="">全部节点</option>
+                    <option value="warehouse">仓库出库</option>
+                    <option value="transport">运输途中</option>
+                    <option value="customs">通关查验</option>
+                    <option value="delivery">已交付</option>
+                </select>
+                <button class="btn btn-secondary" @click="queryTrace" :disabled="loading">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    {{ loading ? '查询中...' : '查询' }}
+                </button>
+                <button class="btn btn-ghost" @click="resetFilters">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <polyline points="23 20 23 14 17 14"/>
+                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                    </svg>
+                    重置
+                </button>
+            </div>
+
+            <div class="card" style="padding:24px;margin-bottom:24px" v-if="taskInfo">
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                    <div class="trace-info">
+                        <div class="trace-avatar" style="background:#3b82f6">{{ getCargoInitial(taskInfo.cargoType) }}
+                        </div>
+                        <div class="trace-details">
+                            <h4>{{ taskInfo.cargoType || '未知货物' }}</h4>
+                            <span>任务: {{ taskInfo.taskNo }} · {{ taskInfo.vehiclePlateNo || '未分配' }}</span>
+                        </div>
+                    </div>
+                    <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
+                        <div style="text-align:center">
+                            <div style="font-size:12px;color:var(--color-muted)">起运地</div>
+                            <div style="font-weight:600">{{ taskInfo.startPoint || '-' }}</div>
+                        </div>
+                        <span style="color:var(--color-muted)">→</span>
+                        <div style="text-align:center">
+                            <div style="font-size:12px;color:var(--color-muted)">目的地</div>
+                            <div style="font-weight:600">{{ taskInfo.endPoint || '-' }}</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" @click="showTempCurve" :disabled="!taskNo">温度曲线</button>
+                        <div style="width:1px;height:40px;background:var(--color-border);margin:0 8px"></div>
+                        <div style="text-align:center">
+                            <div style="font-size:12px;color:var(--color-muted)">状态</div>
+                            <span class="badge"
+                                  :class="getStatusBadgeClass(taskInfo.taskStatus)">{{ getStatusText(taskInfo.taskStatus)
+                                }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:32px" v-if="traces.length > 0">
+                <div style="font-size:18px;font-weight:600;margin-bottom:24px">流转轨迹</div>
+                <div class="timeline">
+                    <div class="timeline-item" v-for="(trace, index) in traces" :key="index">
+                        <div class="timeline-dot" :class="trace.status || 'neutral'"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header"><span class="timeline-title">{{ trace.title }}</span><span
+                                    class="timeline-time">{{ trace.time || '-' }}</span></div>
+                            <div class="timeline-desc">{{ trace.desc }}</div>
+                            <div class="timeline-meta">
+                                <span class="timeline-meta-item" v-if="trace.location">📍 {{ trace.location }}</span>
+                                <span class="timeline-meta-item" v-if="trace.vehicleNo">🚛 {{ trace.vehicleNo }}</span>
+                                <span class="timeline-meta-item" v-if="trace.receiver">👤 {{ trace.receiver }}</span>
+                                <span class="timeline-meta-item" v-if="trace.temperature">🌡️ {{ trace.temperature
+                                    }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" v-if="taskInfo && traces.length === 0">
+                <div class="empty-state">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <div class="empty-state-title">暂无流转轨迹</div>
+                    <div class="empty-state-desc">该任务尚未产生流转记录，请稍后再试</div>
+                </div>
+            </div>
+
+            <div class="card" v-if="searched && !taskInfo && traces.length === 0">
+                <div class="empty-state">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <div class="empty-state-title">未找到相关溯源信息</div>
+                    <div class="empty-state-desc">请检查运输任务编号是否正确</div>
+                </div>
+            </div>
+
+            <div class="card" v-if="!searched && !taskInfo && traces.length === 0">
+                <div class="empty-state">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <div class="empty-state-title">请选择运输任务</div>
+                    <div class="empty-state-desc">从下拉菜单选择任务，自动加载溯源信息</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <transition name="toast-fade">
+        <div v-if="toast.visible" class="toast" :class="'toast-' + toast.type">
+            <svg v-if="toast.type === 'success'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <svg v-else-if="toast.type === 'error'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+            <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>{{ toast.message }}</span>
+        </div>
+    </transition>
+
+    <transition name="modal-fade">
+        <div v-if="confirmVisible" class="confirm-overlay" @click.self="confirmVisible = false">
+            <div class="confirm-modal">
+                <div class="confirm-title">确认退出</div>
+                <div class="confirm-message">确定要退出登录吗？退出后需要重新登录才能访问系统。</div>
+                <div class="confirm-actions">
+                    <button class="btn btn-secondary btn-sm" @click="confirmVisible = false">取消</button>
+                    <button class="btn btn-danger btn-sm" @click="executeLogout">确认退出</button>
+                </div>
+            </div>
+        </div>
+    </transition>
+
+    <!-- F-03 温度趋势曲线弹窗（必须在 #app 内，否则 Vue 指令不生效） -->
+    <div id="tempCurveModal" v-show="tempChartVisible" @click.self="tempChartVisible = false"
+         style="position:fixed;inset:0;background-color:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;width:92%;max-width:920px;margin:auto;overflow:hidden;animation:modalSlideUp 0.25s;">
+            <div style="padding:20px 24px;border-bottom:1px solid #e8e8e8;display:flex;justify-content:space-between">
+                <h3 style="font-size:20px;font-weight:600;margin:0">温度趋势曲线 · {{ taskNo }}</h3>
+                <button @click="tempChartVisible = false" style="background:none;border:none;cursor:pointer">
+                    <svg style="width:24px;height:24px;stroke:#8a8a8a;stroke-width:2;fill:none" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div style="padding:20px 24px;">
+                <div style="font-size:13px;color:var(--color-muted);margin-bottom:12px">
+                    共 <b>{{ tempSummary.total }}</b> 个记录点，越界 <b style="color:var(--color-danger)">{{ tempSummary.abnormal }}</b> 个（红点）· 灰色区间带 = 阈值 {{ tempSummary.minTemp }}~{{ tempSummary.maxTemp }}°C
+                </div>
+                <canvas id="tempCurveCanvas" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const {createApp, ref, reactive, onMounted} = Vue;
+
+    createApp({
+        setup() {
+            const taskNo = ref('');
+            const filterNodeType = ref('');
+            const traces = ref([]);
+
+            // BUG-149（2026-11-23 人眼走查发现）：后台溯源页缺去重，与 H5 不一致。
+            // 任务出发会自动登记首条温度，司机紧跟上报一条 → 同地点两条相邻记录，
+            // H5（m/trace.html、m/order-detail.html）已按 BUG-144 合并，后台页漏改。
+            // 规则与 H5 同源：标题去括号后相同 + 时间差 ≤120s → 合并为一条，
+            // 保留后一条（司机采集），备注并入「含出发自动登记」。
+            function dedupeTraces(list) {
+                const base = s => String(s || '').replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+                const ts = s => new Date(String(s || '').replace(' ', 'T')).getTime();
+                const out = [];
+                for (const n of list) {
+                    const prev = out[out.length - 1];
+                    const dt = prev ? (ts(n.time) - ts(prev.time)) : Infinity;
+                    if (prev && base(prev.title) === base(n.title) && Math.abs(dt) <= 120000) {
+                        if (String(prev.desc || '').includes('自动登记')) {
+                            const merged = Object.assign({}, n);
+                            merged.desc = (n.desc || '温度记录') + '（含出发自动登记）';
+                            out[out.length - 1] = merged;
+                        }
+                        continue;
+                    }
+                    out.push(Object.assign({}, n));
+                }
+                return out;
+            }
+            const taskInfo = ref(null);
+            const searched = ref(false);
+            const loading = ref(false);
+            const exporting = ref(false);
+            const confirmVisible = ref(false);
+            const taskList = ref([]);
+            const toast = reactive({visible: false, message: '', type: 'success'});
+
+            let toastTimer = null;
+
+            const showToast = (message, type = 'success') => {
+                if (toastTimer) clearTimeout(toastTimer);
+                toast.message = message;
+                toast.type = type;
+                toast.visible = true;
+                toastTimer = setTimeout(() => {
+                    toast.visible = false;
+                }, 2700);
+            };
+
+            const getCargoInitial = (cargoType) => {
+                if (!cargoType) return '货';
+                return cargoType.charAt(0);
+            };
+
+            const loadTaskList = async () => {
+                try {
+                    const res = await axios.get('/task/list', {params: {_t: Date.now()}});
+                    if (res.data && Array.isArray(res.data)) {
+                        taskList.value = res.data;
+                    } else if (res.data && res.data.data) {
+                        taskList.value = res.data.data;
+                    }
+                } catch (e) {
+                    console.log('加载任务列表失败', e);
+                }
+            };
+
+            const onTaskSelect = () => {
+                if (taskNo.value) queryTrace();
+            };
+
+            const queryTrace = async () => {
+                if (!taskNo.value.trim()) {
+                    showToast('请选择运输任务', 'error');
+                    return;
+                }
+                searched.value = true;
+                loading.value = true;
+                try {
+                    const res = await axios.get('/trace/query', {
+                        params: {
+                            taskNo: taskNo.value.trim(),
+                            nodeType: filterNodeType.value || undefined,
+                            _t: Date.now()
+                        }
+                    });
+                    if (res.data && res.data.code === 200 && res.data.data && res.data.data.task) {
+                        taskInfo.value = res.data.data.task;
+                        traces.value = dedupeTraces(res.data.data.traces || []);
+                        showToast(traces.value.length > 0 ? `查询成功，共找到 ${traces.value.length} 条流转记录` : '查询成功，但暂无流转轨迹', traces.value.length > 0 ? 'success' : 'warning');
+                    } else {
+                        taskInfo.value = null;
+                        traces.value = [];
+                        showToast((res.data && res.data.msg) || '未找到相关溯源信息', 'warning');
+                    }
+                } catch (e) {
+                    taskInfo.value = null;
+                    traces.value = [];
+                    showToast(e.response?.data?.message || e.message || '网络请求失败', 'error');
+                } finally {
+                    loading.value = false;
+                }
+            };
+
+            const exportTrace = async () => {
+                if (!taskNo.value.trim()) {
+                    showToast('请先选择运输任务', 'error');
+                    return;
+                }
+                if (exporting.value) return;
+                exporting.value = true;
+                try {
+                    // 后端 /trace/export 返回 Result JSON（非 PDF 流），契约按 JSON 导出（审查 BUG-14 修复）
+                    const res = await axios.get('/trace/export', {
+                        params: {taskNo: taskNo.value.trim()}
+                    });
+                    if (!res.data || res.data.code !== 200) {
+                        showToast((res.data && res.data.msg) || '导出失败', 'error');
+                        return;
+                    }
+                    const blob = new Blob([JSON.stringify(res.data, null, 2)], {type: 'application/json'});
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.setAttribute('download', `溯源报告_${taskNo.value.trim()}_${Date.now()}.json`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                    showToast('溯源数据已导出（JSON 格式）');
+                } catch (e) {
+                    showToast(e.response?.data?.message || e.message || '导出失败', 'error');
+                } finally {
+                    exporting.value = false;
+                }
+            };
+
+            const resetFilters = () => {
+                taskNo.value = '';
+                filterNodeType.value = '';
+                taskInfo.value = null;
+                traces.value = [];
+                searched.value = false;
+                showToast('已重置筛选条件');
+            };
+
+            // ============ F-03 温度趋势曲线 ============
+            const tempChartVisible = Vue.ref(false);
+            const tempSummary = Vue.ref({total: 0, abnormal: 0, minTemp: '-', maxTemp: '-'});
+            let tempChartInstance = null;
+
+            const showTempCurve = async () => {
+                if (!taskNo.value.trim()) {
+                    showToast('请先选择运输任务', 'error');
+                    return;
+                }
+                try {
+                    const res = await axios.get('/temperature/list', {
+                        params: {taskId: taskNo.value.trim(), _t: Date.now()}
+                    });
+                    if (!res.data || res.data.code !== 200) {
+                        showToast((res.data && res.data.msg) || '温度数据获取失败', 'error');
+                        return;
+                    }
+                    const temps = (res.data.data || []).slice()
+                        .sort((a, b) => String(a.recordTime).localeCompare(String(b.recordTime)));
+                    tempChartVisible.value = true;
+                    Vue.nextTick(() => {
+                        const labels = temps.map(t => String(t.recordTime).slice(11, 19));
+                        const values = temps.map(t => Number(t.currentTemp));
+                        const abnormals = temps.map(t => t.status === 0);
+                        const first = temps[0] || {};
+                        const minV = first.minTemp != null ? Number(first.minTemp) : null;
+                        const maxV = first.maxTemp != null ? Number(first.maxTemp) : null;
+                        tempSummary.value = {
+                            total: temps.length,
+                            abnormal: abnormals.filter(Boolean).length,
+                            minTemp: minV, maxTemp: maxV
+                        };
+                        const datasets = [
+                            {label: '当前温度(°C)', data: values, borderColor: '#3182ce',
+                             backgroundColor: '#3182ce', tension: 0.25, pointRadius: 4, borderWidth: 2,
+                             pointBackgroundColor: temps.map(t => t.status === 0 ? '#c53030' : '#3182ce'),
+                             pointBorderColor: temps.map(t => t.status === 0 ? '#c53030' : '#3182ce'), fill: false}
+                        ];
+                        if (minV != null && maxV != null) {
+                            // 阈值区间带：min 线 + max 线 fill 到前一条
+                            datasets.unshift({label: '阈值上限', data: labels.map(() => maxV), borderColor: 'rgba(197,48,48,0.35)', borderDash: [6, 4], pointRadius: 0, fill: false});
+                            datasets.splice(1, 0, {label: '阈值下限', data: labels.map(() => minV), borderColor: 'rgba(39,103,73,0.35)', borderDash: [6, 4], pointRadius: 0, fill: '-1', backgroundColor: 'rgba(49,130,206,0.06)'});
+                        }
+                        const canvas = document.getElementById('tempCurveCanvas');
+                        if (tempChartInstance) tempChartInstance.destroy();
+                        tempChartInstance = new Chart(canvas, {
+                            type: 'line',
+                            data: {labels, datasets},
+                            options: {
+                                responsive: true, maintainAspectRatio: false,
+                                scales: {y: {title: {display: true, text: '温度(°C)'}}}
+                            }
+                        });
+                    });
+                } catch (e) {
+                    showToast('温度数据获取失败', 'error');
+                }
+            };
+
+            const getStatusBadgeClass = (s) => ({
+                0: 'badge-neutral',
+                1: 'badge-info',
+                2: 'badge-warning',
+                3: 'badge-success'
+            }[s] || 'badge-neutral');
+            const getStatusText = (s) => ({0: '待出发', 1: '运输中', 2: '已完成', 3: '已取消'}[s] || '未知');
+            const handleLogout = () => {
+                confirmVisible.value = true;
+            };
+            const executeLogout = () => {
+                confirmVisible.value = false;
+                showToast('正在退出...', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 500);
+            };
+
+            onMounted(() => {
+                loadTaskList();
+            });
+
+            return {
+                taskNo, filterNodeType, traces, taskInfo, searched, loading, exporting,
+                tempChartVisible, tempSummary, showTempCurve,
+                toast, confirmVisible, taskList,
+                showToast, getCargoInitial, loadTaskList, onTaskSelect,
+                queryTrace, exportTrace, resetFilters,
+                getStatusBadgeClass, getStatusText, handleLogout, executeLogout
+            };
+        }
+    }).mount('#app');
+</script>
+<script src="js/auth.js"></script>
+<script src="/js/notice-badge.js"></script>
+<script src="js/modal-fix.js"></script>
+</body>
+</html>

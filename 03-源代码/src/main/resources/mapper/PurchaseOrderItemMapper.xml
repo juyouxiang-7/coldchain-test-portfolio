@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coldchain.mapper.PurchaseOrderItemMapper">
+    <resultMap id="BaseResultMap" type="com.example.coldchain.pojo.PurchaseOrderItem">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="goods_id" property="goodsId"/>
+        <result column="goods_num" property="goodsNum"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="subtotal" property="subtotal"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id,order_no,goods_id,goods_num,unit_price,subtotal
+    </sql>
+    <select id="listAll" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order_item
+    </select>
+    <select id="listByOrderNo" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/> from purchase_order_item where order_no=#{orderNo}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into purchase_order_item(order_no,goods_id,goods_num,unit_price,subtotal)
+        values(#{orderNo},#{goodsId},#{goodsNum},#{unitPrice},#{subtotal})
+    </insert>
+    <delete id="deleteByOrderNo">
+        delete from purchase_order_item where order_no=#{orderNo}
+    </delete>
+
+    <!-- G2：更新明细数量/小计（按 id 定位，不新增行） -->
+    <update id="update">
+        update purchase_order_item set goods_num=#{goodsNum}, subtotal=#{subtotal}
+        where id=#{id}
+    </update>
+</mapper>

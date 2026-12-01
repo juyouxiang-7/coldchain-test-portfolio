@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>鲜达冷链 - 司机端</title>
+  <link rel="stylesheet" href="/m/m.css">
+</head>
+<body>
+<div id="app">
+  <div class="navbar">
+    <span class="title">🚚 司机工作台</span>
+    <span style="display:flex;align-items:center;gap:12px">
+      <!-- G5：消息中心入口（未读红点） -->
+      <span style="position:relative;cursor:pointer;font-size:20px" @click="openMessages">🔔
+        <span v-if="unreadCount>0" style="position:absolute;top:-6px;right:-8px;background:#f44336;color:#fff;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;padding:0 3px">{{ unreadCount }}</span>
+      </span>
+      <span style="font-size:12px" v-if="me">{{ me.name }}</span>
+    </span>
+  </div>
+
+  <div class="page-pad">
+    <!-- 状态筛选 -->
+    <div class="card" style="display:flex;gap:8px;padding:10px">
+      <button class="btn small" :class="filter===null ? '' : 'plain'" style="flex:1" @click="filter=null">全部</button>
+      <button class="btn small" :class="filter===0 ? '' : 'plain'" style="flex:1" @click="filter=0">待出发</button>
+      <button class="btn small" :class="filter===1 ? '' : 'plain'" style="flex:1" @click="filter=1">运输中</button>
+      <button class="btn small" :class="filter===2 ? '' : 'plain'" style="flex:1" @click="filter=2">已完成</button>
+    </div>
+
+    <!-- 任务卡片 -->
+    <div class="card" v-for="t in filteredTasks" :key="t.id" @click="openDetail(t)" style="cursor:pointer">
+      <div class="row">
+        <span style="font-family:monospace;font-size:13px">{{ t.taskNo }}</span>
+        <span class="tag" :class="'s' + taskTag(t.taskStatus)">{{ taskText(t.taskStatus) }}</span>
+      </div>
+      <div class="row">
+        <span class="label">{{ t.routeName }}</span>
+        <span style="color:#1e88e5;font-weight:600">{{ t.cargoType }}</span>
+      </div>
+      <div class="row">
+        <span class="label">🚛 {{ t.vehiclePlateNo }} · 要求 {{ t.requireTemp }}°C</span>
+        <span class="label">{{ formatTime(t.planStartTime) }}</span>
+      </div>
+    </div>
+    <div class="empty" v-if="!loading && filteredTasks.length===0">该状态下暂无任务</div>
+
+    <!-- 任务详情/操作弹层 -->
+    <div v-if="detail" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;max-width:480px;left:50%;transform:translateX(-50%)">
+      <div style="background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px 24px;max-height:85vh;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-weight:600">{{ detail.taskNo }}</div>
+          <span class="tag" :class="'s' + taskTag(detail.taskStatus)">{{ taskText(detail.taskStatus) }}</span>
+        </div>
+        <div class="row"><span class="label">货物</span><span>{{ detail.cargoType }} · 要求 {{ detail.requireTemp }}°C</span></div>
+        <div class="row"><span class="label">温控区间</span><span>{{ detail.minTemp }}°C ~ {{ detail.maxTemp }}°C</span></div>
+        <div class="row"><span class="label">车辆</span><span>{{ detail.vehiclePlateNo }}</span></div>
+        <div class="row"><span class="label">路线</span><span>{{ detail.routeName }}</span></div>
+        <div class="row" v-if="detail.orderNo"><span class="label">订单</span><span style="font-family:monospace">{{ detail.orderNo }}</span></div>
+        <div class="row"><span class="label">计划出发</span><span>{{ formatTime(detail.planStartTime) }}</span></div>
+        <div class="row"><span class="label">计划到达</span><span>{{ formatTime(detail.planEndTime) }}</span></div>
+
+        <!-- 操作按钮 -->
+        <div style="display:flex;gap:10px;margin:16px 0" v-if="detail.taskStatus===0 || detail.taskStatus===1">
+          <button class="btn" style="flex:1" v-if="detail.taskStatus===0" :disabled="acting" @click="depart">🚀 确认出发</button>
+          <button class="btn" style="flex:1;background:linear-gradient(135deg,#26a69a,#00796b)" v-if="detail.taskStatus===1" :disabled="acting" @click="arrive">📦 确认到达</button>
+        </div>
+
+        <!-- 温控上报（运输中） -->
+        <div v-if="detail.taskStatus===1" style="border-top:1px solid #eee;padding-top:14px;margin-top:6px">
+          <div style="font-weight:600;margin-bottom:10px">🌡️ 温控上报</div>
+          <div class="field">
+            <label>当前站点</label>
+            <select v-model="tempForm.location">
+              <option v-for="n in detail.nodes" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>当前温度(°C) <small style="color:#999">区间 {{ detail.minTemp }}~{{ detail.maxTemp }}，越界自动生成异常单</small></label>
+            <input v-model.number="tempForm.currentTemp" type="number" step="0.1">
+            <!-- H5-01：越界预提醒 -->
+            <div v-if="tempOutOfRange" style="color:#f44336;font-size:12px;margin-top:6px">
+              ⚠️ 该温度越界，将自动生成异常单
+            </div>
+          </div>
+          <!-- BUG-121：湿度可选上报，越货物湿度标准自动生成「湿度异常」（与服务端 HumidityStandard 同口径） -->
+          <div class="field">
+            <label>当前湿度(%) <small style="color:#999">0~100，可选；越货物湿度标准将生成湿度异常</small></label>
+            <input v-model.number="tempForm.humidity" type="number" step="1" min="0" max="100">
+          </div>
+          <!-- G4：补录登记时间（默认当前，可改历史时间点） -->
+          <div class="field">
+            <label>登记时间 <small style="color:#999">默认当前；漏报节点可改历史时间补录</small></label>
+            <input v-model="tempForm.recordTime" type="datetime-local">
+          </div>
+          <button class="btn plain" style="width:100%" :disabled="acting" @click="reportTemp">{{ acting ? '上报中…' : '上报温度' }}</button>
+        </div>
+
+        <!-- 异常上报（运输中/待出发） -->
+        <div v-if="detail.taskStatus===0 || detail.taskStatus===1" style="border-top:1px solid #eee;padding-top:14px;margin-top:6px">
+          <div style="font-weight:600;margin-bottom:10px">⚠️ 异常上报</div>
+          <div class="field">
+            <label>异常类型</label>
+            <select v-model="excForm.exceptionType">
+              <option>车辆故障</option><option>延时</option><option>通关异常</option><option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>异常描述</label>
+            <input v-model.trim="excForm.exceptionDesc" placeholder="简述情况">
+          </div>
+          <button class="btn plain" style="width:100%;border-color:#f44336;color:#f44336" :disabled="acting" @click="reportExc">提交异常</button>
+        </div>
+
+        <button class="btn plain" style="width:100%;margin-top:14px" @click="detail=null">关闭</button>
+      </div>
+    </div>
+
+    <!-- G5：消息中心弹层 -->
+    <div v-if="msgPanel" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;max-width:480px;left:50%;transform:translateX(-50%)" @click.self="msgPanel=false">
+      <div style="background:#fff;width:100%;border-radius:14px 14px 0 0;padding:18px 16px 24px;max-height:70vh;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <div style="font-weight:600">🔔 消息中心</div>
+          <span class="label" @click="msgPanel=false" style="cursor:pointer">关闭</span>
+        </div>
+        <div class="card" style="margin:0 0 10px;box-shadow:none;border:1px solid #eee"
+             v-for="m in messages" :key="m.id" @click="openMessageTask(m)" style="cursor:pointer">
+          <div class="row">
+            <span :style="m.isRead===0 ? 'font-weight:600' : ''">{{ m.isRead===0 ? '🔴 ' : '' }}{{ m.title }}</span>
+            <span class="label">{{ formatTime(m.createTime) }}</span>
+          </div>
+          <div class="row"><span class="label">{{ m.content }}</span></div>
+        </div>
+        <div class="empty" v-if="messages.length===0">暂无消息</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <a href="/m/driver.html" class="active"><span class="ico">🚚</span>我的任务</a>
+    <a href="javascript:void(0)" @click="logout"><span class="ico">🚪</span>退出</a>
+  </div>
+</div>
+
+<script src="/lib/vue.global.prod.js"></script>
+<script src="/lib/axios.min.js"></script>
+<script src="/m/api.js"></script>
+<script>
+const { createApp, ref, reactive, computed, onMounted } = Vue;
+createApp({
+  setup() {
+    const me = ref(null);
+    const tasks = ref([]);
+    const filter = ref(null);
+    const loading = ref(true);
+    const detail = ref(null);
+    const acting = ref(false);
+    const tempForm = reactive({ location: '', currentTemp: null, humidity: null, recordTime: '' });
+    const excForm = reactive({ exceptionType: '车辆故障', exceptionDesc: '' });
+
+    const TASK_STATUS = ['待出发', '运输中', '已完成', '已取消'];
+    function taskText(s) { return TASK_STATUS[s] != null ? TASK_STATUS[s] : '未知'; }
+    function taskTag(s) { return s === 2 ? 'ok' : (s === 3 ? 's4' : 's2'); }
+    function formatTime(t) { return t ? String(t).replace('T', ' ').slice(0, 16) : '-'; }
+
+    const filteredTasks = computed(() =>
+      filter.value === null ? tasks.value : tasks.value.filter(t => t.taskStatus === filter.value)
+    );
+
+    // H5-01：输入温度是否超出任务温控区间（null 输入时不判）
+    const tempOutOfRange = computed(() => {
+      const v = tempForm.currentTemp;
+      const min = detail.value && detail.value.minTemp;
+      const max = detail.value && detail.value.maxTemp;
+      if (v === null || v === '' || isNaN(v)) return false;
+      if ((min === null || min === undefined) && (max === null || max === undefined)) return false;
+      if (min !== null && min !== undefined && v < min) return true;
+      if (max !== null && max !== undefined && v > max) return true;
+      return false;
+    });
+
+    async function loadTasks() {
+      loading.value = true;
+      try {
+        const r = await cApi.get('/m/driver/tasks');
+        tasks.value = r.data;
+      } catch (e) { cToast(e.message); }
+      finally { loading.value = false; }
+    }
+
+    async function openDetail(t) {
+      try {
+        const r = await cApi.get('/m/driver/task/' + t.id);
+        detail.value = r.data;
+        tempForm.location = r.data.nodes && r.data.nodes.length ? r.data.nodes[0] : '';
+        tempForm.currentTemp = null;
+        tempForm.humidity = null;
+        tempForm.recordTime = toLocalInput(new Date()); // G4：默认当前
+        excForm.exceptionDesc = '';
+      } catch (e) { cToast(e.message); }
+    }
+
+    async function depart() {
+      if (acting.value) return;
+      if (!(await confirmAction('确认出发？出发后自动登记首条温控，订单变运输中。'))) return;
+      acting.value = true;
+      try {
+        const r = await cApi.post('/m/driver/task/' + detail.value.id + '/depart');
+        cToast(r.msg || '出发成功');
+        detail.value = null;
+        loadTasks();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = false; }
+    }
+
+    async function arrive() {
+      if (acting.value) return;
+      if (!(await confirmAction('确认到达？订单将自动签收。'))) return;
+      acting.value = true;
+      try {
+        const r = await cApi.post('/m/driver/task/' + detail.value.id + '/arrive');
+        cToast(r.msg || '到达成功');
+        detail.value = null;
+        loadTasks();
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = false; }
+    }
+
+    async function reportTemp() {
+      if (acting.value) return;
+      if (tempForm.currentTemp === null || isNaN(tempForm.currentTemp)) { cToast('请输入温度'); return; }
+      // H5-01：越界时二次确认，保留负向测试（坚持提交仍会生成异常单）能力
+      if (tempOutOfRange.value) {
+        const ok = await confirmAction(
+          `输入温度 ${tempForm.currentTemp}°C 超出区间 ${detail.value.minTemp}~${detail.value.maxTemp}°C，` +
+          '提交后将自动生成异常单。确认上报？'
+        );
+        if (!ok) return;
+      }
+      acting.value = true;
+      try {
+        const payload = {
+          taskId: detail.value.id,
+          currentTemp: tempForm.currentTemp,
+          location: tempForm.location,
+          remark: '司机端上报'
+        };
+        // BUG-121：湿度可选携带（未填不传，保持与旧行为兼容）
+        if (tempForm.humidity !== null && tempForm.humidity !== '' && !isNaN(tempForm.humidity)) {
+          payload.currentHumidity = tempForm.humidity;
+        }
+        // G4：登记时间非默认当前时随表单提交（补录）
+        if (tempForm.recordTime) {
+          payload.recordTime = tempForm.recordTime.replace('T', ' ');
+        }
+        const r = await cApi.post('/m/driver/temperature', payload);
+        cToast(r.msg || '上报成功');
+        tempForm.currentTemp = null;
+        tempForm.humidity = null;
+        tempForm.recordTime = toLocalInput(new Date());
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = false; }
+    }
+
+    // G4：Date → datetime-local 格式（yyyy-MM-ddTHH:mm）
+    function toLocalInput(d) {
+      const p = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+        + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    async function reportExc() {
+      if (acting.value) return;
+      if (!excForm.exceptionDesc) { cToast('请填写异常描述'); return; }
+      acting.value = true;
+      try {
+        const r = await cApi.post('/m/driver/exception', {
+          taskId: detail.value.id,
+          exceptionType: excForm.exceptionType,
+          exceptionDesc: excForm.exceptionDesc
+        });
+        cToast(r.msg || '上报成功');
+        excForm.exceptionDesc = '';
+      } catch (e) { cToast(e.message); }
+      finally { acting.value = false; }
+    }
+
+    // 页面内确认弹窗（替代原生 confirm，避免浏览器策略静默吞掉）
+    function confirmAction(msg) {
+      const overlay = document.createElement('div');
+      overlay.className = 'detail-modal-overlay';
+      overlay.style.zIndex = 3000;
+      overlay.innerHTML = `<div class="detail-modal-content" style="width:320px">
+        <div class="detail-modal-header"><span>⚠️ 操作确认</span></div>
+        <div class="detail-modal-body"><p style="margin:0;font-size:14px;line-height:1.6">${msg}</p></div>
+        <div style="padding:16px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #eee">
+          <button class="btn btn-secondary btn-sm" id="ca-no">取消</button>
+          <button class="btn btn-primary btn-sm" id="ca-ok">确认</button>
+        </div></div>`;
+      document.body.appendChild(overlay);
+      return new Promise(resolve => {
+        overlay.querySelector('#ca-ok').onclick = () => { overlay.remove(); resolve(true); };
+        overlay.querySelector('#ca-no').onclick = () => { overlay.remove(); resolve(false); };
+        overlay.onclick = e => { if (e.target === overlay) { overlay.remove(); resolve(false); } };
+      });
+    }
+
+    async function logout() {
+      try { await cApi.post('/m/auth/logout'); } catch (e) {}
+      location.href = '/m/login.html';
+    }
+
+    // G5：消息中心
+    const msgPanel = ref(false);
+    const messages = ref([]);
+    const unreadCount = ref(0);
+
+    async function loadUnread() {
+      try {
+        const r = await cApi.get('/m/driver/messages/unread-count');
+        unreadCount.value = r.data.count || 0;
+      } catch (e) { /* 静默 */ }
+    }
+
+    async function openMessages() {
+      msgPanel.value = true;
+      try {
+        const r = await cApi.get('/m/driver/messages');
+        messages.value = r.data;
+        // 打开面板即把未读清零刷新红点（逐条已读）
+        for (const m of messages.value.filter(x => x.isRead === 0)) {
+          try { await cApi.post('/m/driver/messages/' + m.id + '/read'); } catch (e) {}
+        }
+        loadUnread();
+      } catch (e) { cToast(e.message); }
+    }
+
+    // 点击消息跳对应任务详情
+    async function openMessageTask(m) {
+      if (m.taskId == null) return;
+      msgPanel.value = false;
+      try {
+        const r = await cApi.get('/m/driver/task/' + m.taskId);
+        detail.value = r.data;
+        tempForm.location = r.data.nodes && r.data.nodes.length ? r.data.nodes[0] : '';
+        tempForm.currentTemp = null;
+      } catch (e) { cToast(e.message); }
+    }
+
+    onMounted(async () => {
+      try {
+        const r = await cApi.get('/m/auth/me');
+        if (r.data.role !== 'driver') { location.href = '/m/staff-home.html'; return; }
+        me.value = r.data;
+        loadTasks();
+        loadUnread();
+        setInterval(loadUnread, 30000); // 30 秒刷新红点
+      } catch (e) {
+        location.href = '/m/login.html?role=driver';
+      }
+    });
+    return { me, tasks, filter, loading, detail, acting, tempForm, excForm, filteredTasks, tempOutOfRange,
+             msgPanel, messages, unreadCount, openMessages, openMessageTask,
+             taskText, taskTag, formatTime, openDetail, depart, arrive, reportTemp, reportExc, logout };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

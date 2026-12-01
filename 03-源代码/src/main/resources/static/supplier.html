@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供应商管理 | 全链路温控系统</title>
+    <script src="lib/vue.global.prod.js"></script>
+    <script src="lib/axios.min.js"></script>
+    <script src="js/api.js"></script>
+    <style>
+        :root {
+            --color-primary: #1a365d;
+            --color-secondary: #4a4a4a;
+            --color-muted: #8a8a8a;
+            --color-border: #e8e8e8;
+            --color-border-light: #f0f0f0;
+            --color-surface: #fafafa;
+            --color-surface-hover: #f5f5f5;
+            --color-bg: #ffffff;
+            --color-overlay: rgba(26, 26, 26, 0.04);
+            --color-accent: #3182ce;
+            --color-accent-light: #ebf8ff;
+            --color-accent-ghost: rgba(49, 130, 206, 0.08);
+            --color-success: #276749;
+            --color-success-light: #e8f5ee;
+            --color-danger: #c53030;
+            --color-danger-light: #fbe8eb;
+            --color-warning: #c05621;
+            --color-warning-light: #fef7e6;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --text-xs: 14px;
+            --text-sm: 16px;
+            --text-lg: 26px;
+            --text-xl: 34px;
+            --weight-medium: 500;
+            --weight-semibold: 600;
+            --weight-bold: 700;
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 24px;
+            --space-6: 32px;
+            --space-7: 48px;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04);
+            --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.06);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-fast: 150ms;
+            --duration-normal: 250ms;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            font-size: 18px;
+            -webkit-font-smoothing: antialiased
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-primary);
+            background: var(--color-bg);
+            line-height: 1.6;
+            letter-spacing: -0.01em
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color var(--duration-fast) var(--ease-out)
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+            outline: none
+        }
+
+        input, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+            outline: none
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+            user-select: none
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .btn-primary:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md)
+        }
+
+        .btn-secondary {
+            background: var(--color-surface);
+            color: var(--color-secondary);
+            border: 1px solid var(--color-border)
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-muted)
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--color-secondary)
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-overlay);
+            color: var(--color-primary)
+        }
+
+        .btn-sm {
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-xs);
+            border-radius: var(--radius-sm)
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+            color: #fff
+        }
+
+        .btn-danger:hover {
+            background: #a02020
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            color: var(--color-primary);
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            transition: all var(--duration-fast) var(--ease-out)
+        }
+
+        .form-input::placeholder {
+            color: var(--color-muted)
+        }
+
+        .form-input:hover {
+            border-color: var(--color-muted)
+        }
+
+        .form-input:focus {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px var(--color-accent-ghost)
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right var(--space-3) center;
+            padding-right: var(--space-7)
+        }
+
+        .card {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--duration-fast) var(--ease-out);
+            overflow: hidden
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md)
+        }
+
+        .alpine-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: var(--text-sm)
+        }
+
+        .alpine-table thead th {
+            padding: 18px 20px;
+            font-size: 14px;
+            font-weight: var(--weight-semibold);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--color-muted);
+            background: var(--color-surface);
+            border-bottom: 2px solid var(--color-border);
+            text-align: left;
+            white-space: nowrap
+        }
+
+        .alpine-table thead th:first-child {
+            border-radius: var(--radius-sm) 0 0 0
+        }
+
+        .alpine-table thead th:last-child {
+            border-radius: 0 var(--radius-sm) 0 0
+        }
+
+        .alpine-table tbody td {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--color-border-light);
+            color: var(--color-secondary);
+            vertical-align: middle;
+            font-size: 16px
+        }
+
+        .alpine-table tbody tr {
+            transition: background-color var(--duration-fast) var(--ease-out)
+        }
+
+        .alpine-table tbody tr:hover {
+            background: var(--color-surface-hover)
+        }
+
+        .alpine-table tbody tr:last-child td:first-child {
+            border-radius: 0 0 0 var(--radius-sm)
+        }
+
+        .alpine-table tbody tr:last-child td:last-child {
+            border-radius: 0 0 var(--radius-sm) 0
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-3);
+            font-size: var(--text-xs);
+            font-weight: var(--weight-medium);
+            border-radius: var(--radius-full);
+            white-space: nowrap
+        }
+
+        .badge-success {
+            background: var(--color-success-light);
+            color: var(--color-success)
+        }
+
+        .badge-danger {
+            background: var(--color-danger-light);
+            color: var(--color-danger)
+        }
+
+        .badge-warning {
+            background: var(--color-warning-light);
+            color: var(--color-warning)
+        }
+
+        .badge-neutral {
+            background: var(--color-surface);
+            color: var(--color-muted);
+            border: 1px solid var(--color-border)
+        }
+
+        .badge-info {
+            background: var(--color-accent-light);
+            color: var(--color-accent)
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+            background: var(--color-surface)
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--color-bg);
+            border-right: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: var(--space-5) var(--space-5) var(--space-4);
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .sidebar-brand-text {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-bold);
+            letter-spacing: -0.02em;
+            color: var(--color-primary);
+        }
+
+        .sidebar-brand-tagline {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+            margin-top: var(--space-1);
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--space-3);
+            overflow-y: auto;
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: 14px 20px;
+            margin-bottom: var(--space-1);
+            font-size: 16px;
+            font-weight: var(--weight-medium);
+            color: var(--color-secondary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-primary);
+        }
+
+        .sidebar-nav-item.is-active {
+            background: linear-gradient(135deg, #1a365d, #2c5282, #3182ce);
+            color: #fff;
+        }
+
+        .sidebar-nav-item.is-active .nav-icon {
+            stroke: #fff;
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            transition: stroke var(--duration-fast) var(--ease-out);
+        }
+
+        .sidebar-footer {
+            padding: var(--space-4) var(--space-5);
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .sidebar-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--color-accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: var(--weight-semibold);
+            color: var(--color-accent);
+            flex-shrink: 0;
+        }
+
+        .sidebar-user-name {
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--color-primary);
+        }
+
+        .sidebar-user-role {
+            font-size: var(--text-xs);
+            color: var(--color-muted);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            height: 64px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .topbar {
+            height: 64px;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            position: sticky;
+            top: 0;
+            z-index: 50
+        }
+
+        .topbar-title {
+            font-size: var(--text-lg);
+            font-weight: var(--weight-semibold)
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3)
+        }
+
+        .page-content {
+            flex: 1;
+            padding: var(--space-6)
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-5);
+            gap: var(--space-4)
+        }
+
+        .page-header-left {
+            flex: 1
+        }
+
+        .page-header-title {
+            font-size: var(--text-xl);
+            font-weight: var(--weight-semibold);
+            letter-spacing: -0.02em
+        }
+
+        .page-header-desc {
+            font-size: var(--text-sm);
+            color: var(--color-muted);
+            margin-top: var(--space-1)
+        }
+
+        .page-header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            flex-shrink: 0
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+            padding: 20px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            flex-wrap: wrap
+        }
+
+        .supplier-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .supplier-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        .supplier-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px
+        }
+
+        .supplier-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-primary)
+        }
+
+        .supplier-addr {
+            font-size: 12px;
+            color: var(--color-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .contact-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px
+        }
+
+        .contact-name {
+            font-weight: 500
+        }
+
+        .contact-phone {
+            font-size: 12px;
+            color: var(--color-muted)
+        }
+
+        .scope-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px
+        }
+
+        .scope-tag {
+            background: var(--color-surface);
+            padding: 2px 10px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            color: var(--color-secondary);
+            border: 1px solid var(--color-border)
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            background: #fff;
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 280px;
+            animation: slideIn .15s var(--ease-out);
+            transition: opacity .3s
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--color-success)
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--color-danger)
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%)
+            }
+
+            .main-content {
+                margin-left: 0
+            }
+
+            .filter-bar .form-input {
+                width: 100%
+            }
+
+            .alpine-table {
+                display: block;
+                overflow-x: auto
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell" id="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-text">全链路温控系统</div>
+            <div class="sidebar-brand-tagline">全程监控 · 溯源可查</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="index.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span>仪表盘</span></a>
+            <a href="task.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>运输任务</span></a>
+            <a href="route.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span>运输路线</span></a>
+            <a href="node.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>物流节点</span></a>
+            <a href="vehicle.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+                <span>车辆管理</span></a>
+            <a href="driver.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>司机管理</span></a>
+            <a href="warehouse.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>仓库管理</span></a>
+            <a href="goods.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                <span>货物管理</span></a>
+            <a href="supplier.html" class="sidebar-nav-item  is-active">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>供应商</span></a>
+            <a href="purchase.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>采购订单</span></a>
+            <a href="customs.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+                <span>跨境通关</span></a>
+            <a href="temperature.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                </svg>
+                <span>温控监控</span></a>
+            <a href="exception.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>异常处理</span></a>
+            <a href="trace.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>物流溯源</span></a>
+            <a href="user.html" class="sidebar-nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>用户管理</span></a>
+            <a href="role.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>角色管理</span></a>
+            <a href="audit.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>审计日志</span></a>
+            <a href="recycle.html" class="sidebar-nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span>回收站</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">管</div>
+                <div>
+                    <div class="sidebar-user-name">管理员</div>
+                    <div class="sidebar-user-role">系统管理员</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">供应商管理</div>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost btn-sm" @click="handleLogout">
+                    <svg class="nav-icon" style="width:16px;height:16px" viewBox="0 0 24 24">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    退出登录
+                </button>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <div class="page-header-title">供应商管理</div>
+                    <div class="page-header-desc">管理东南亚水果供应商，关联采购订单追溯供货来源</div>
+                </div>
+                <div class="page-header-actions">
+                    <button class="btn btn-primary" @click="openAddModal">➕ 新增供应商</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" class="form-input" v-model="searchInput" placeholder="搜索供应商名称或联系人..."
+                       style="flex:1;max-width:300px" @keyup.enter="applyFilters">
+                <select class="form-input form-select" v-model="statusInput" style="width:130px"
+                        @change="applyFilters">
+                    <option value="">全部状态</option>
+                    <option value="1">正常</option>
+                    <option value="0">禁用</option>
+                </select>
+                <button class="btn btn-secondary" @click="applyFilters">查询</button>
+                <button class="btn btn-ghost" @click="resetFilters">重置</button>
+            </div>
+
+            <div class="card">
+                <div style="overflow-x:auto">
+                    <table class="alpine-table">
+                        <thead>
+                        <tr>
+                            <th>供应商</th>
+                            <th>联系人</th>
+                            <th>地址</th>
+                            <th>经营范围</th>
+                            <th>状态</th>
+                            <th style="text-align:right">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="s in filteredSuppliers" :key="s.id">
+                            <td>
+                                <div class="supplier-cell">
+                                    <div class="supplier-logo" :style="{background:getColor(s.supplierName)}">
+                                        {{ s.supplierName ? s.supplierName.charAt(0) : '供' }}
+                                    </div>
+                                    <div class="supplier-info">
+                                        <div class="supplier-name">{{ s.supplierName }}</div>
+                                        <div class="supplier-addr">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                 stroke="currentColor" stroke-width="2">
+                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                                <circle cx="12" cy="10" r="3"/>
+                                            </svg>
+                                            {{ s.address || '地址待补充' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-cell"><span class="contact-name">{{ s.contactPerson || '-' }}</span><span
+                                        class="contact-phone">{{ s.phone || '-' }}</span></div>
+                            </td>
+                            <td>{{ s.address || '-' }}</td>
+                            <td>
+                                <div class="scope-tags"><span
+                                        v-for="scope in (s.businessScope||'').split(/[、,，]/).filter(x=>x.trim())"
+                                        :key="scope" class="scope-tag">{{ scope.trim() }}</span></div>
+                            </td>
+                            <td><span class="badge"
+                                      :class="s.status === 0 ? 'badge-danger' : 'badge-success'">{{ s.status === 0 ? '禁用' : '正常'
+                                }}</span></td>
+                            <td style="text-align:right">
+                                <div style="display:flex;gap:8px;justify-content:flex-end">
+                                    <button class="btn btn-ghost btn-sm" @click="openEditModal(s)" title="编辑">
+                                        <svg style="width:14px;height:14px;stroke:var(--color-muted);stroke-width:2;fill:none"
+                                             viewBox="0 0 24 24">
+                                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" @click="deleteSupplier(s)" title="删除">
+                                        <svg style="width:14px;height:14px;stroke:var(--color-danger);stroke-width:2;fill:none"
+                                             viewBox="0 0 24 24">
+                                            <polyline points="3 6 5 6 21 6"/>
+                                            <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="filteredSuppliers.length===0">
+                            <td colspan="6" style="text-align:center;padding:48px;color:var(--color-muted)">暂无数据
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div v-if="toast.visible" class="toast" :class="'toast-'+toast.type">
+        <svg v-if="toast.type==='success'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="var(--color-success)" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)"
+             stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+        <span>{{ toast.message }}</span>
+    </div>
+
+    <!-- 弹窗 -->
+    <div v-if="modalVisible" class="modal-overlay" @click.self="closeModal"
+         style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000">
+        <div style="background:#fff;border-radius:16px;width:550px;max-width:90vw;overflow:hidden;animation:modalSlideUp .25s">
+            <div style="padding:20px 24px;border-bottom:1px solid #e8e8e8;display:flex;justify-content:space-between">
+                <h3 style="font-size:20px;font-weight:600">{{ editingId ? '编辑供应商' : '新增供应商' }}</h3>
+                <button @click="closeModal">
+                    <svg style="width:24px;height:24px;stroke:#8a8a8a;stroke-width:2" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div style="padding:20px 24px">
+                <div style="margin-bottom:16px"><label>供应商名称 <span style="color:#c53030">*</span></label><input
+                        class="form-input" v-model="form.supplierName" placeholder="如：泰国尖竹汶榴莲合作社"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                    <div><label>联系人 <span style="color:#c53030">*</span></label><input class="form-input"
+                                                                                          v-model="form.contactPerson"
+                                                                                          placeholder="如：Somchai">
+                    </div>
+                    <div><label>联系电话 <span style="color:#c53030">*</span></label><input class="form-input"
+                                                                                            v-model="form.phone"
+                                                                                            placeholder="如：+66-81-2345678">
+                    </div>
+                </div>
+                <div style="margin-bottom:16px"><label>地址</label><input class="form-input" v-model="form.address"
+                                                                          placeholder="如：泰国尖竹汶府"></div>
+                <div style="margin-bottom:16px"><label>经营范围</label><input class="form-input"
+                                                                              v-model="form.businessScope"
+                                                                              placeholder="如：金枕头榴莲、干尧榴莲">
+                </div>
+                <div style="margin-bottom:16px"><label>状态</label><select class="form-input form-select"
+                                                                           v-model="form.status">
+                    <option :value="1">正常</option>
+                    <option :value="0">禁用</option>
+                </select></div>
+            </div>
+            <div style="padding:16px 24px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #e8e8e8">
+                <button class="btn btn-secondary" @click="closeModal">取消</button>
+                <button class="btn btn-primary" @click="saveSupplier" :disabled="saving">{{ saving ? '保存中...' : '保存'
+                    }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认 -->
+    <div v-if="deleteTarget" class="modal-overlay" @click.self="deleteTarget=null"
+         style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1001">
+        <div style="background:#fff;border-radius:12px;width:400px;padding:24px;box-shadow:0 8px 32px rgba(0,0,0,0.2)">
+            <div style="font-size:20px;font-weight:600;margin-bottom:12px">确认删除</div>
+            <div style="font-size:16px;color:#4a4a4a;margin-bottom:24px">确定要删除供应商「{{ deleteTarget.supplierName
+                }}」吗？此操作不可恢复。
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:12px">
+                <button class="btn btn-secondary btn-sm" @click="deleteTarget=null">取消</button>
+                <button class="btn btn-danger btn-sm" @click="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const {createApp, ref, reactive, computed, onMounted} = Vue;
+    createApp({
+        setup() {
+            const suppliers = ref([]);
+            const filters = reactive({keyword: '', status: ''});
+            const modalVisible = ref(false);
+            const editingId = ref(null);
+            const saving = ref(false);
+            const deleteTarget = ref(null);
+            const toast = reactive({visible: false, message: '', type: 'success'});
+            const form = reactive({
+                supplierName: '',
+                contactPerson: '',
+                phone: '',
+                address: '',
+                businessScope: '',
+                status: 1
+            });
+
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#1e3a5f'];
+
+            const showToast = (msg, type = 'success') => {
+                toast.message = msg;
+                toast.type = type;
+                toast.visible = true;
+                setTimeout(() => {
+                    toast.visible = false;
+                }, 2700);
+            };
+
+            const getColor = (s) => {
+                let h = 0;
+                for (let i = 0; i < (s || '').length; i++) h = s.charCodeAt(i) + ((h << 5) - h);
+                return colors[Math.abs(h) % colors.length];
+            };
+
+            const filteredSuppliers = computed(() => {
+                let list = suppliers.value;
+                if (filters.keyword) {
+                    const kw = filters.keyword.toLowerCase();
+                    list = list.filter(s => (s.supplierName || '').toLowerCase().includes(kw) || (s.contactPerson || '').toLowerCase().includes(kw));
+                }
+                if (filters.status !== '') list = list.filter(s => (s.status == null ? 1 : s.status) === parseInt(filters.status));
+                return list;
+            });
+
+            const loadSuppliers = async () => {
+                try {
+                    const res = await axios.get('/supplier/list', {params: filters.keyword ? {keyword: filters.keyword} : {}});
+                    suppliers.value = Array.isArray(res.data) ? res.data : (res.data.data || []);
+                } catch (e) {
+                    showToast('加载失败', 'error');
+                }
+            };
+
+            // 用户要求：搜索改为点击「查询」按钮/回车后才过滤（原先输入即实时过滤）
+            const searchInput = ref('');
+            const statusInput = ref('');
+            const applyFilters = () => {
+                filters.keyword = searchInput.value;
+                filters.status = statusInput.value;
+            };
+
+            const resetFilters = () => {
+                searchInput.value = '';
+                statusInput.value = '';
+                filters.keyword = '';
+                filters.status = '';
+                loadSuppliers();
+            };
+
+            const openAddModal = () => {
+                editingId.value = null;
+                Object.assign(form, {
+                    supplierName: '',
+                    contactPerson: '',
+                    phone: '',
+                    address: '',
+                    businessScope: '',
+                    status: 1
+                });
+                modalVisible.value = true;
+            };
+
+            const openEditModal = (s) => {
+                editingId.value = s.id;
+                Object.assign(form, {
+                    supplierName: s.supplierName,
+                    contactPerson: s.contactPerson,
+                    phone: s.phone,
+                    address: s.address || '',
+                    businessScope: s.businessScope || '',
+                    status: s.status
+                });
+                modalVisible.value = true;
+            };
+
+            const closeModal = () => {
+                modalVisible.value = false;
+            };
+
+            const saveSupplier = async () => {
+                if (!form.supplierName || !form.contactPerson || !form.phone) {
+                    showToast('请填写必填字段', 'error');
+                    return;
+                }
+                saving.value = true;
+                try {
+                    let resp;
+                    if (editingId.value) {
+                        resp = await axios.put('/supplier/update', {id: editingId.value, ...form});
+                    } else {
+                        resp = await axios.post('/supplier/add', form);
+                    }
+                    // BUG-50 修复：后端错误以 HTTP 200 + code!=200 包装返回（BUG-46），
+                    // 必须显式判断 code，否则重名等校验失败会被吞掉且提示"添加成功"
+                    if (resp.data && resp.data.code === 200) {
+                        showToast(editingId.value ? '修改成功' : '添加成功');
+                        closeModal();
+                        loadSuppliers();
+                    } else {
+                        showToast('保存失败: ' + ((resp.data && resp.data.msg) || '未知错误'), 'error');
+                    }
+                } catch (e) {
+                    showToast('保存失败: ' + (e.response?.data?.msg || e.message), 'error');
+                } finally {
+                    saving.value = false;
+                }
+            };
+
+            const deleteSupplier = (s) => {
+                deleteTarget.value = s;
+            };
+
+            const confirmDelete = async () => {
+                const id = deleteTarget.value.id;
+                deleteTarget.value = null;
+                // BUG-124 修复：后端拦截返回 HTTP 200 + body code=400，axios 只认
+                // HTTP 状态 → 之前把「引用拦截」误报成「删除成功」。必须校验 body.code。
+                try {
+                    const res = await axios.delete(`/supplier/${id}`);
+                    const body = res.data || {};
+                    if (body.code === 200) {
+                        showToast('删除成功');
+                        loadSuppliers();
+                    } else {
+                        showToast(body.msg || '删除失败', 'error');
+                    }
+                } catch (e) {
+                    showToast((e.response && e.response.data && e.response.data.msg)
+                              || '删除失败', 'error');
+                }
+            };
+
+            const handleLogout = () => {
+                if (confirm('确定退出？')) window.location.href = 'login.html';
+            };
+
+            onMounted(() => {
+                loadSuppliers();
+            });
+
+            return {
+                suppliers,
+                filters,
+                searchInput,
+                statusInput,
+                applyFilters,
+                modalVisible,
+                editingId,
+                saving,
+                deleteTarget,
+                toast,
+                form,
+                showToast,
+                getColor,
+                filteredSuppliers,
+                loadSuppliers,
+                resetFilters,
+                openAddModal,
+                openEditModal,
+                closeModal,
+                saveSupplier,
+                deleteSupplier,
+                confirmDelete,
+                handleLogout
+            };
+        }
+    }).mount('#app');
+</script>
+<script src="js/auth.js"></script>
+<script src="/js/notice-badge.js"></script>
+<script src="js/modal-fix.js"></script>
+</body>
+</html>
