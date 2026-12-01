@@ -1,0 +1,91 @@
+name: CI
+
+# 一条流水线：构建 → 单测+覆盖率 → 从零建库 → 打包 → 起服务 → 接口 157 条
+# UI 冒烟在云端跳过：runner 没有浏览器/显示器，跑不了 Selenium。
+# 想让 UI 也上云，得换 Docker + xvfb 方案，属于另一个量级的改造。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 没配 Secrets 时用固定值兜底：这个库是 job 内的临时容器，随 job 销毁，不是长期环境。
+  # 真要接真实环境，请在 Settings → Secrets 配 DB_PASSWORD，此处会自动优先取用。
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD || 'ci_only_pw' }}
+  DB_HOST: 127.0.0.1
+  DB_PORT: "3306"
+  DB_USER: root
+  DB_NAME: transport_ci
+
+jobs:
+  pipeline:
+    name: 构建 + 单测 + 接口测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD || 'ci_only_pw' }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=20s
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: "8"
+          distribution: temurin
+          cache: maven
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "01-接口自动化/requirements.txt"
+
+      - name: 安装测试依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "01-接口自动化/requirements.txt"
+
+      - name: 环境体检
+        run: |
+          java -version
+          mvn -v | head -3
+          python --version
+          mysql --version
+          echo "DB: $DB_HOST:$DB_PORT/$DB_NAME"
+
+      - name: 跑流水线（--fresh 从零建库，跳过 UI）
+        run: |
+          cd "03-源代码"
+          bash ci/pipeline.sh --fresh --skip-ui
+
+      - name: 上传日志与覆盖率
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs-${{ github.run_number }}
+          path: |
+            03-源代码/ci/out/
+            03-源代码/target/site/jacoco/
+          retention-days: 7
+          if-no-files-found: warn

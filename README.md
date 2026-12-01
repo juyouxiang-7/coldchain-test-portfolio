@@ -36,8 +36,11 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 
 ## 工程上的几个取舍
 
-**测试侧不留明文口令**。`03-源代码/config/` 与测试脚本的口令一律走环境变量：
-Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`。仓库里搜不到任何库口令。
+**库口令一律不入库**。`03-源代码/config/` 与测试脚本的库口令全部走环境变量：
+Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里搜不到任何 MySQL 口令。
+
+（代码里能看到的 `123456` 是测试账号口令，属种子夹具常量——它随 `db/03-基线数据/seed_baseline.sql`
+一起定义，换环境也是这个值，不是可轮换的密钥。）
 
 **隔离库而不是共享开发库**。每次 CI 重建 `transport_ci`：默认从开发库 `mysqldump` 现场克隆（开发库只读），
 `--fresh` 则完全用 `db/01-建表` + `db/02-迁移` + `db/03-基线数据` 重建。
