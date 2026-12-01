@@ -91,6 +91,9 @@ if [ -z "${DB_PASSWORD:-}" ]; then
   DB_PASSWORD="$(grep -m1 '^spring.datasource.password=' "$CONF" | cut -d= -f2- | tr -d '\r')"
 fi
 [ -n "$DB_PASSWORD" ] || die "库口令为空"
+# DB_PASSWORD 必须 export：01/02 的测试脚本统一用 os.getenv("DB_PASSWORD") 读，
+# 不 export 就只有本 shell 可见，子进程拿到空串 → 连库失败。
+export DB_PASSWORD
 export MYSQL_PWD="$DB_PASSWORD"
 ok "库口令已加载（来源：${DB_PASSWORD:+本地配置/环境变量}，不回显）"
 
@@ -172,6 +175,27 @@ if [ "$DB_INIT" = "fresh" ]; then
   else
     ok "迁移脚本 ${MIG_OK} 个全部执行"
   fi
+
+  # 种子数据：没有它连 admin 账号都不存在，服务起得来也登不进去。
+  # 云端 CI 没有开发库可克隆，全靠这几步行走到「可测状态」。
+  SEED="db/03-基线数据/seed_baseline.sql"
+  [ -f "$SEED" ] || die "缺少种子数据 $SEED"
+  # 01-建表 自带一套老快照 INSERT，与 seed 撞主键（实测 customs_declaration id=1）。
+  # 先把 seed 要写的表清空，再整体导入，避免「谁先谁赢」的随机结果。
+  SEED_TABLES="$(grep -oE '^INSERT INTO `[a-z_]+`' "$SEED" | sed 's/INSERT INTO `//; s/`//' | sort -u)"
+  # 落临时文件再执行：Git Bash 下 `{...} | mysql` 的管道不送 EOF，mysql 客户端会一直等 stdin。
+  {
+    echo "SET FOREIGN_KEY_CHECKS=0;"
+    for t in $SEED_TABLES; do echo "DELETE FROM \`$t\`;"; done
+    echo "SET FOREIGN_KEY_CHECKS=1;"
+  } > "$OUT/seed_clean.sql"
+  mysql_run "$DB_NAME" < "$OUT/seed_clean.sql" || die "清空种子表失败"
+  # seed 定版于 2026-11-17，当时 temperature 上还没有 uq_temp_report 唯一键；
+  # 实测这份快照里有 7 组 (task,vehicle,record_time) 重复（同键最多 4 行）。
+  # 用 INSERT IGNORE 让冲突行按「先到先得」落地，避免为了导历史数据去动产品约束。
+  sed 's/^INSERT INTO/INSERT IGNORE INTO/' "$SEED" > "$OUT/seed_ignore.sql"
+  mysql_run "$DB_NAME" < "$OUT/seed_ignore.sql" || die "导入种子数据失败"
+  ok "种子数据导入（$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null) 个账号 / $(echo "$SEED_TABLES" | wc -l | tr -d ' ') 张表）"
 else
   # ---- 基线复制：用例大量依赖开发库历史数据，用建表脚本里的老快照会大面积误红 ----
   [ -f "$DUMP" ] || die "mysqldump 不存在: $DUMP"
@@ -272,7 +296,10 @@ ok "隔离库 sys_user ${PROBE:-?} 条（开发库不受影响）"
 step "接口自动化（157 条）"
 # =============================================================================
 cd "$COLL/01-接口自动化" || die "进不了接口工程"
-BASE_URL="http://localhost:$PORT" "$PY" run.py --sheet all > "$OUT/api.log" 2>&1
+# DB_NAME 必须指向隔离库：否则用例的数据库断言会打到开发库 transport_db
+BASE_URL="http://localhost:$PORT" \
+DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+  "$PY" run.py --sheet all > "$OUT/api.log" 2>&1
 API_RC=$?
 
 read -r API_TOTAL API_PASS API_FAIL <<<"$(awk '/^合计/{print $2, $3, $4}' "$OUT/api.log" | tail -1)"
