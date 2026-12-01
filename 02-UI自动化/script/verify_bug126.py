@@ -27,11 +27,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import glob
 import json
+import os
 import urllib.error
 import urllib.request
 
 BASE = 'http://127.0.0.1:8084'
-PWD = 'REDACTED'
+PWD = os.getenv("LOGIN_PASSWORD", "")  # 运行前设 LOGIN_PASSWORD 环境变量，仓库内不留明文
 RESULTS = []
 
 
