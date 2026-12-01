@@ -1,0 +1,34 @@
+# 构建产物
+target/
+out/
+*.class
+*.jar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 日志与运行产物
+*.log
+logs/
+report/
+ci/out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地覆盖配置（含真实口令，禁止入库）
+config/application.properties
+03-源代码/config/
+
+# UI 失败截图属运行产物
+**/img/FAIL_*.png
+
+# 本地数据库导出
+*.sql.bak
