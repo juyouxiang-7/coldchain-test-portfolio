@@ -6,3 +6,9 @@ report/
 .DS_Store
 demo_archive/
 *.log
+
+# IDE 本地配置
+.idea/
+
+# UI 失败截图属运行产物，只留本地（报告里有结论，图不入库）
+img/FAIL_*.png

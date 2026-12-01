@@ -7,7 +7,7 @@ BASE_PATH = os.path.dirname(os.path.abspath(__file__))
 IMG_PATH = os.path.join(BASE_PATH, "img")
 # 测试报告、日志文件存放目录
 REPORT_PATH = os.path.join(BASE_PATH, "report")
-# 测试数据目录，存放json格式参数化测试数据
+# 数据目录：UI 用例为代码即用例，未使用参数化数据文件；init_dir() 仍会创建该目录
 DATA_PATH = os.path.join(BASE_PATH, "data")
 
 # ========== 运行环境可配置项（全部走环境变量，默认值兜底）==========
@@ -37,8 +37,9 @@ LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_BASE_URL = "https://api.deepseek.com/v1"
 # 使用的模型名（固定）
 LLM_MODEL = "deepseek-chat"
-# AI 分析总开关：True 开启，False 关闭（CI 上可临时关）
-ENABLE_AI_ANALYSIS = True
+# AI 失败分析总开关。ai_analyzer.py / conftest_ai.py 当前整文件注释，功能未启用，故置 False。
+# 启用步骤：解注释两个文件 -> 配 LLM_API_KEY 环境变量 -> pytest 加 -p conftest_ai -> 改回 True
+ENABLE_AI_ANALYSIS = False
 # AI 分析结果存放目录（放在 report 下面）
 AI_REPORT_PATH = os.path.join(REPORT_PATH, "ai_analysis")
 
@@ -48,7 +49,3 @@ def init_dir():
     dir_list = [IMG_PATH, REPORT_PATH, DATA_PATH, AI_REPORT_PATH]
     for path in dir_list:
         os.makedirs(path, exist_ok=True)
-
-
-
-

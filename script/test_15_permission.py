@@ -2,7 +2,7 @@
 """套件 G+H：权限可见性与删自己/错误响应/空态（12 条，评审清单 G1~G6 + H1~H6）
 
 对应 docs/ui-test-case-review.md P2 批 G/H 组。
-关键事实（2026-11-21 探查）：
+关键事实：
   - 后台页面【无前端权限裁剪】：viewer1（权限码空数组）能看到全部菜单与按钮
   - 安全底线由后端拦截兜底：写操作 403「权限不足，该操作需要权限：biz:write」
   - G1/G3 按评审预期（前端应裁剪）实测不符 → 以 xfail 标记提 BUG-122 待用户裁决
@@ -182,7 +182,7 @@ def test_h2_delete_other_ok(bk_admin):
     page.click(page.NEW_BTN)
     page.input((By.ID, "modalUsername"), uname)
     page.input((By.ID, "modalRealName"), "H2临时")
-    page.input((By.ID, "modalPassword"), "uiseed123")
+    page.input((By.ID, "modalPassword"), "Uiseed123@")
     page.submit_modal()
     time.sleep(1)
     assert q("select count(*) c from sys_user where username=%s", (uname,))[0]["c"] == 1, "新建用户未落库"

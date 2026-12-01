@@ -19,7 +19,7 @@ from selenium.webdriver.common.by import By
 
 from config import BASE_URL
 
-MYSQL = r"D:/mysql8.0/mysql-8.0.23-winx64/mysql-8.0.23-winx64/bin/mysql.exe"
+MYSQL = os.getenv("MYSQL_BIN", r"D:/mysql8.0/mysql-8.0.23-winx64/mysql-8.0.23-winx64/bin/mysql.exe")
 SHOT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "img", "manual-2026-11-22")
 TAG = "PO-MANUAL-RQ04"
@@ -32,7 +32,7 @@ def check(name, cond, detail=""):
 
 
 def sql(q):
-    out = subprocess.run([MYSQL, "-uroot", "-pREDACTED", "-D", "transport_db", "-N", "-B", "-e", q],
+    out = subprocess.run([MYSQL, "-uroot", f"-p{os.getenv('DB_PASSWORD', '')}", "-D", "transport_db", "-N", "-B", "-e", q],
                          capture_output=True, text=True)
     return out.stdout.strip()
 
@@ -172,7 +172,7 @@ def main():
         edit_xp = ("//tbody/tr[td[1]/strong[text()='%s']]/td[8]//button[@title='编辑']" % no)
         d.find_element(By.XPATH, edit_xp).click()
         time.sleep(1.5)
-        # 状态下拉必须真实点击 option（JS 赋 value 不触发 Vue v-model，项目既有坑）
+        # 状态下拉必须真实点击 option（JS 赋 value 不触发 Vue v-model，项目既有行为）
         sel_xp = "//label[contains(.,'状态')]/following-sibling::select"
         sel_el = d.find_element(By.XPATH, sel_xp)
         for _ in range(3):

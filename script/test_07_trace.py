@@ -5,12 +5,14 @@
   1. 时间线由温度记录组装：title=location、按 location 关键词判定节点类型
      （口岸->通关查验 / 销地仓->已交付 / 冷链中心->仓库出库 / 其余->运输途中）
   2. 选择任务即自动查询（@change），筛选节点类型后需重选任务重新触发
-  3. 无温度记录的任务查询返回空时间线 + warning toast「暂无流转轨迹」
+  3. 前端 dedupeTraces() 合并「相邻 + 同标题 + 时间差 ≤120s」的记录，
+     因此时间线条数 <= DB 温度记录数
 
 前置：应用已启动，登录 admin/123456；
-     种子任务 TK-20260520-001 含 55 条温度记录（7 个站点），
-     TK-20260531-001 无温度记录（负向用）。
+     种子任务 TK-20260520-001 含 5 个站点温度记录（正向用），
+     TK-20260531-001 含少量温度记录（勾稽用）。
 """
+import os
 import time
 
 import allure
@@ -19,8 +21,8 @@ import pytest
 from page.backend_login_page import BackendLoginPage
 from page.bk_trace_page import BackendTrace
 
-RICH_TASK = "TK-20260520-001"   # 温度记录基线（V17 幂等键清重后 55→41，只增不减口径保持）
-EMPTY_TASK = "TK-20260531-001"  # 低记录任务（4 条温度；原「空时间线」语义改为 DB 勾稽）
+RICH_TASK = "TK-20260520-001"   # 正向任务：种子数据覆盖 5 个站点
+EMPTY_TASK = "TK-20260531-001"  # 低记录任务：用于页面条数与 DB 记录数的区间勾稽
 
 
 @pytest.fixture
@@ -50,32 +52,37 @@ class TestBkTrace:
         assert trace_page.task_options_loaded(), "任务下拉无任务数据（/task/list 失败？）"
 
     @allure.story("溯源查询")
-    @allure.title("选任务自动查询：时间线渲染温度流转记录（下限断言）")
+    @allure.title("选任务自动查询：时间线完整呈现种子 5 站点")
     def test_trace_query_by_task(self, trace_page):
-        """选种子任务自动触发查询 -> 时间线 55 条 -> 每条有标题 -> toast 查询成功"""
+        """选种子任务自动触发查询 -> 时间线含 5 个种子站点 -> toast 查询成功
+
+        断言维度是数据完整性，不是记录条数：时间线条数会随造数累积和数据清理变化，
+        且前端会合并 2 分钟内的同标题节点，写死条数必然产生假失败。
+        """
         trace_page.select_task_by_no(RICH_TASK)
-        time.sleep(2)  # /trace/query + 时间线渲染（55 条）
+        time.sleep(2)  # /trace/query + 时间线渲染
         count = trace_page.get_timeline_count()
-        # 2026-11-21 再校准：V17 温度幂等键清理存量重复，55→41（41 条全部保留），
-        # 写死相等导致数据增长后假失败；改为下限断言防空渲染/丢数据回归
-        assert count >= 41, f"时间线至少 41 条（V17 清重后基线，只增不减），实际 {count}"
+        assert count > 0, f"时间线不应为空，实际 {count}"
         titles = trace_page.get_timeline_titles()
-        # BUG-49：location 为 NULL 的记录标题为空（本任务实测 4 条），断言主体非空
+        # 种子 5 站点（db/03-基线数据/seed_baseline.sql）必须全部呈现
+        expected = ["曼谷冷链中心", "清迈中转站", "清孔口岸", "磨憨口岸", "昆明销地仓"]
+        missing = [s for s in expected if not any(s in t for t in titles)]
+        assert not missing, \
+            f"种子 5 站点应全在时间线，缺 {missing}，实际 {titles}"
+        # BUG-49：location 为 NULL 的记录标题为空，允许存在，不计入站点断言
         non_empty = sum(1 for t in titles if t)
-        assert non_empty >= count - 5, \
-            f"时间线标题应主体非空（BUG-49 挂账允许少量空），非空 {non_empty}/{count}"
-        assert any("口岸" in t or "仓" in t or "站" in t for t in titles), \
-            f"时间线标题应含站点名，实际前5: {titles[:5]}"
+        assert non_empty >= len(expected), \
+            f"时间线标题非空条数应 >= {len(expected)}，实际 {non_empty}/{count}"
         assert "查询成功" in trace_page.get_toast(), "未出现查询成功提示"
 
     @allure.story("溯源查询")
     @allure.title("节点类型筛选：通关查验只保留口岸类记录")
     def test_trace_filter_node_type(self, trace_page):
-        """筛选'通关查验'（口岸类）重查 -> 数量 >0 且 < 全量（下限55）"""
+        """筛选'通关查验'（口岸类）重查 -> 数量 >0 且 < 全量"""
         trace_page.select_task_by_no(RICH_TASK)
         time.sleep(1.5)
         full = trace_page.get_timeline_count()
-        assert full >= 41  # 动态化：V17 清重后基线 41 条只增不减
+        assert full > 0, f"全量时间线不应为空，实际 {full}"
 
         trace_page.filter_node_type("通关查验")
         trace_page.requery(RICH_TASK)
@@ -89,12 +96,15 @@ class TestBkTrace:
             f"通关查验筛选后应只含口岸站点，实际: {set(titles)}"
 
     @allure.story("溯源查询")
-    @allure.title("无温度记录的任务：空时间线 + 暂无流转轨迹提示")
+    @allure.title("低记录任务：页面时间线条数与 DB 记录数区间勾稽")
     def test_trace_empty_task(self, trace_page):
-        """时间线与 DB 勾稽：页面时间线条数 == DB 温度记录数（历轮造数使该任务
-        不再为零记录，2026-11-21 改为动态勾稽口径，防数据漂移假失败）"""
+        """页面时间线条数与 DB 温度记录数勾稽：0 < 页面条数 <= DB 原始条数
+
+        前端 dedupeTraces() 合并相邻同标题记录（间隔 ≤120s），页面条数可能少于 DB，
+        因此用区间关系而非等值。
+        """
         import pymysql
-        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
                                database='transport_db', charset='utf8mb4')
         try:
             with conn.cursor() as cur:
@@ -105,4 +115,5 @@ class TestBkTrace:
         trace_page.select_task_by_no(EMPTY_TASK)
         time.sleep(1.5)
         ui_count = trace_page.get_timeline_count()
-        assert ui_count == db_count, f"时间线 {ui_count} 应与 DB 温度记录数 {db_count} 勾稽一致"
+        assert 0 < ui_count <= db_count, \
+            f"时间线 {ui_count} 应在 (0, {db_count}] 区间（前端 2 分钟内同标题合并）"

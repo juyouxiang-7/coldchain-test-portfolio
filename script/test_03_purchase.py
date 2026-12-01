@@ -8,6 +8,7 @@
 依赖 fixture：conftest.py 的 get_driver（Chrome 实例，每个用例独立）
 前置条件：冷鲜供应链应用已启动（http://localhost:8084），登录账号 admin/123456
 """
+import os
 import time
 
 import allure
@@ -18,7 +19,7 @@ from page.backend_login_page import BackendLoginPage
 from page.bk_purchase_page import BackendPurchase
 
 # DB 探针：UI 断言之外对质落库值，专防「HTTP 200 假成功」（BUG-46 场景）
-_DB = dict(host="localhost", user="root", password="REDACTED", database="transport_db")
+_DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database="transport_db")
 
 
 def db_order_status(order_no):

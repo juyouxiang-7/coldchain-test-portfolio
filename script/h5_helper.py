@@ -4,9 +4,10 @@
 约定（与既有 48 条套件口径一致）：
   1. 数据正确性断言一律 DB 勾稽，toast/文案只作辅助证据
   2. 造数统一 UISEED 前缀，finally 清理，跑完回基线
-  3. 造数时间用当前时刻（超时关单定时器 15 分钟阈值教训，勿用过期时间）
+  3. 造数时间用当前时刻（超时关单定时器 15 分钟阈值，不可用过期时间）
   4. 登录失败类用例放套件最后并用专用账号，避免污染锁定计数
 """
+import os
 import json
 import time
 
@@ -14,17 +15,17 @@ import pymysql
 import requests
 
 BASE = "http://localhost:8084"
-DB_CFG = dict(host="127.0.0.1", port=3306, user="root", password="REDACTED",
+DB_CFG = dict(host="127.0.0.1", port=3306, user="root", password=os.getenv("DB_PASSWORD", ""),
               database="transport_db", charset="utf8mb4", autocommit=True)
 
-# H5 账号（实测口径，2026-11-21）
+# H5 角色账号
 DRIVER1 = ("driver1", "driver123")
 SUPPLIER1 = ("supplier1", "supplier123")
 CUSTOMS_ADMIN = ("admin", "123456")  # 通关角色复用 admin（锁定域共用 sys: 前缀，慎用于锁定用例）
 
 SEED_TAG = "UISEED-H5-%d" % (int(time.time() * 1000) % 100000000)
 
-# C 端常驻账号（2026-11-21 澄清：口令为统一口径，历史记录 037683/c123456 均已失效）
+# C 端常驻账号
 CUSER = ("cuser", "123456")
 
 

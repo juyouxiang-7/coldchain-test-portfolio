@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """H5 订单列表 + 订单详情 PO（m/orders.html / m/order-detail.html）
 
-已知交互坑位（2026-11-21 实测）：
+已知交互限制：
   1. 支付/取消均走原生 confirm() → 必须 alert.accept()，否则 UnexpectedAlertPresent
   2. 430px 视口下详情页底部按钮（取消订单/溯源入口）被固定 tabbar 遮挡
      → scrollIntoView + JS 点击兜底

@@ -6,7 +6,7 @@
 附加：notice.html 告警通知页观感（BUG-141 三测）
 
 产物：img/chain-20261122/S*.png + order_no.txt（供精确清理）
-用法：D:/py_all_project/coldchain/.venv/Scripts/python.exe script/chain_shot_20261122.py
+用法：python script/chain_shot_20261122.py
 """
 import glob
 import json
@@ -141,7 +141,7 @@ def main():
         r = call(c_cust, 'GET', '/c/customer/info')
         # 抓单号（按客户最近一单）
         import pymysql
-        conn = pymysql.connect(host='127.0.0.1', user='root', password='REDACTED',
+        conn = pymysql.connect(host='127.0.0.1', user='root', password=os.getenv("DB_PASSWORD", ""),
                                database='transport_db', charset='utf8mb4')
         cur = conn.cursor()
         cur.execute("select order_no from purchase_order where customer_id=(select id from customer where username=%s) "

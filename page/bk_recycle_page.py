@@ -5,7 +5,7 @@
   - 三个分类 tab 按钮：供应商 / 商品 / 运输任务（点击后 load() 拉取）
   - 表格行：ID / 名称 / 恢复按钮
   - 恢复走原生 confirm() → 必须预覆写 window.confirm（否则 chromedriver
-    收到下一条命令时自动 dismiss，恢复静默失败——P2 已踩过的坑）
+    收到下一条命令时自动 dismiss，恢复静默失败——P2 已知问题）
   - 后端 /recycle/list 仅实现 supplier/goods 两类（task 类型返回空）
 """
 import time

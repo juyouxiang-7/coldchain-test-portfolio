@@ -198,7 +198,7 @@ class TestBusinessChain:
         assert decl_no, "未能获取报关单号"
 
         # ---- 4. 通关状态流转：待申报 -> 已申报 ----
-        # 先等「添加成功」提示消失，避免编辑保存后读到上一步残留文案（2026-11-22 全量回归踩坑）
+        # 先等「添加成功」提示消失，避免编辑保存后读到上一步的残留文案
         cu.waitForElementInvisible(cu.TOAST_MSG)
         cu.update_status_by_order_no(order_no, "已申报")
         assert cu.get_toast() == "修改成功", f"修改通关状态失败: {cu.get_toast()}"

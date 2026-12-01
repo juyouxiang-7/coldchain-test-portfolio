@@ -2,14 +2,13 @@
 """P4 · L 组：审计检索（audit.html，F-06 审计可信度面）
 
 L1 操作人精确过滤与 DB 勾稽（P1）
-L2 按时间范围检索、边界含头含尾（P1）—— RQ-06① 已落地（2026-11-22）：
+L2 按时间范围检索、边界含头含尾（P1）—— RQ-06① 已落地：
    后端 /audit/list 加 startTime/endTime（endTime 侧 +1 天做半开区间，含头含尾），
-   前端加日期控件 + 默认近 7 天（同时解决全表 8409 条渲染慢的性能痛点）
+   前端加日期控件 + 默认近 7 天（同时避免全表渲染的性能问题）
 L3 检索空结果空态（P2）
 RQ-06 剩余部分：温度统计卡时间口径（N2 来源）仍需产品先定口径，未落地。
 
-数据现状（2026-11-22）：sys_audit_log operator 分布 admin 8409 / dispatcher1 16 /
-dispatcher2 8；审计页 @RequirePermission system:manage，仅 admin 可访问。
+权限：审计页 @RequirePermission system:manage，仅 admin 可访问。
 """
 import time
 

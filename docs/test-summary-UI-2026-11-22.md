@@ -71,7 +71,7 @@
 # 0. 守卫（必须 OK）
 python scripts/mysql_env.py status
 # 1. 起应用（旧进程先停，清锁定计数）
-java -jar target/demo4-0.0.1-SNAPSHOT.jar --server.port=8084
+java -jar target/coldchain-0.0.1-SNAPSHOT.jar --server.port=8084
 # 2. 冒烟 13 检查点
 python scripts/smoke_test.py
 # 3. 全量 UI（约 25 分钟）

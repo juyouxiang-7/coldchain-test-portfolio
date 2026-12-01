@@ -23,12 +23,17 @@ def m_login(m_driver):
 
 def test_a1_role_tabs(m_login):
     """A1 四角色 Tab 切换，表单区随角色切换：
-    客户=登录/注册子 Tab；司机/供应商/通关=「实体ID开通」链接（login.html v-if 逻辑）"""
+    客户=登录/注册子 Tab；司机/供应商/通关=仅登录表单。
+
+    BUG-152（2026-11-30 修复）后，「用实体 ID 自助开通」链接已从 H5 登录页下线，
+    开通改由管理员在后台「用户管理」完成（原入口等于未鉴权即可改写司机口令的 P0 通道）。
+    因此四角色断言统一为「无自助开通链接」——这条断言现在是防回归：谁把入口加回来就会红。
+    """
     from selenium.webdriver.common.by import By
     SUBTABS = "//div[@class='tabs']//div[contains(@class,'tab') and (normalize-space(.)='登录' or normalize-space(.)='注册')]"
     REG_LINK = "//div[@class='card']//a[contains(@href,'/m/register.html')]"
-    for tab, expect_subtab, expect_reg in [("客户", True, False), ("司机", False, True),
-                                           ("供应商", False, True), ("通关", False, True)]:
+    for tab, expect_subtab, expect_reg in [("客户", True, False), ("司机", False, False),
+                                           ("供应商", False, False), ("通关", False, False)]:
         m_login.switch_role(tab)
         time.sleep(0.2)
         n_sub = len(m_login.findElements((By.XPATH, SUBTABS)))

@@ -4,7 +4,7 @@
 对应 docs/ui-test-case-review.md 套件 B。数据策略：
 - 每轮注册一次性 UI-SEED 客户（cuser 凭据已失效不复用）
 - 下单扣减库存 → 清理时按订单明细回补库存（cancelOrderCascade 不回补）
-- 造数/断言时间一律当前时刻（超时关单定时器 15 分钟阈值教训）
+- 造数/断言时间一律当前时刻（超时关单定时器 15 分钟阈值）
 """
 import time
 

@@ -109,10 +109,9 @@ def test_j4_supplier_with_orders_delete_blocked(bk_admin):
     sp = BkSupplierPage(bk_admin)
     sp.open_url()
     time.sleep(2)
-    # 2026-11-22 修正：原来用 `//tr[…] | //div[contains(@class,'card')][…]`，
-    # 后半段会命中**整个列表容器**（div.card 包裹全表），document 顺序上它在前，
-    # 于是 `.//button[@title='删除']` 取到的是**第一行**的删除按钮 →
-    # 实测删掉了另一个测试供应商（id=82），本用例报「删除成功」而 DB 里 supplier1 没动。
+    # 删除按钮必须限定在单行内取：合并写法 `//tr[…] | //div[contains(@class,'card')][…]`
+    # 的后半段会命中整个列表容器（div.card 包裹全表），document 顺序上它在前，
+    # 于是 `.//button[@title='删除']` 取到第一行按钮，导致误删其他数据。
     # 改成只匹配"含该供应商名的表格行"，再取行内按钮。
     row = sp.findElement((By.XPATH,
         "//tbody/tr[td[contains(.,'%s')]]" % sup["supplier_name"]))

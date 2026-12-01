@@ -58,7 +58,7 @@ class BkAuditPage(BasePage):
         time.sleep(1.2)
 
     def row_count(self):
-        """JS 快速读行数（避免 XPath 全量遍历，8409 行场景快一个量级）"""
+        """JS 快速读行数（避免 XPath 全量遍历，大数据量下快一个量级）"""
         return self.driver.execute_script(
             "return document.querySelectorAll('#auditBody tr td').length"
             " ? document.querySelectorAll('#auditBody tr').length : 0")

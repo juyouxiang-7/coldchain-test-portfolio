@@ -5,6 +5,7 @@
 - 被测操作走 UI（Selenium），数据准备/清理走 API，断言走 DB（双向字段一致性）
 - 对应 REL 矩阵双向绑定 8 条（BIND_CASES）
 """
+import os
 import time
 
 import pymysql
@@ -15,7 +16,7 @@ from config import BASE_URL
 from page.bk_driver_page import DriverPage
 from page.bk_vehicle_page import VehiclePage
 
-DB = dict(host="localhost", user="root", password="REDACTED",
+DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""),
           database="transport_db", charset="utf8mb4")
 
 

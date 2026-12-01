@@ -34,7 +34,7 @@ import urllib.request
 import pymysql
 
 BASE = 'http://127.0.0.1:8084'
-DB_CFG = dict(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+DB_CFG = dict(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
               database='transport_db', charset='utf8mb4', autocommit=True)
 PWD = 'REDACTED'
 RESULTS = []

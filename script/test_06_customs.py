@@ -16,6 +16,7 @@
 前置：应用已启动（http://localhost:8084），登录 admin/123456；
      种子采购单 PO-20260515-001 常驻（通关下拉订单号数据源），通关记录用完即删不残留。
 """
+import os
 import time
 
 import allure
@@ -57,7 +58,7 @@ def _db_status_of(decl_no):
 
 def _assert_deleted_by_api(order_no):
     """API 验证通关记录已删除。清理断言不依赖 toast：
-    删除按钮点击 -> toast 弹出存在渲染时序竞态（偶发读空，purchase 页同款坑），
+    删除按钮点击 -> toast 弹出存在渲染时序竞态（偶发读空，purchase 页存在同样问题），
     而「行数变化 + API 复查」才是删除成功的可靠证据。"""
     import http.cookiejar as _cj
     import json as _json
@@ -173,7 +174,7 @@ class TestBkCustoms:
         放行种子数据用例内自造（DB 直插 status=2 报关单，跑完清理）——
         历轮回归后列表现存记录全为'报关受阻'，不能依赖外部数据状态。"""
         import pymysql
-        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
                                database='transport_db', charset='utf8mb4', autocommit=True)
         decl_no = 'UI-SEED-%d' % (int(time.time() * 1000) % 100000000)
         try:
@@ -191,7 +192,7 @@ class TestBkCustoms:
             assert statuses, "筛选'已放行'后列表为空（种子记录未生效）"
             assert all(s == "已放行" for s in statuses), f"存在非'已放行'状态行: {statuses}"
         finally:
-            c2 = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='REDACTED',
+            c2 = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
                                  database='transport_db', charset='utf8mb4', autocommit=True)
             with c2.cursor() as cur:
                 cur.execute("delete from customs_declaration where declaration_no=%s", (decl_no,))

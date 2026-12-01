@@ -65,13 +65,18 @@ class MLoginPage(BasePage):
         self.wait_redirect(expect_path)
 
     def register_customer(self, username, password, nickname=None):
-        """客户端注册（页面内子 Tab），成功后自动切回登录模式"""
+        """客户端注册（页面内子 Tab），成功后自动切回登录模式。
+
+        2026-11-28：注册成功的 toast「注册成功，请登录」正好压在「登录」按钮上，
+        紧随其后的 submit 会抛 ElementClickInterceptedException。这里等 toast 消失再返回。
+        """
         self.switch_role("客户")
         self.switch_mode("注册")
         self.fill(username, password, nickname)
         self.submit()
         # 注册成功 toast：注册成功，请登录（并切回登录模式）
         self.waitForTextInElement(self.TOAST, "注册成功")
+        self.waitForElementInvisible(self.TOAST)   # 等遮挡消失，否则点登录被 toast 拦截
 
     def get_toast(self):
         return self.findElement(self.TOAST).text
