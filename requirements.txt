@@ -1,0 +1,7 @@
+# UI 自动化依赖（Python 3.9+）
+# 需要本机已装 Chrome 或 Firefox；CI 无浏览器，故 workflow 里用 --skip-ui 跳过。
+selenium>=4.15,<5
+pytest>=7.4,<10
+allure-pytest>=2.13
+PyMySQL>=1.0
+requests>=2.28
