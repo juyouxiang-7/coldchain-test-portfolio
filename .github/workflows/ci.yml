@@ -1,6 +1,9 @@
 name: CI
 
-# 一条流水线：构建 → 单测+覆盖率 → 从零建库 → 打包 → 起服务 → 接口 157 条
+# 两条线：
+#   pipeline      → 构建 → 单测+覆盖率 → 从零建库 → 打包 → 起服务 → 接口 157 条
+#   quality-gate  → 依赖漏洞（OSV）+ 硬编码凭证，与 pipeline 并行
+#
 # UI 冒烟在云端跳过：runner 没有浏览器/显示器，跑不了 Selenium。
 # 想让 UI 也上云，得换 Docker + xvfb 方案，属于另一个量级的改造。
 
@@ -88,4 +91,61 @@ jobs:
             03-源代码/ci/out/
             03-源代码/target/site/jacoco/
           retention-days: 7
+          if-no-files-found: warn
+
+  quality-gate:
+    name: 质量门禁（依赖漏洞 + 硬编码凭证）
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: "8"
+          distribution: temurin
+          cache: maven
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Python 依赖装一遍，扫描器才能拿到"实装版本"去查 OSV。
+      # 只读 requirements 里的区间是查不出漏洞的 —— 有漏洞的是实际装的那个版本。
+      - name: 安装测试依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "01-接口自动化/requirements.txt"
+          pip install -r "02-UI自动化/requirements.txt"
+
+      - name: 导出 Maven 依赖清单
+        run: |
+          cd "03-源代码"
+          mvn -q -B dependency:list -DoutputFile=target/deps.txt -DincludeScope=runtime
+          wc -l target/deps.txt
+
+      - name: 跑质量门禁
+        run: bash "05-质量门禁/run-scan.sh"
+
+      # 历史扫描单独跑，不阻断：仓库历史里的残留凭证需要重写历史才能清掉，
+      # 那是独立决策。这里只让它可见，防止"越积越多"没人察觉。
+      - name: 扫描 git 历史残留凭证（仅记录，不阻断）
+        continue-on-error: true
+        run: |
+          python "05-质量门禁/scan_secrets.py" --history \
+            --report "05-质量门禁/out/secrets-history.md" \
+            --json "05-质量门禁/out/secrets-history.json" \
+            --fail-on NONE || true
+
+      - name: 上传扫描报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gate-${{ github.run_number }}
+          path: 05-质量门禁/out/
+          retention-days: 14
           if-no-files-found: warn
