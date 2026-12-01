@@ -27,4 +27,5 @@ SET @ddl = IF(@col_exists = 0,
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 -- 3. 测试账号不预置（BCrypt 哈希无法在 SQL 里可靠生成）：
---    部署后用 C 端注册页创建，建议注册 cuser / c123456 作为自动化测试固定账号
+--    部署后用 C 端注册页创建，建议注册 cuser / admin123 作为自动化测试固定账号
+--    （演示环境口令，仅演示使用；实际基线数据由 03-基线数据/seed_baseline.sql 提供）

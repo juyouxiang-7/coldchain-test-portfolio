@@ -8,6 +8,9 @@
 UI 通道专用与需真实设备的行：is_true=False 保留行位，注明原因。
 """
 import os
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config.config import DEMO_PASSWORD  # 演示环境账号口令，与种子数据同源
 from openpyxl import Workbook, load_workbook
 
 REPO = r"D:\doubao_work\ColdFreshCrossBorderLogistics"
@@ -50,7 +53,7 @@ def row(is_true, tid, feature, story, title, method, path, role, check,
 # ---------------- 批A（原样搬运） ----------------
 def batch_a():
     rows = []
-    rows.append(row(True,'TC-AUTH-001','登录会话','管理员登录成功','管理员登录成功','POST','/api/login','','$.code',200,json_body='{"username":"admin","password":"123456"}',prio='P0',note='TP-AUTH-001'))
+    rows.append(row(True,'TC-AUTH-001','登录会话','管理员登录成功','管理员登录成功','POST','/api/login','','$.code',200,json_body='{"username":"admin","password":"__DEMO_PASSWORD__"}',prio='P0',note='TP-AUTH-001'))
     rows.append(row(True,'TC-AUTH-002','登录会话','错误密码登录失败','错误密码返回 401 业务码','POST','/api/login','','$.code',401,json_body='{"username":"admin","password":"wrongpass"}',prio='P0',note='TP-AUTH-002'))
     rows.append(row(True,'TC-AUTH-009','登录会话','未登录访问业务接口','未登录 GET /task/list 返回 401','GET','/task/list','','$.code',401,prio='P0',note='TP-AUTH-009'))
     eps = ['task/add','driver/add','vehicle/add','route/add','goods/add',
@@ -104,7 +107,7 @@ def batch_b():
     r.append(row(True,'TC-AUTH-006','登录会话','注册','密码<6 位应拒','POST','/api/register','','$.code',400,json_body='{"username":"batchuser02","password":"123","realName":"批测用户"}',prio='P1',note='TP-AUTH-006'))
     r.append(row(True,'TC-AUTH-007','登录会话','注册','注册后直接登录','POST','/api/login','','$.code',200,json_body='{"username":"batchuser01_{{RUN_ID}}","password":"Abc12345@"}',prio='P1',note='TP-AUTH-007'))
     r.append(row(True,'TC-AUTH-014','登录会话','安全','SQL 注入探测','POST','/api/login','','$.code',401,json_body='{"username":"admin\' or 1=1 --","password":"x"}',prio='P1',note='TP-AUTH-014'))
-    r.append(row(False,'TC-AUTH-015','登录会话','参数校验','空用户名应拒','POST','/api/login','','$.code',400,json_body='{"username":"","password":"123456"}',prio='P1',note='⚠️行为确认：可能 401/500'))
+    r.append(row(False,'TC-AUTH-015','登录会话','参数校验','空用户名应拒','POST','/api/login','','$.code',400,json_body='{"username":"","password":"__DEMO_PASSWORD__"}',prio='P1',note='⚠️行为确认：可能 401/500'))
     r.append(row(True,'TC-USER-011','用户管理','查询','list 全量返回(无分页)','GET','/user/list','admin','$.code',200,prio='P2',note='⚠️行为确认：无分页挂账 BUG-18'))
     r.append(row(True,'TC-USER-014','用户管理','参数校验','phone 非法格式行为','POST','/user/add','admin','$.code',200,json_body='{"username":"batchuser03_{{RUN_ID}}","password":"Abc12345@","realName":"批测","phone":"not-a-phone","roleId":3,"status":1}',prio='P2',note='⚠️行为确认：无格式校验——缺口'))
     r.append(row(True,'TC-ROLE-004','角色管理','查询','角色列表','GET','/role/list','admin','$.code',200,prio='P2',note='TP-ROLE-004'))

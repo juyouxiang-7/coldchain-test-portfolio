@@ -39,8 +39,19 @@ if hasattr(sys.stdout, "reconfigure"):
 RULES = [
     (
         "PWD-LITERAL", "口令字面量赋值", "HIGH",
-        r"""(?i)\b(?:password|passwd|pwd|secret|access[_-]?key[_-]?secret)\s*[=:]\s*["']([^"'\s]{4,64})["']""",
-        "配置或代码里直接写死去文口令",
+        # 键后面允许有一个可选的收尾引号：`"password": "x"` 这种 JSON/YAML 写法，
+        # 键名被引号包住时 password 之后紧跟的是 `"` 而不是 `=`/`:`，
+        # 旧规则 `password\s*[=:]` 会直接跳过 —— 这是 JSON 配置文件里的固定漏报点。
+        r"""(?i)\b(?:password|passwd|pwd|secret|access[_-]?key[_-]?secret)["']?\s*[=:]\s*["']([^"'\s]{4,64})["']""",
+        "配置或代码里直接写死去文口令（含 JSON/YAML 的 \"key\": \"value\" 写法）",
+    ),
+    (
+        "PWD-BARE", "口令裸值赋值（无引号）", "MEDIUM",
+        # YAML / .properties / 命令行里常见 `password: hunter2` 这种值不带引号的写法。
+        # 限定：值以字母开头、长度 6~40、只含常见口令字符，避免把 `password: ${DB_PASSWORD}`
+        # 这类占位（由 looks_placeholder 兜底）和 `password: null` 误报进来。
+        r"""(?i)^\s*(?:spring\.datasource\.)?(?:password|passwd|pwd)\s*[:=]\s*([A-Za-z][A-Za-z0-9@#$%^&*._+-]{5,39})\s*$""",
+        "无引号的口令字面量（YAML / properties / 命令行配置）",
     ),
     (
         "JDBC-PWD", "JDBC 连接串内含口令", "HIGH",
@@ -274,12 +285,19 @@ def to_posix_ere(pattern):
     把 Python 正则降级成 git grep 能吃的粗略版本。
 
     git grep 用的是 POSIX ERE：不支持 (?i) 内联标志、不支持 (?: 非捕获组、
-    不支持 (?= / (?! 前瞻断言。直接喂会报 "Invalid preceding regular expression"。
-    所以粗筛时把这些特性剥掉 —— 粗筛只负责"别漏"，精判交给 Python 的 match_rules。
+    不支持 (?= / (?! 前瞻断言、不认 \\s \\d \\w 这类 Perl 字符类。
+    直接喂会报 "Invalid preceding regular expression"，或者更糟 —— 把 \\s 当成普通 s，
+    静默漏检。所以粗筛时逐项降级；粗筛只负责"别漏"，精判交给 Python 的 match_rules。
     """
     p = pattern.replace("(?i)", "")
     p = p.replace("(?:", "(")
     p = re.sub(r"\(\?[=!][^)]*\)", "", p)  # 去掉 lookahead，放宽即可
+    for py_cls, posix_cls in (
+        (r"\s", "[[:space:]]"),
+        (r"\d", "[0-9]"),
+        (r"\w", "[[:alnum:]_]"),
+    ):
+        p = p.replace(py_cls, posix_cls)
     return p
 
 

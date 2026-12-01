@@ -42,6 +42,6 @@ class BackendLoginPage(BasePage):
 if __name__ == "__main__":
     page = BackendLoginPage(Tools.get_driver())
     page.open_url()
-    page.login("admin", "123456")
+    page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     print(page.get_login_success().text)
     page.driver.quit()

@@ -301,7 +301,7 @@
 # ___________________________ test_login[case_2] ___________________________
 #
 # get_driver = <selenium.webdriver.chrome.webdriver.WebDriver object>
-# username = 'admin', password = 'wrong', code = '1234', expected = 'success'
+# username = 'admin', password = '<wrong>', code = '1234', expected = 'success'
 #
 #     def test_login(username, password, code, expected, get_driver):
 #         driver = get_driver

@@ -7,6 +7,26 @@
 --       2) mysql -uroot -p transport_db < 本文件
 -- 纪律：基线数据只读不改；测试造数一律走框架自建自清理（RUN_ID 前缀）
 --       开工前先跑数据卫生巡检（_自动化/05-回归复验/data_hygiene_check.py）
+--
+-- ------------------------------------------------------------
+-- 【演示账号说明】仅演示环境使用，禁止用于生产 / 客户环境 / 任何公网可访问实例
+-- ------------------------------------------------------------
+--   后台（sys_user）
+--     admin       / admin123   系统管理员，全权限
+--     dispatcher1 / admin123   调度员
+--     viewer1     / admin123   只读用户
+--     dispatcher2 / admin123   调度员
+--     warehouse1  / admin123   仓储
+--     driver_zhang/ admin123   司机
+--     driver_wang / admin123   司机
+--   C 端（customer）
+--     cuser       / admin123   测试客户
+--     admin       / admin123   客户侧管理员
+--
+--   口令在库内以 BCrypt（cost=10）存储，本文件的哈希即 admin123 的哈希，
+--   同一口令对应同一哈希片段是刻意为之（演示环境不需要逐账号换盐）。
+--   生产部署时：先改掉上述全部账号，再执行本文件之前不要导入 admin 行。
+-- ------------------------------------------------------------
 -- ============================================================
 
 -- MySQL dump 10.13  Distrib 8.0.23, for Win64 (x86_64)
@@ -32,7 +52,7 @@
 
 LOCK TABLES `customer` WRITE;
 /*!40000 ALTER TABLE `customer` DISABLE KEYS */;
-INSERT INTO `customer` (`id`, `username`, `password`, `nickname`, `phone`, `email`, `status`, `create_time`, `update_time`) VALUES (1,'cuser','$2a$10$pSD06Wv4KOfTcWfj3XFXteiovuDLJvvHFp23NLqj6/dBmGN2S6KFO','测试客户',NULL,NULL,1,'2026-11-14 11:34:40','2026-11-14 11:34:40'),(2,'admin','$2a$10$KXt9O6l.6WbZQ/97DenypO2CnP2b4Zed5dNUdR8Yh5MqwVna9OjPe','','',NULL,1,'2026-11-14 11:40:18','2026-11-14 11:40:18');
+INSERT INTO `customer` (`id`, `username`, `password`, `nickname`, `phone`, `email`, `status`, `create_time`, `update_time`) VALUES (1,'cuser','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','测试客户',NULL,NULL,1,'2026-11-14 11:34:40','2026-11-14 11:34:40'),(2,'admin','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','','',NULL,1,'2026-11-14 11:40:18','2026-11-14 11:40:18');
 /*!40000 ALTER TABLE `customer` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -152,7 +172,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `sys_user` WRITE;
 /*!40000 ALTER TABLE `sys_user` DISABLE KEYS */;
-INSERT INTO `sys_user` (`id`, `username`, `password`, `real_name`, `phone`, `email`, `role_id`, `status`, `salt`, `last_login_time`, `create_time`, `update_time`) VALUES (1,'admin','$2a$10$ELbYLrTv7uEOXIx9x3/KluqwSoLVqWGmEjY4vDHZap4tG2XEED2hW','系统管理员','13800000000','admin@coldchain.com',1,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-15 21:33:03'),(2,'dispatcher1','$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi','张调度','13800000001','zhang@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(3,'viewer1','$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi','榴莲供应商李总','13800000002','li@coldchain.com',4,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(4,'dispatcher2','$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi','刘调度','13800000003','liu@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(5,'warehouse1','$2a$10$nGo6kv9UYwOuZPKrSR1EDe2H985yGZwWaGth3ubvdoBX982zdN6Km','超市采购张三','13900010001','chen@coldchain.com',5,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-15 21:43:18'),(6,'driver_zhang','$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi','张调度','13800030001','zhangds@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(7,'driver_wang','$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi','刘调度','13800030003','wanghf@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(38,'batchuser01_1794741058346','$2a$10$0oYVMcfT2jH4ALFt79py9ulRgSPN9ZYWjwHYjhBv8Xfpodadshphu','批测用户',NULL,NULL,3,1,NULL,NULL,'2026-11-15 19:10:59','2026-11-15 19:10:59'),(39,'batchuser03_1794741058346','$2a$10$NU9YMjhUv64nkRYeNenRM.63.3EUF5PKlG9.frEeR3v5pocU.n5FS','批测','not-a-phone',NULL,3,1,NULL,NULL,'2026-11-15 19:11:00','2026-11-15 19:11:00'),(40,'batchuser10_1794741079109','$2a$10$pJqqsOmbIMm8gTU9bApS1uq56Vv3rJDdHO4O6zOVANXF22TP7Ha3G','批测用户',NULL,NULL,2,1,NULL,NULL,'2026-11-15 19:11:20','2026-11-15 19:11:20');
+INSERT INTO `sys_user` (`id`, `username`, `password`, `real_name`, `phone`, `email`, `role_id`, `status`, `salt`, `last_login_time`, `create_time`, `update_time`) VALUES (1,'admin','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','系统管理员','13800000000','admin@coldchain.com',1,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-15 21:33:03'),(2,'dispatcher1','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','张调度','13800000001','zhang@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(3,'viewer1','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','榴莲供应商李总','13800000002','li@coldchain.com',4,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(4,'dispatcher2','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','刘调度','13800000003','liu@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(5,'warehouse1','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','超市采购张三','13900010001','chen@coldchain.com',5,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-15 21:43:18'),(6,'driver_zhang','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','张调度','13800030001','zhangds@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(7,'driver_wang','$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.','刘调度','13800030003','wanghf@coldchain.com',2,1,NULL,NULL,'2026-11-13 23:10:59','2026-11-13 23:10:59'),(38,'batchuser01_1794741058346','$2a$10$0oYVMcfT2jH4ALFt79py9ulRgSPN9ZYWjwHYjhBv8Xfpodadshphu','批测用户',NULL,NULL,3,1,NULL,NULL,'2026-11-15 19:10:59','2026-11-15 19:10:59'),(39,'batchuser03_1794741058346','$2a$10$NU9YMjhUv64nkRYeNenRM.63.3EUF5PKlG9.frEeR3v5pocU.n5FS','批测','not-a-phone',NULL,3,1,NULL,NULL,'2026-11-15 19:11:00','2026-11-15 19:11:00'),(40,'batchuser10_1794741079109','$2a$10$pJqqsOmbIMm8gTU9bApS1uq56Vv3rJDdHO4O6zOVANXF22TP7Ha3G','批测用户',NULL,NULL,2,1,NULL,NULL,'2026-11-15 19:11:20','2026-11-15 19:11:20');
 /*!40000 ALTER TABLE `sys_user` ENABLE KEYS */;
 UNLOCK TABLES;
 

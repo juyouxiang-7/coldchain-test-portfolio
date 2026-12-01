@@ -17,10 +17,11 @@ from page.bk_user_page import BkUserPage
 from page.bk_role_page import BkRolePage
 from page.bk_customs_page import BackendCustoms
 from script.h5_helper import q, q1, ex, login_admin, SEED_TAG
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 pytestmark = []
 
-VIEWER = ("viewer1", "123456")
+VIEWER = ("viewer1", LOGIN_PASSWORD)
 
 
 @pytest.fixture
@@ -35,7 +36,7 @@ def bk(m_driver):
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

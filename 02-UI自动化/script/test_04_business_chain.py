@@ -10,7 +10,7 @@
   5. 全程反向清理（数据自洽，不残留）
 
 运行：pytest script/test_04_business_chain.py -v --alluredir report
-前置：应用已启动（http://localhost:8084），登录 admin/123456
+前置：应用已启动（http://localhost:8084），登录 admin/admin123
 """
 import http.cookiejar
 import io
@@ -26,6 +26,7 @@ from page.bk_purchase_page import BackendPurchase
 from page.bk_task_page import BackendTask
 from page.bk_customs_page import BackendCustoms
 from page.bk_temperature_page import BackendTemperature
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 # ================= API 前置数据准备（给新建任务绑定车辆/路线） =================
@@ -38,7 +39,7 @@ def _api_opener():
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     req = urllib.request.Request(
         "http://localhost:8084/api/login",
-        data=json.dumps({"username": "admin", "password": "123456"}).encode(),
+        data=json.dumps({"username": "admin", "password": LOGIN_PASSWORD}).encode(),
         method="POST", headers={"Content-Type": "application/json"})
     op.open(req, timeout=8)
     return op
@@ -74,7 +75,7 @@ def login(get_driver):
     """登录后台"""
     page = BackendLoginPage(get_driver)
     page.open_url()
-    page.login("admin", "123456")
+    page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return page
 
 

@@ -61,7 +61,7 @@ def main():
         d.get(BASE_URL + "login.html")
         time.sleep(1)
         d.find_element(By.ID, "username").send_keys("admin")
-        d.find_element(By.ID, "password").send_keys("123456")
+        d.find_element(By.ID, "password").send_keys(LOGIN_PASSWORD)
         d.find_element(By.XPATH, "//button[contains(.,'登录')]").click()
         time.sleep(2.5)
 

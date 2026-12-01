@@ -17,6 +17,7 @@ import requests
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_purchase_page import BackendPurchase
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 BASE = "http://localhost:8084"
 
@@ -25,13 +26,13 @@ BASE = "http://localhost:8084"
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 
 def _api_page(**kw):
     s = requests.Session()
-    s.post(BASE + "/api/login", json={"username": "admin", "password": "123456"})
+    s.post(BASE + "/api/login", json={"username": "admin", "password": LOGIN_PASSWORD})
     return s.get(BASE + "/purchase/page", params=kw).json()["data"]
 
 

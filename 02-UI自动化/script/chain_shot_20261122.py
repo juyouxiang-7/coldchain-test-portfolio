@@ -23,6 +23,7 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 BASE = 'http://localhost:8084'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'img', 'chain-20261122')
@@ -86,7 +87,7 @@ def main():
     b = make_driver(1500, 900)          # B 端桌面
     c = make_driver(430, 900)           # C 端移动视口
     b_admin = api_session()
-    r = call(b_admin, 'POST', '/api/login', {'username': 'admin', 'password': '123456'})
+    r = call(b_admin, 'POST', '/api/login', {'username': 'admin', 'password': LOGIN_PASSWORD})
     assert r.get('code') == 200, 'b_admin API 登录失败: %s' % r
     c_cust = api_session()
     order_no_holder = {'v': None}
@@ -96,7 +97,7 @@ def main():
         b.get(BASE + '/login.html')
         WebDriverWait(b, 10).until(EC.presence_of_element_located((By.ID, 'username')))
         b.find_element(By.ID, 'username').send_keys('admin')
-        b.find_element(By.ID, 'password').send_keys('123456')
+        b.find_element(By.ID, 'password').send_keys(LOGIN_PASSWORD)
         b.find_element(By.CLASS_NAME, 'login-btn').click()
         wait_text(b, '退出登录')
         print('B 端登录成功')

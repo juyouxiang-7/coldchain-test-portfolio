@@ -11,7 +11,31 @@
         <java.version>1.8</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <spring-boot.version>2.6.13</spring-boot.version>
+        <spring-boot.version>2.7.18</spring-boot.version>
+        <!-- 版本选择说明（2026-12 依赖治理）：
+             2.6.x 已于 2022-12 EOL，官方不再为它发安全补丁，CVE 只能靠升版本消。
+             2.7.18 是最后一条支持 Java 8 的版本线，升级不需要改代码（仍是 javax.servlet）。
+             再上一档 3.x 要求 Java 17 + javax→jakarta 全局改包名，属于独立专项，
+             在 Java 8 目标下不做；相关的 spring-* 6.x-only 漏洞按"接受风险"登记在
+             05-质量门禁/rules/dep-baseline.json，并注明复审条件。 -->
+        <!-- 传递依赖的安全补丁版本（2026-12 依赖治理）
+             取值原则：取 OSV 给出的 fixed 版本里"同 major 最高"的那个；
+             跨 major 的（spring-core/spring-context 只修在 6.x）不在这里动。
+
+             注意：不能靠 <properties> 里的 tomcat.version 这类属性覆盖 ——
+             那种写法只在继承 spring-boot-starter-parent 时有效。
+             本项目为了自定义 compiler/surefire/jacoco 而没有继承 parent，
+             import 进来的 BOM 只读它自己的 properties，读不到这里的。
+             所以这些值必须落到下面 <dependencyManagement> 的显式声明里，
+             且必须排在 spring-boot-dependencies import 之前（Maven 取第一条匹配）。 -->
+        <tomcat.version>9.0.121</tomcat.version>
+        <jackson.version>2.18.11</jackson.version>
+        <logback.version>1.2.13</logback.version>
+        <spring-security.version>5.7.11</spring-security.version>
+        <mysql.version>8.2.0</mysql.version>
+        <snakeyaml.version>1.33</snakeyaml.version>
+        <log4j.version>2.25.5</log4j.version>
+        <protobuf.version>3.25.5</protobuf.version>
     </properties>
     <dependencies>
         <dependency>
@@ -57,6 +81,98 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 安全补丁覆盖项：必须排在下面的 BOM import 之前。
+                 Maven 对同一 artifact 只取第一条 management 声明，
+                 所以先写死版本，后面 import 的 spring-boot-dependencies 就不会再改写它。 -->
+
+            <!-- Tomcat：44 条 CVE 全部靠 9.0.x 的补丁版本修掉，仍是同一 major -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+
+            <!-- Jackson：2.13 → 2.18，仍属 2.x，API 兼容；2.18 是 OSV 里能修掉全部 14 条的最高版本 -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+
+            <!-- Logback：1.2.12 → 1.2.13，1.2 线最后一个补丁版本 -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-core</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+
+            <!-- Spring Security crypto：口令哈希用。
+                 注意：OSV 给这条的 fixed 是 5.7.16，但该版本从未发布（5.7 线 2023-11 已 EOL，
+                 最后一版是 5.7.11）。也就是说这条 CVE 在 5.7 线无解，只有升 6.x 才有修复版本，
+                 而 6.x 要求 Java 17。维持 BOM 的 5.7.11，风险登记在
+                 05-质量门禁/rules/dep-baseline.json，不在这里写一个不存在的版本。 -->
+
+            <!-- MySQL 驱动：8.0.33 → 8.2.0 -->
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.version}</version>
+            </dependency>
+
+            <!-- SnakeYAML：1.30 → 1.33（1.x 最后一个版本），修 CVE-2022-1471 系列 -->
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+
+            <!-- log4j：只用到 api + to-slf4j 这两个桥接件（真正的日报现在走 logback）。
+                 2.17.2 有编码相关漏洞，2.25.5 是该线最新补丁；两个 artifact 必须同版本。 -->
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-api</artifactId>
+                <version>${log4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-to-slf4j</artifactId>
+                <version>${log4j.version}</version>
+            </dependency>
+
+            <!-- protobuf：mysql-connector-j 8.2.0 带进来的传递依赖（X DevAPI 用，本项目走纯 JDBC）。
+                 不排除是因为排除后若被间接引用会 NoClassDefFoundError；顶到修复版本更稳。 -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+
+            <!-- 最后才是框架 BOM：上面没覆盖的组件仍按 Boot 2.7.18 的推荐版本走 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>

@@ -17,6 +17,7 @@ from page.bk_supplier_page import BkSupplierPage
 from page.bk_customs_page import BackendCustoms
 from page.backend_login_page import BackendLoginPage
 from script.h5_helper import q, ex, SEED_TAG
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 pytestmark = []
 
@@ -26,7 +27,7 @@ def bk(m_driver):
     """admin 登录后台，返回 driver（已登录）"""
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

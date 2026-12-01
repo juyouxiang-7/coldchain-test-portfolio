@@ -19,13 +19,14 @@ from selenium.webdriver.support.ui import WebDriverWait
 from page.backend_login_page import BackendLoginPage
 from page.bk_audit_page import BkAuditPage
 from script.h5_helper import q1
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 @pytest.fixture
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

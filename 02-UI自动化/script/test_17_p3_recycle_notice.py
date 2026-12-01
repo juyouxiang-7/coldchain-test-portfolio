@@ -25,6 +25,7 @@ from page.bk_goods_page import BkGoodsPage
 from page.bk_recycle_page import BkRecyclePage
 from page.bk_supplier_page import BkSupplierPage
 from script.h5_helper import q, q1, ex
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 GOODS_NAME = "UISEED-P3回收站测试商品"
 
@@ -33,7 +34,7 @@ GOODS_NAME = "UISEED-P3回收站测试商品"
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 
@@ -141,7 +142,7 @@ def _unread_count_api():
     from script.h5_helper import BASE
     s = requests.Session()
     s.post(BASE.rstrip("/") + "/api/login",
-           json={"username": "admin", "password": "123456"})
+           json={"username": "admin", "password": LOGIN_PASSWORD})
     r = s.get(BASE.rstrip("/") + "/notice/unread-count")
     return r.json()["data"]["count"]
 

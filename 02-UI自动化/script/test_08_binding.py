@@ -26,7 +26,7 @@ class Api:
     def __init__(self):
         self.s = requests.Session()
         r = self.s.post(BASE_URL + "api/login",
-                        json={"username": "admin", "password": "123456"})
+                        json={"username": "admin", "password": LOGIN_PASSWORD})
         assert r.json()["code"] == 200, "API 登录失败"
 
     def add_driver(self, name, status="active"):

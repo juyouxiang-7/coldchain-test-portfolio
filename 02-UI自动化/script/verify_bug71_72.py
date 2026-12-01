@@ -7,6 +7,7 @@ os.environ['NO_PROXY'] = '*'
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 opt = Options()
 opt.add_argument('--headless=new')
@@ -18,7 +19,7 @@ try:
     d.get('http://localhost:8084/login.html')
     time.sleep(2)
     d.find_element(By.ID, 'username').send_keys('admin')
-    d.find_element(By.ID, 'password').send_keys('123456')
+    d.find_element(By.ID, 'password').send_keys(LOGIN_PASSWORD)
     d.find_element(By.CLASS_NAME, 'login-btn').click()
     time.sleep(2)
 

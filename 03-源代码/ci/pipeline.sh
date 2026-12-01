@@ -102,12 +102,20 @@ have "$MYSQL"        || die "mysql 客户端不存在: $MYSQL"
 ok "Maven / Python / MySQL 客户端就位"
 
 # 口令：优先环境变量，其次本地覆盖文件（绝不写死在脚本里）
-if [ -z "${DB_PASSWORD:-}" ]; then
-  CONF="$ROOT/config/application.properties"
-  [ -f "$CONF" ] || die "缺少 $CONF 且未提供 DB_PASSWORD，无法连库"
-  DB_PASSWORD="$(grep -m1 '^spring.datasource.password=' "$CONF" | cut -d= -f2- | tr -d '\r')"
+CONF="$ROOT/config/application.properties"
+FILE_PW=""
+if [ -f "$CONF" ]; then
+  FILE_PW="$(grep -m1 '^spring.datasource.password=' "$CONF" | cut -d= -f2- | tr -d '\r')"
 fi
-[ -n "$DB_PASSWORD" ] || die "库口令为空"
+ENV_PW="${DB_PASSWORD:-}"
+# 两个来源同时有值却不一致时不猜：否则会出现「脚本用 mysql 连得上、应用却
+# Access denied」的自相矛盾现场（2026-12-01 实际踩过一次，154 条用例全红）。
+if [ -n "$ENV_PW" ] && [ -n "$FILE_PW" ] && [ "$ENV_PW" != "$FILE_PW" ]; then
+  die "口令有两个来源且不一致：环境变量 DB_PASSWORD 与 $CONF 里的值不同。
+         请只保留一个（推荐：清掉环境变量，只维护本地文件）"
+fi
+DB_PASSWORD="${ENV_PW:-$FILE_PW}"
+[ -n "$DB_PASSWORD" ] || die "库口令为空：在 $CONF 的 spring.datasource.password= 后面填入口令，或 export DB_PASSWORD"
 # DB_PASSWORD 必须 export：01/02 的测试脚本统一用 os.getenv("DB_PASSWORD") 读，
 # 不 export 就只有本 shell 可见，子进程拿到空串 → 连库失败。
 export DB_PASSWORD
@@ -288,11 +296,16 @@ if "$CURL" -s -o /dev/null --max-time 2 "http://localhost:$PORT/login.html"; the
 fi
 
 JDBC="jdbc:mysql://$DB_HOST:$DB_PORT/$DB_NAME?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false"
-"$JAVA_BIN" -Dfile.encoding=UTF-8 -jar "$JAR" \
+# 口令不走命令行参数，改由环境变量注入（应用侧 application.properties 用
+# ${DB_PASSWORD} 占位符取值）。两个原因：
+#   1) Git Bash(MSYS) 会把形如 /xxx 的参数改写成 X:/xxx —— 口令里若含这类字符
+#      会被静默改坏，表现为 mysql 连得上、应用却 Access denied；
+#   2) 命令行参数在进程列表（ps/tasklist）里是明文可见的。
+# MSYS2_ARG_CONV_EXCL 再兜一层，防止 url 里的路径片段被改写。
+MSYS2_ARG_CONV_EXCL='*' "$JAVA_BIN" -Dfile.encoding=UTF-8 -jar "$JAR" \
   --server.port="$PORT" \
   --spring.datasource.url="$JDBC" \
   --spring.datasource.username="$DB_USER" \
-  --spring.datasource.password="$DB_PASSWORD" \
   > "$OUT/app.log" 2>&1 &
 APP_PID=$!
 
@@ -310,6 +323,30 @@ ok "服务就绪（${READY}s），PID $APP_PID"
 # 探针：确认连的是隔离库而不是开发库
 PROBE=$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null)
 ok "隔离库 sys_user ${PROBE:-?} 条（开发库不受影响）"
+
+# 探针：Tomcat 起来 ≠ 应用能用。这里先做一次真实登录，把「库口令不对 / 库名不对」
+# 在 1 秒内暴露出来。不加这一条，一次口令错会让 157 条用例全部红，
+# 报错信息还长得像"用例失败"，排查方向直接被带偏（2026-12-01 踩过）。
+LOGIN_RESP="$("$CURL" -s --max-time 8 -X POST "http://localhost:$PORT/api/login" \
+  -H 'Content-Type: application/json' \
+  -d "{\"username\":\"admin\",\"password\":\"${DEMO_PASSWORD:-admin123}\"}")"
+case "$LOGIN_RESP" in
+  *'"code":200'*|*'"code": 200'*)
+    ok "登录探测通过（admin）" ;;
+  *)
+    if grep -q "Access denied" "$OUT/app.log"; then
+      die "应用连不上数据库（Access denied）：库口令与应用拿到的不一致。
+         排查顺序：
+           1) 核对 $CONF 里的 spring.datasource.password 与 MySQL 实际口令是否相同
+              自检：MYSQL_PWD=你的口令 mysql -uroot -h127.0.0.1 -e 'SELECT 1'
+           2) 命令行能连、应用连不上时，查 MySQL 是不是有多条 root 记录：
+              SELECT user,host,plugin FROM mysql.user WHERE user='root';
+              改口令必须逐条改（root@localhost 与 root@127.0.0.1 是两条独立账号），
+              JDBC 走 IPv4，撞的是 127.0.0.1 那条。"
+    fi
+    die "登录探测失败（admin）：${LOGIN_RESP:-无响应}，详见 $OUT/app.log"
+    ;;
+esac
 
 # =============================================================================
 step "接口自动化（157 条）"

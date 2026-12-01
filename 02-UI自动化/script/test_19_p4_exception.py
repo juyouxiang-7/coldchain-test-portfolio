@@ -17,6 +17,7 @@ from page.bk_exception_page import BkExceptionPage
 from page.bk_temperature_page import BackendTemperature
 from script.h5_helper import (seed_task, cleanup_task, driver_report_temp,
                               login_driver, q1, q)
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 TEMP_OOR = 30      # 车辆 -5~25 → 越界
 HUMID_OOR = 95     # 牛奶 75-90 → 越界
@@ -26,7 +27,7 @@ HUMID_OOR = 95     # 牛奶 75-90 → 越界
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

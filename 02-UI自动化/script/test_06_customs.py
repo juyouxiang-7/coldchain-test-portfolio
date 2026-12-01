@@ -13,7 +13,7 @@
      断言全部按订单号定位行
   5. 保存失败分支弹窗不自动关闭，负向用例清理前需先取消
 
-前置：应用已启动（http://localhost:8084），登录 admin/123456；
+前置：应用已启动（http://localhost:8084），登录 admin/admin123；
      种子采购单 PO-20260515-001 常驻（通关下拉订单号数据源），通关记录用完即删不残留。
 """
 import os
@@ -24,6 +24,7 @@ import pytest
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_customs_page import BackendCustoms
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 # 种子采购单（通关下拉的数据源，只引用不修改）
 SEED_ORDER_NO = "PO-20260515-001"
@@ -66,7 +67,7 @@ def _assert_deleted_by_api(order_no):
     cj = _cj.CookieJar()
     op = _req.build_opener(_req.HTTPCookieProcessor(cj))
     r = _req.Request("http://localhost:8084/api/login",
-                     data=_json.dumps({"username": "admin", "password": "123456"}).encode(),
+                     data=_json.dumps({"username": "admin", "password": LOGIN_PASSWORD}).encode(),
                      method="POST", headers={"Content-Type": "application/json"})
     op.open(r, timeout=8)
     r2 = _req.Request("http://localhost:8084/customs/list")
@@ -81,7 +82,7 @@ def login(get_driver):
     """登录后台"""
     page = BackendLoginPage(get_driver)
     page.open_url()
-    page.login("admin", "123456")
+    page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return page
 
 

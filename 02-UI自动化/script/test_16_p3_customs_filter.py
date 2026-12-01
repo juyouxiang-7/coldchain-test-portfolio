@@ -22,6 +22,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from page.backend_login_page import BackendLoginPage
 from page.bk_customs_page import BackendCustoms
 from script.h5_helper import q, q1, ex
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 STATUS_TEXT = {0: "待报关", 1: "报关中", 2: "放行", 3: "报关受阻"}
 REF_ORDER_NO = "PO-20260515-001"  # supplier1 名下真实订单，满足报关单→订单逻辑关联
@@ -32,7 +33,7 @@ def bk_admin(m_driver):
     from page.backend_login_page import BackendLoginPage
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

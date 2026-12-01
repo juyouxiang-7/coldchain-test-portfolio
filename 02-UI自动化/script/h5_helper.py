@@ -13,6 +13,7 @@ import time
 
 import pymysql
 import requests
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 BASE = "http://localhost:8084"
 DB_CFG = dict(host="127.0.0.1", port=3306, user="root", password=os.getenv("DB_PASSWORD", ""),
@@ -21,12 +22,12 @@ DB_CFG = dict(host="127.0.0.1", port=3306, user="root", password=os.getenv("DB_P
 # H5 角色账号
 DRIVER1 = ("driver1", "driver123")
 SUPPLIER1 = ("supplier1", "supplier123")
-CUSTOMS_ADMIN = ("admin", "123456")  # 通关角色复用 admin（锁定域共用 sys: 前缀，慎用于锁定用例）
+CUSTOMS_ADMIN = (LOGIN_USERNAME, LOGIN_PASSWORD)  # 通关角色复用 admin（锁定域共用 sys: 前缀，慎用于锁定用例）
 
 SEED_TAG = "UISEED-H5-%d" % (int(time.time() * 1000) % 100000000)
 
 # C 端常驻账号
-CUSER = ("cuser", "123456")
+CUSER = ("cuser", LOGIN_PASSWORD)
 
 
 # ================= DB =================

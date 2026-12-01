@@ -11,11 +11,13 @@ LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WORKBOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "测试数据.xlsx")
 WORKSHEET = os.getenv("WORKSHEET", "批D_全量API")   # 可切：批A_权限与会话 / 批B / 批C / 批D / 批E
 
-# 测试账号（种子数据，密码统一 123456）
+# 测试账号（演示环境种子账号，口令与 db/03-基线数据/seed_baseline.sql 一致）
+# 仅演示/测试环境使用；生产环境必须重置。换环境用环境变量覆盖，不改默认值。
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "admin123")
 USERS = {
-    "admin":      {"username": "admin",      "password": "123456"},
-    "dispatcher": {"username": "dispatcher1", "password": "123456"},
-    "viewer":     {"username": "viewer1",     "password": "123456"},
+    "admin":      {"username": os.getenv("DEMO_ADMIN_USER", "admin"),      "password": DEMO_PASSWORD},
+    "dispatcher": {"username": os.getenv("DEMO_DISPATCHER_USER", "dispatcher1"), "password": DEMO_PASSWORD},
+    "viewer":     {"username": os.getenv("DEMO_VIEWER_USER", "viewer1"),   "password": DEMO_PASSWORD},
 }
 
 # 本地 MySQL（默认 transport_db）。CI 用环境变量指向隔离库 transport_ci，

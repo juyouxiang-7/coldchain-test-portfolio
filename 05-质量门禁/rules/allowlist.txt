@@ -8,12 +8,24 @@
 #   1. 只给"本来就该公开的测试夹具"开口子，真实密钥一律走环境变量，不开口子
 #   2. 每条都要能说清：这是什么、为什么可以留在仓库里
 #   3. 开口子前先确认它不是能造成实际损害的东西（能登录生产/能花钱/能改数据）
+#   4. 粒度到文件，不到目录 —— 目录级开口会把新加进来的真实口令一起放过
+#
+# 2026-12 修订：原先按 `01-接口自动化/**` / `02-UI自动化/**` 整目录开口，
+# 这两个目录里新增任何明文口令都自动豁免，门禁等于半关。改为逐文件登记。
 
-# 种子数据里的演示账号口令：随 db/03-基线数据/seed_baseline.sql 一起定义，
-# 是"登录这个演示环境用这个口令"的公开约定，换环境也是这个值，不是可轮换的密钥。
-04-测试文档/**|PWD-LITERAL|测试账号演示口令，与种子数据同源
-03-源代码/db/**|PWD-LITERAL|种子数据夹具，演示账号口令
+# ---------- 演示账号：口令是公开约定，不是可轮换密钥 ----------
+# 明文只落在两处：种子数据文件头的说明，和两层的 config 默认值。
+03-源代码/db/01-建表/transport_db.sql|PWD-LITERAL|建表快照自带的演示账号 INSERT，口令说明见 seed_baseline.sql 文件头
+03-源代码/db/03-基线数据/seed_baseline.sql|PWD-LITERAL|演示账号种子数据，文件头集中标注「仅演示环境使用」
+03-源代码/db/02-迁移/V3__customer_cend.sql|PWD-LITERAL|迁移脚本注释里的演示账号注册建议
+01-接口自动化/config/config.py|PWD-LITERAL|演示账号口令默认值，可由 DEMO_PASSWORD 覆盖；与种子数据同源
+02-UI自动化/config.py|PWD-LITERAL|同上（LOGIN_PASSWORD）
 
-# 测试脚本造数用的固定前缀口令：仅用于本地/CI 隔离库新建的临时账号，跑完即清理
-01-接口自动化/**|PWD-LITERAL|自动化造数临时账号口令
-02-UI自动化/**|PWD-LITERAL|自动化造数临时账号口令
+# ---------- 造数夹具：运行时自建、跑完即删的临时账号 ----------
+# 这些口令只能登录"本次运行临时创建、跑完删除"的账号，换环境就失效
+01-接口自动化/testcases/test_behavior_confirm.py|PWD-LITERAL|行为确认用例注册/新增账号的固定口令，用于重复注册与越权断言
+01-接口自动化/testcases/test_h5_multirole.py|PWD-LITERAL|H5 角色固定测试账号口令 + 负向用例故意写错的口令
+01-接口自动化/utils/convert_cases.py|PWD-LITERAL|用例数据生成模板的占位口令（%(pwd)s / batchuser 前缀）
+01-接口自动化/utils/gen_batch_e.py|PWD-LITERAL|批量造数模板的占位口令
+02-UI自动化/script/h5_helper.py|PWD-LITERAL|UI 造数账号固定口令（UISEED 前缀，finally 里 cleanup）
+04-测试文档/08-脚本/*|PWD-LITERAL|历史专项脚本的一次性造数夹具，非环境凭证

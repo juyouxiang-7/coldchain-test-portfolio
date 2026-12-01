@@ -17,25 +17,68 @@ import subprocess
 import sys
 import time
 import requests
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config.config import (  # 演示环境账号口令，与种子数据同源
+    DEMO_PASSWORD, BASE_URL,
+    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME,
+)
 import pymysql
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-BASE = "http://localhost:8084"
-DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database="transport_db", autocommit=True)
+BASE = BASE_URL
+DB = dict(host=DB_HOST, port=DB_PORT, user=DB_USER,
+          password=DB_PASSWORD, database=DB_NAME, autocommit=True)
 TASK = "TK-20260520-001"   # 基线任务（有温度记录）
 DEAD_TASK = "TK-20260521-002"  # 基线任务（无温度记录，用于空态）
 
-conn = pymysql.connect(**DB)
-cur = conn.cursor()
+# 连接是「用到时候才建」，不在 import 阶段建。
+# 原因：本文件被 pytest 按 test_*.py 收集时也会 import，若在模块顶层连库，
+# 没配 DB_PASSWORD 的机器上整轮收集会直接中断（不是跳过，是 collection error）。
+_conn = None
+
+
+def db():
+    """惰性连接：首次用到时才连，之后复用同一条连接。"""
+    global _conn
+    if _conn is None:
+        if not DB["password"]:
+            raise RuntimeError(
+                "未设置 DB_PASSWORD 环境变量，无法连接数据库 %s@%s/%s。\n"
+                "  Git Bash : export DB_PASSWORD='你的口令'\n"
+                "  PowerShell: $env:DB_PASSWORD='你的口令'\n"
+                "  cmd      : set DB_PASSWORD=你的口令（仅当前窗口）"
+                % (DB["user"], DB["host"], DB["database"])
+            )
+        _conn = pymysql.connect(**DB)
+    return _conn
+
+
+def close_db():
+    """收尾释放连接；可重复调用。"""
+    global _conn
+    if _conn is not None:
+        _conn.close()
+        _conn = None
 
 
 def q(sql, args=None):
-    cur.execute(sql, args or ())
-    return cur.fetchall()
+    cur = db().cursor()
+    try:
+        cur.execute(sql, args or ())
+        return cur.fetchall()
+    finally:
+        cur.close()
 
 
 def x(sql, args=None):
-    cur.execute(sql, args or ())
+    """执行写操作，返回影响行数（供调用方打印，替代原来读全局 cur.rowcount）。"""
+    cur = db().cursor()
+    try:
+        cur.execute(sql, args or ())
+        return cur.rowcount
+    finally:
+        cur.close()
 
 
 S = requests.Session()
@@ -76,16 +119,21 @@ def v400(r):
 
 
 # ============ 准备：登录 + 快照 ============
-r = S.post(f"{BASE}/api/login", json={"username": "admin", "password": "123456"})
-assert r.json().get("code") == 200, f"登录失败: {r.text[:100]}"
-print("登录 OK，开始快照")
+# 这一段原来写在模块顶层，导致 import 就发请求。改成函数，只在真正执行时调用。
+snap = {}
 
-snap = {
-    "temp": q("SELECT COALESCE(MAX(id),0) FROM temperature")[0][0],
-    "exc": q("SELECT COALESCE(MAX(id),0) FROM transport_exception")[0][0],
-    "mon": q("SELECT COALESCE(MAX(id),0) FROM transport_monitor")[0][0],
-}
-print("快照:", snap)
+
+def prepare():
+    db()  # 先让配置问题（缺 DB_PASSWORD / 连不上库）立刻暴露，不要跑到一半才报
+    r = S.post(f"{BASE}/api/login", json={"username": "admin", "password": DEMO_PASSWORD})
+    assert r.json().get("code") == 200, f"登录失败: {r.text[:100]}"
+    print("登录 OK，开始快照")
+    snap.update({
+        "temp": q("SELECT COALESCE(MAX(id),0) FROM temperature")[0][0],
+        "exc": q("SELECT COALESCE(MAX(id),0) FROM transport_exception")[0][0],
+        "mon": q("SELECT COALESCE(MAX(id),0) FROM transport_monitor")[0][0],
+    })
+    print("快照:", snap)
 
 
 def temp_add(payload):
@@ -322,7 +370,7 @@ def group_d():
         rec(24, "TC-AUTH-005", "重复用户名注册", "⏭️", "#23 未成功，跳过", "-")
 
     # 25 空用户名登录
-    r = S2.post(f"{BASE}/api/login", json={"username": "", "password": "123456"})
+    r = S2.post(f"{BASE}/api/login", json={"username": "", "password": DEMO_PASSWORD})
     c = code_of(r)
     v, a = ("✅", f"code={c}") if c in (400, 401) else ("⚠️", f"code={c}")
     rec(25, "TC-AUTH-015", "空用户名登录", v, a,
@@ -381,20 +429,16 @@ def group_f(xss_stored):
 # ============ 清理 ============
 def cleanup():
     print("\n--- 清理 ---")
-    x("DELETE FROM temperature WHERE id>%s AND (task_id=%s OR task_id IS NULL OR task_id='')", (snap["temp"], TASK))
-    print("temperature 清:", cur.rowcount)
-    x("DELETE FROM transport_exception WHERE id>%s", (snap["exc"],))  # task_id 是数值列，不能与任务号字符串比较（否则报 1292）
-    print("exception 清(新id):", cur.rowcount)
-    x("DELETE FROM transport_exception WHERE exception_desc LIKE '%%行为确认%%' OR exception_desc LIKE '%%枚举测试%%' OR exception_desc LIKE '%%未来时间%%' OR exception_desc LIKE '%%script%%'")
-    print("exception 清(标记):", cur.rowcount)
-    x("DELETE FROM transport_monitor WHERE id>%s", (snap["mon"],))
-    print("monitor 清:", cur.rowcount)
-    x("DELETE FROM sys_user WHERE username IN ('confirmuser01','confirmuser02')")
-    print("sys_user 清:", cur.rowcount)
+    print("temperature 清:", x("DELETE FROM temperature WHERE id>%s AND (task_id=%s OR task_id IS NULL OR task_id='')", (snap["temp"], TASK)))
+    print("exception 清(新id):", x("DELETE FROM transport_exception WHERE id>%s", (snap["exc"],)))  # task_id 是数值列，不能与任务号字符串比较（否则报 1292）
+    print("exception 清(标记):", x("DELETE FROM transport_exception WHERE exception_desc LIKE '%%行为确认%%' OR exception_desc LIKE '%%枚举测试%%' OR exception_desc LIKE '%%未来时间%%' OR exception_desc LIKE '%%script%%'"))
+    print("monitor 清:", x("DELETE FROM transport_monitor WHERE id>%s", (snap["mon"],)))
+    print("sys_user 清:", x("DELETE FROM sys_user WHERE username IN ('confirmuser01','confirmuser02')"))
 
 
 # ============ 主流程 ============
 if __name__ == "__main__":
+    prepare()          # 登录 + 快照（原来在模块顶层，import 就会执行）
     group_a()
     group_b()
     group_c()
@@ -423,3 +467,4 @@ if __name__ == "__main__":
     n_gap = sum(1 for r in RESULTS if r["verdict"].startswith("⚠️"))
     n_bug = sum(1 for r in RESULTS if r["verdict"].startswith("❌"))
     print(f"\n总计 {len(RESULTS)} 条：✅{n_ok}  ⚠️{n_gap}  ❌{n_bug}")
+    close_db()

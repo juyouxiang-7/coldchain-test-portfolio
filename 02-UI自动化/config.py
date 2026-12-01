@@ -26,8 +26,14 @@ EXPLICIT_WAIT = int(os.getenv("EXPLICIT_WAIT", "10"))
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8084/")
 
 # ========== 登录账号（避免在用例里硬编码）==========
+# 演示环境账号，口令与 db/03-基线数据/seed_baseline.sql 中 admin 账号一致。
+# 仅演示/测试环境使用；生产环境必须重置（见种子数据文件头的账号说明）。
+# 换环境时用环境变量覆盖，不要改这里的默认值。
 LOGIN_USERNAME = os.getenv("LOGIN_USERNAME", "admin")
-LOGIN_PASSWORD = os.getenv("LOGIN_PASSWORD", "123456")
+LOGIN_PASSWORD = os.getenv("LOGIN_PASSWORD", "admin123")
+
+# 登录用例统一入口：page.login(*DEMO_LOGIN)，避免口令散落在各个用例里
+DEMO_LOGIN = (LOGIN_USERNAME, LOGIN_PASSWORD)
 
 
 # ========== AI 失败日志分析配置 ==========

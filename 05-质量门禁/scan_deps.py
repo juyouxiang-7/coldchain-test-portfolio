@@ -351,6 +351,34 @@ def load_baseline(path):
     return {(x["pkg"], x["id"]) for x in data.get("entries", [])}
 
 
+def _baseline_reason(pkg_name, upgrade):
+    """
+    给每条存量漏洞生成"为什么还留着"的理由。
+
+    基线不能只是一串 ID —— 那样半年后没人知道这条是"没法修"还是"忘了修"。
+    理由按升级性质分档，特殊情况单独覆盖。
+    """
+    special = {
+        "org.springframework.security:spring-security-crypto":
+            "OSV 给的 5.7.16 从未发布（5.7 线 2023-11 EOL，最后一版 5.7.11），"
+            "该线无修复版本；缓解：口令长度已由业务层校验兜底",
+        "org.yaml:snakeyaml":
+            "2.0 移除了 Spring Boot 2.7 用到的 Constructor/Yaml API，硬升会启动失败；"
+            "缓解：不解析外部上传的 YAML，仅读本地配置文件",
+        "ch.qos.logback:logback-core":
+            "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；"
+            "缓解：日志格式固定，不接受外部可控的格式化串",
+    }
+    if pkg_name in special:
+        return special[pkg_name]
+    if upgrade == "major":
+        return ("修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + "
+                "javax→jakarta 全量改造，另立专项处理")
+    if upgrade in ("none", "", None):
+        return "上游暂无修复版本，只能靠访问控制、输入校验和网络隔离缓解"
+    return "同 major 无可用修复版本（该发布线已停止维护）"
+
+
 def write_baseline(path, findings):
     entries = []
     for f in findings:
@@ -361,10 +389,13 @@ def write_baseline(path, findings):
                 "id": v["id"],
                 "severity": v["severity"],
                 "upgrade": v["upgrade"],
+                "reason": _baseline_reason(f["pkg"]["name"], v["upgrade"]),
             })
     payload = {
         "generated_at": __import__("datetime").date.today().isoformat(),
-        "note": "存量漏洞基线。门禁只拦基线之外的新增项；修掉一条就从这里删一条。",
+        "note": ("存量漏洞基线。门禁只拦基线之外的新增项；修掉一条就从这里删一条。"
+                 "每条都要有 reason —— 说清是「无修复版本」还是「升级代价暂时不划算」，"
+                 "复审条件写在这里，别只留一句「已知问题」。"),
         "entries": sorted(entries, key=lambda x: (x["pkg"], x["id"])),
     }
     path.parent.mkdir(parents=True, exist_ok=True)

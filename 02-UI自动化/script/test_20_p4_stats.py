@@ -24,13 +24,14 @@ from page.backend_login_page import BackendLoginPage
 from page.bk_temperature_page import BackendTemperature
 from script.h5_helper import (seed_task, cleanup_task, driver_report_temp,
                               login_driver, q, q1)
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 @pytest.fixture
 def bk_admin(m_driver):
     lp = BackendLoginPage(m_driver)
     lp.open_url()
-    lp.login("admin", "123456")
+    lp.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return m_driver
 
 

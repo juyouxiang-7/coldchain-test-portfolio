@@ -18,7 +18,7 @@
   编辑修复  异常 -10 改为 -18 -> 保存后后端重算为正常
 
 运行：pytest script/test_05_temperature.py -v
-前置：应用已启动，登录 admin/123456；模块 fixture 自建任务并绑定车辆/路线
+前置：应用已启动，登录 admin/admin123；模块 fixture 自建任务并绑定车辆/路线
 """
 import http.cookiejar
 import json
@@ -31,6 +31,7 @@ import pytest
 from page.backend_login_page import BackendLoginPage
 from page.bk_task_page import BackendTask
 from page.bk_temperature_page import BackendTemperature
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 # ================= API 前置数据准备（与 test_04 同源，后续可抽公共模块） =================
@@ -39,7 +40,7 @@ def _api_opener():
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     req = urllib.request.Request(
         "http://localhost:8084/api/login",
-        data=json.dumps({"username": "admin", "password": "123456"}).encode(),
+        data=json.dumps({"username": "admin", "password": LOGIN_PASSWORD}).encode(),
         method="POST", headers={"Content-Type": "application/json"})
     op.open(req, timeout=8)
     return op
@@ -91,7 +92,7 @@ def abnormal_task():
     # 不调 implicitly_wait：chromedriver 156 SET_TIMEOUTS 缺陷会污染会话（见 conftest）
     try:
         BackendLoginPage(driver).open_url()
-        BackendLoginPage(driver).login("admin", "123456")
+        BackendLoginPage(driver).login(LOGIN_USERNAME, LOGIN_PASSWORD)
 
         tp = BackendTask(driver)
         tp.open_url()
@@ -123,7 +124,7 @@ def login(get_driver):
     """登录后台"""
     page = BackendLoginPage(get_driver)
     page.open_url()
-    page.login("admin", "123456")
+    page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return page
 
 

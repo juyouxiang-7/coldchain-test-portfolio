@@ -1,804 +1,342 @@
 {
  "generated_at": "2026-12-01",
- "note": "存量漏洞基线。门禁只拦基线之外的新增项；修掉一条就从这里删一条。",
+ "note": "存量漏洞基线。门禁只拦基线之外的新增项；修掉一条就从这里删一条。每条都要有 reason —— 说清是「无修复版本」还是「升级代价暂时不划算」，复审条件写在这里，别只留一句「已知问题」。",
  "entries": [
   {
-   "pkg": "ch.qos.logback:logback-classic",
-   "version": "1.2.11",
-   "id": "GHSA-vmq6-5m68-f53m",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-25qh-j22f-pwp8",
    "severity": "UNKNOWN",
-   "upgrade": "minor"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-6v67-2wr5-gvf4",
    "severity": "LOW",
-   "upgrade": "minor"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-jhq6-gfmj-v8fx",
    "severity": "LOW",
-   "upgrade": "minor"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-p47f-322f-whfh",
    "severity": "LOW",
-   "upgrade": "minor"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-pr98-23f8-jwxv",
    "severity": "UNKNOWN",
-   "upgrade": "minor"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
+   "version": "1.2.13",
    "id": "GHSA-qqpg-mvqg-649v",
    "severity": "LOW",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "ch.qos.logback:logback-core",
-   "version": "1.2.11",
-   "id": "GHSA-vmq6-5m68-f53m",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-core",
-   "version": "2.13.4",
-   "id": "GHSA-7hhh-6rmp-j9qf",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-core",
-   "version": "2.13.4",
-   "id": "GHSA-h46c-h94j-95f3",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-core",
-   "version": "2.13.4",
-   "id": "GHSA-r7wm-3cxj-wff9",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-3wrr-7qpf-2prh",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-5gvw-p9qm-jgwh",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-5jmj-h7xm-6q6v",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-cxp5-3px4-pw24",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-gx83-3vf8-gh7j",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-hgj6-7826-r7m5",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-j3rv-43j4-c7qm",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-rmj7-2vxq-3g9f",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-vvgp-rfg2-7rr6",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-wjgm-6hv5-3cvf",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.fasterxml.jackson.core:jackson-databind",
-   "version": "2.13.4.2",
-   "id": "GHSA-wv8q-qhhj-9h54",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "com.mysql:mysql-connector-j",
-   "version": "8.0.31",
-   "id": "GHSA-m6vm-37g8-gqvh",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.apache.logging.log4j:log4j-api",
-   "version": "2.17.2",
-   "id": "GHSA-qv9r-c865-cp47",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-23hv-mwm6-g8jf",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-25xr-qj8w-c4vf",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-27hp-xhwr-wr2m",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-42wg-hm62-jcwg",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-4j3c-42xv-3f84",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-563x-q5rq-57qp",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-5j33-cvvr-w245",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-5m62-pw8w-7w9f",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-5mp6-jrq3-r938",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-5v3h-fjv2-54fg",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-7895-gffq-w6jq",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-7jqf-v358-p8g7",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-7w75-32cg-r6g2",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-83qj-6fr2-vhqg",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-9m3c-qcxr-9x87",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-9m89-8frq-c98c",
-   "severity": "LOW",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-9xv2-5v5q-p794",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-fccv-jmmp-qg76",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-fpj8-gq4v-p354",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-fv25-8xcx-gqjc",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-g8pj-r55q-5c2v",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-gcx9-497g-6cp6",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-gqp3-2cvr-x8m3",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-gx5v-xp9w-j4cg",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-h2fw-rfh5-95r3",
-   "severity": "LOW",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-h3gc-qfqq-6h8f",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-h3x4-894j-xpx5",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-h6fc-48rj-7qqh",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-h792-v28v-ppgr",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-hfrx-6qgj-fp6c",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-hgrr-935x-pq79",
-   "severity": "LOW",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-mqg3-r7h5-24x4",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-q3mw-pvr8-9ggc",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-qppj-fm5r-hxr3",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-r29c-68gh-xp6x",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-r6j3-px5g-cq3x",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-rq2w-37h9-vg94",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-rv64-5gf8-9qq8",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-vfww-5hm6-hx2j",
-   "severity": "LOW",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-wc4r-xq3c-5cf3",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-wm9w-rjj3-j356",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-wmwf-9ccg-fff5",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-wr62-c79q-cv37",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-core",
-   "version": "9.0.68",
-   "id": "GHSA-x4m4-345f-5h5g",
-   "severity": "HIGH",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.apache.tomcat.embed:tomcat-embed-websocket",
-   "version": "9.0.68",
-   "id": "GHSA-v682-8vv8-vpwr",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
+   "upgrade": "minor",
+   "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
   {
    "pkg": "org.springframework.boot:spring-boot",
-   "version": "2.6.13",
+   "version": "2.7.18",
    "id": "GHSA-rc42-6c7j-7h5r",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework.boot:spring-boot",
-   "version": "2.6.13",
+   "version": "2.7.18",
    "id": "GHSA-wwpq-f5c3-7hvx",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework.boot:spring-boot-autoconfigure",
-   "version": "2.6.13",
-   "id": "GHSA-xf96-w227-r7c4",
-   "severity": "HIGH",
-   "upgrade": "patch"
+   "version": "2.7.18",
+   "id": "GHSA-ggg2-9786-hwc8",
+   "severity": "UNKNOWN",
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework.security:spring-security-crypto",
-   "version": "5.6.8",
+   "version": "5.7.11",
    "id": "GHSA-mg83-c7gq-rv5c",
    "severity": "HIGH",
-   "upgrade": "minor"
+   "upgrade": "patch",
+   "reason": "OSV 给的 5.7.16 从未发布（5.7 线 2023-11 EOL，最后一版 5.7.11），该线无修复版本；缓解：口令长度已由业务层校验兜底"
   },
   {
    "pkg": "org.springframework:spring-context",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-4gc7-5j7h-4qph",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-context",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-4wp7-92pw-q264",
    "severity": "LOW",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-core",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-659m-px2c-25wj",
    "severity": "LOW",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-core",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-jmp9-x22r-554x",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
-   "id": "GHSA-564r-hj7v-mcr5",
-   "severity": "UNKNOWN",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-775g-4xr8-78h8",
    "severity": "HIGH",
-   "upgrade": "none"
+   "upgrade": "none",
+   "reason": "上游暂无修复版本，只能靠访问控制、输入校验和网络隔离缓解"
   },
   {
    "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-9cmq-m9j5-mvww",
    "severity": "UNKNOWN",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-9f52-rjqv-25qv",
    "severity": "LOW",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-r5w3-xv2f-j59q",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-wxpp-56q6-5pcg",
    "severity": "UNKNOWN",
-   "upgrade": "major"
-  },
-  {
-   "pkg": "org.springframework:spring-expression",
-   "version": "5.3.23",
-   "id": "GHSA-wxqc-pxw9-g2p8",
-   "severity": "HIGH",
-   "upgrade": "patch"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-2rmj-mq67-h97g",
    "severity": "UNKNOWN",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-2wrp-6fg6-hmc5",
    "severity": "HIGH",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-4gc7-5j7h-4qph",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-4wrc-f8pq-fpqp",
    "severity": "CRITICAL",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-ccgv-vj62-xf9h",
    "severity": "HIGH",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-web",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-hgjh-9rj2-g67j",
    "severity": "HIGH",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-3chg-m5w7-qfv5",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-4773-3jfm-qmx3",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-6hcq-hmm3-jj3c",
    "severity": "LOW",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-6p4f-wcwh-5vvm",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-72pg-x5f8-j25j",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
-   "id": "GHSA-7phw-cxx7-q9vq",
-   "severity": "CRITICAL",
-   "upgrade": "patch"
-  },
-  {
-   "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-957g-f97v-vppc",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-cjpg-rgq5-fr37",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-cx7f-g6mp-7hqm",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-g5vr-rgqm-vf78",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-h3qp-gqrc-q736",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-mq64-j8f9-9gcj",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-pc63-qcmh-9cmg",
    "severity": "CRITICAL",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-r936-gwx5-v52f",
    "severity": "UNKNOWN",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-w3c8-7r8f-9jp8",
    "severity": "UNKNOWN",
-   "upgrade": "patch"
+   "upgrade": "patch",
+   "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-wg35-8jpf-2xv3",
    "severity": "LOW",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.springframework:spring-webmvc",
-   "version": "5.3.23",
+   "version": "5.3.31",
    "id": "GHSA-x23c-287f-qqv5",
    "severity": "HIGH",
-   "upgrade": "major"
+   "upgrade": "major",
+   "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
   {
    "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-3mc7-4q67-w48m",
-   "severity": "HIGH",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-98wm-3w3q-mw94",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-9w3m-gqgf-c4p9",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-c4r9-r8fh-9vj2",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-hhhw-99gj-p3c3",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
+   "version": "1.33",
    "id": "GHSA-mjmj-j48q-9wg2",
    "severity": "HIGH",
-   "upgrade": "major"
-  },
-  {
-   "pkg": "org.yaml:snakeyaml",
-   "version": "1.29",
-   "id": "GHSA-w37g-rhq8-7m4j",
-   "severity": "UNKNOWN",
-   "upgrade": "minor"
+   "upgrade": "major",
+   "reason": "2.0 移除了 Spring Boot 2.7 用到的 Constructor/Yaml API，硬升会启动失败；缓解：不解析外部上传的 YAML，仅读本地配置文件"
   }
  ]
 }

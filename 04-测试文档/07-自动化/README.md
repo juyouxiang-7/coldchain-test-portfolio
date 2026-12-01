@@ -20,6 +20,20 @@ export ADMIN_PASSWORD=管理员口令        # 登录用，未设时回落到演
 export BASE_URL=http://localhost:8084   # 可选，默认就是 8084
 ```
 
+Windows 下等价写法（只对当前窗口生效，关掉即失效）：
+
+```powershell
+$env:DB_PASSWORD='你的MySQL口令'        # PowerShell
+```
+```bat
+set DB_PASSWORD=你的MySQL口令           :: cmd.exe
+```
+
+想长期生效：`setx DB_PASSWORD "口令"`（写入用户环境变量，需新开窗口才读到；值是明文，仅限本机开发）。
+CI 里不用手动设：`03-源代码/ci/pipeline.sh` 会在未提供 `DB_PASSWORD` 时从
+`03-源代码/config/application.properties` 读，云端则由 `.github/workflows/ci.yml`
+从 Secrets 注入。
+
 UI 工程另有 `LOGIN_PASSWORD`（默认取 `ADMIN_PASSWORD`）。`MYSQL_BIN` 指定 mysql 客户端路径，`ALLURE_BIN` 指定 allure 可执行文件，两者未设时都用 PATH 里的同名命令。
 
 ## 接口工程

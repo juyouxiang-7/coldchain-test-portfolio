@@ -4,6 +4,7 @@ import allure
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 @allure.feature("后台登录模块")
@@ -17,7 +18,7 @@ class TestBkLogin:
         from page.backend_login_page import BackendLoginPage
         page = BackendLoginPage(get_driver)
         page.open_url()
-        page.login("admin", "123456")
+        page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
         assert "退出登录" in page.get_login_success().text
 
     def test_bk_logout_success(self, bk_login, bk_index):

@@ -3,12 +3,44 @@
 import allure
 import requests
 from jinja2 import Template
-from config.config import BASE_URL
+from config.config import BASE_URL, DEMO_PASSWORD
 from testcases import g_variable
 from utils.log_util import get_logger
 from session_mgr import get_session
 
 log = get_logger("analyse_case")
+
+# 数据表（xlsx）里不写死演示口令，用这个占位符，运行时从这里替换成配置值。
+# 原因：xlsx 是二进制，扫描器按文本扫不到里面的明文口令；写死以后换环境还要改表。
+DEMO_MARK = "__DEMO_PASSWORD__"
+
+
+def _inject_demo_password(obj):
+    """递归把占位符替换成配置里的演示口令（config.DEMO_PASSWORD / 环境变量）。"""
+    if isinstance(obj, str):
+        return obj.replace(DEMO_MARK, DEMO_PASSWORD)
+    if isinstance(obj, dict):
+        return {k: _inject_demo_password(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_inject_demo_password(v) for v in obj]
+    return obj
+
+
+def _mask(obj):
+    """日志里不打印口令：键名含 password 的值一律打码。"""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if isinstance(v, str) and "password" in str(k).lower():
+                out[k] = "***"
+            else:
+                out[k] = _mask(v)
+        return out
+    if isinstance(obj, list):
+        return [_mask(v) for v in obj]
+    if isinstance(obj, str):
+        return obj.replace(DEMO_PASSWORD, "***") if DEMO_PASSWORD else obj
+    return obj
 
 
 @allure.step("1.解析请求数据并重新组装")
@@ -34,6 +66,12 @@ def analyse_case(case):
     files_str = case.get("files")
     files = eval(files_str) if files_str else None
 
+    headers = _inject_demo_password(headers)
+    params = _inject_demo_password(params)
+    data = _inject_demo_password(data)
+    json = _inject_demo_password(json)
+    files = _inject_demo_password(files)
+
     # role 列：选哪个角色的已登录会话（admin/dispatcher/viewer），空则匿名裸发
     role = (case.get("role") or "").strip()
     session = get_session(role) if role else requests.Session()
@@ -47,5 +85,5 @@ def analyse_case(case):
         "json": json,
         "files": files,
     }
-    log.info(f"[{role or '匿名'}] 请求数据: {request_data}")
+    log.info(f"[{role or '匿名'}] 请求数据: {_mask(request_data)}")
     return request_data, session, case

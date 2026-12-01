@@ -2,6 +2,10 @@
 -- 全链路温控系统 - 完整数据库脚本
 -- 背景：东南亚→中国跨境水果冷链运输
 -- 本次调整：仅更新测试数据为东南亚陆运水果场景
+--
+-- 【演示账号】仅演示环境使用，禁止用于生产/客户环境。
+--   admin / dispatcher1 / viewer1 / warehouse1 / driver_zhang / driver_wang
+--   口令统一 admin123（BCrypt cost=10，明文说明见 03-基线数据/seed_baseline.sql 文件头）
 -- =============================================
 
 -- 1. 先禁用外键检查
@@ -373,9 +377,9 @@ INSERT INTO sys_role (role_name, role_code, remark) VALUES
 
 -- 用户
 INSERT INTO sys_user (username, password, real_name, phone, email, role_id, status) VALUES
-('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '系统管理员', '13800000000', 'admin@coldchain.com', 1, 1),
-('dispatcher1', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '张调度', '13800000001', 'zhang@coldchain.com', 2, 1),
-('viewer1', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '李查看', '13800000002', 'li@coldchain.com', 3, 1);
+('admin', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '系统管理员', '13800000000', 'admin@coldchain.com', 1, 1),
+('dispatcher1', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '张调度', '13800000001', 'zhang@coldchain.com', 2, 1),
+('viewer1', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '李查看', '13800000002', 'li@coldchain.com', 3, 1);
 
 -- 权限
 INSERT INTO sys_permission (permission_name, permission_code, parent_id, type, url) VALUES
@@ -640,10 +644,10 @@ INSERT INTO transport_exception (task_id, exception_type, exception_desc, handle
                                                                                                                             (8,'通关异常','清孔口岸通关延迟，货物滞留',0,NULL,'2026-05-24 12:00:00');
 -- 新增用户
 INSERT INTO sys_user (username, password, real_name, phone, email, role_id, status) VALUES
-                                                                                                                                                                                ('dispatcher2', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '刘调度', '13800000003', 'liu@coldchain.com', 2, 1),
-                                                                                        ('warehouse1', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '陈仓管', '13900010001', 'chen@coldchain.com', 3, 1),
-                                                                                        ('driver_zhang', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '张德胜', '13800030001', 'zhangds@coldchain.com', 3, 1),
-                                                                                        ('driver_wang', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '王海峰', '13800030003', 'wanghf@coldchain.com', 3, 1);
+                                                                                                                                                                                ('dispatcher2', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '刘调度', '13800000003', 'liu@coldchain.com', 2, 1),
+                                                                                        ('warehouse1', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '陈仓管', '13900010001', 'chen@coldchain.com', 3, 1),
+                                                                                        ('driver_zhang', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '张德胜', '13800030001', 'zhangds@coldchain.com', 3, 1),
+                                                                                        ('driver_wang', '$2a$10$x16zFX2JRSWGtm7WLFaXtuEu.2nu.UyMIzqXuh/tNSwe0JHy2q9l.', '王海峰', '13800030003', 'wanghf@coldchain.com', 3, 1);
 
 -- 新增中国入境司机字段
 ALTER TABLE transport_task ADD COLUMN customs_driver_id BIGINT COMMENT '入境后中国司机ID' AFTER driver_id;

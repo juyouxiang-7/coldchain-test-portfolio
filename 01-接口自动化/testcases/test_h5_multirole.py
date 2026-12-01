@@ -9,9 +9,17 @@ import time
 
 import pymysql
 import requests
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config.config import (  # 演示环境账号口令，与种子数据同源
+    DEMO_PASSWORD, BASE_URL,
+    DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME,
+)
 
-BASE = "http://localhost:8084"
-DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database="transport_db", autocommit=True)
+# 地址与库名一律读配置：CI 用环境变量指向隔离库，写死会打到开发库 transport_db
+BASE = BASE_URL
+DB = dict(host=DB_HOST, port=DB_PORT, user=DB_USER,
+          password=DB_PASSWORD, database=DB_NAME, autocommit=True)
 results = []
 
 
@@ -50,7 +58,7 @@ class H5:
 
 def admin_api():
     s = requests.Session()
-    r = s.post(f"{BASE}/api/login", json={"username": "admin", "password": "123456"})
+    r = s.post(f"{BASE}/api/login", json={"username": "admin", "password": DEMO_PASSWORD})
     assert r.json()["code"] == 200
     return s
 
@@ -80,13 +88,13 @@ TS = lambda: int(time.time() * 1000) % 10**9  # noqa: E731
 def auth_tests():
     s = requests.Session()
     r = s.post(f"{BASE}/m/auth/login",
-               json={"roleType": "customer", "username": "cuser", "password": "c123456"}).json()
+               json={"roleType": "customer", "username": "cuser", "password": DEMO_PASSWORD}).json()
     me = s.get(f"{BASE}/m/auth/me").json()
     record("H5-AUTH-001", "四角色登录成功(customer样本)", r["code"] == 200 and me.get("data", {}).get("role") == "customer",
            f"role={me.get('data', {}).get('role')}")
 
     r2 = requests.Session().post(f"{BASE}/m/auth/login",
-                                 json={"roleType": "driver", "username": "cuser", "password": "c123456"}).json()
+                                 json={"roleType": "driver", "username": "cuser", "password": DEMO_PASSWORD}).json()
     record("H5-AUTH-002", "角色错配登录应拒", r2["code"] == 400, f"code={r2['code']}")
 
     r3 = requests.Session().post(f"{BASE}/m/auth/login",
@@ -293,7 +301,7 @@ def supplier_tests():
 
 # ================= H5-CUS 通关端（4） =================
 def customs_tests():
-    cs = H5("customs", "admin", "123456")  # 复用 sys_user
+    cs = H5("customs", "admin", DEMO_PASSWORD)  # 复用 sys_user
     # 001 列表+过滤
     all_d = cs.get(f"{BASE}/m/customs/declarations").json()["data"]
     p0 = cs.get(f"{BASE}/m/customs/declarations", params={"customsStatus": 0}).json()["data"]
@@ -340,7 +348,7 @@ def warehouse_tests():
 def cross_tests():
     drv = H5("driver", "driver1", "driver123")
     sup = H5("supplier", "supplier1", "supplier123")
-    cus = H5("customer", "cuser", "c123456")
+    cus = H5("customer", "cuser", DEMO_PASSWORD)
 
     r1 = sup.get(f"{BASE}/m/driver/tasks")
     record("H5-CROSS-001", "供应商调司机接口应拒",
@@ -353,7 +361,7 @@ def cross_tests():
            r3.status_code in (401, 403), f"http={r3.status_code}")
     # 004 B端会话调H5接口
     b = requests.Session()
-    b.post(f"{BASE}/api/login", json={"username": "admin", "password": "123456"})
+    b.post(f"{BASE}/api/login", json={"username": "admin", "password": DEMO_PASSWORD})
     r4 = b.get(f"{BASE}/m/driver/tasks")
     record("H5-CROSS-004", "B端会话调H5角色接口(定性)", r4.status_code in (401, 403), f"http={r4.status_code}")
     # 005 H5会话调B端写接口

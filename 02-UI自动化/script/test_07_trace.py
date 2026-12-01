@@ -8,7 +8,7 @@
   3. 前端 dedupeTraces() 合并「相邻 + 同标题 + 时间差 ≤120s」的记录，
      因此时间线条数 <= DB 温度记录数
 
-前置：应用已启动，登录 admin/123456；
+前置：应用已启动，登录 admin/admin123；
      种子任务 TK-20260520-001 含 5 个站点温度记录（正向用），
      TK-20260531-001 含少量温度记录（勾稽用）。
 """
@@ -20,6 +20,7 @@ import pytest
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_trace_page import BackendTrace
+from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 RICH_TASK = "TK-20260520-001"   # 正向任务：种子数据覆盖 5 个站点
 EMPTY_TASK = "TK-20260531-001"  # 低记录任务：用于页面条数与 DB 记录数的区间勾稽
@@ -29,7 +30,7 @@ EMPTY_TASK = "TK-20260531-001"  # 低记录任务：用于页面条数与 DB 记
 def login(get_driver):
     page = BackendLoginPage(get_driver)
     page.open_url()
-    page.login("admin", "123456")
+    page.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     return page
 
 

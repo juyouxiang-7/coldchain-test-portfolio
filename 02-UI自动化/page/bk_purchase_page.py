@@ -322,7 +322,7 @@ if __name__ == "__main__":
 
     lg = BackendLoginPage(Tools.get_driver())
     lg.open_url()
-    lg.login("admin", "123456")
+    lg.login(LOGIN_USERNAME, LOGIN_PASSWORD)
     p = BackendPurchase(lg.driver)
     p.open_url()
     print("新建按钮存在:", p.isElementExist(p.NEW_ORDER_BTN))
