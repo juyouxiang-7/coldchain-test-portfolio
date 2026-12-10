@@ -17,7 +17,7 @@ from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 BASE = "http://localhost:8084"
 DB_CFG = dict(host="127.0.0.1", port=3306, user="root", password=os.getenv("DB_PASSWORD", ""),
-              database="transport_db", charset="utf8mb4", autocommit=True)
+              database=os.getenv("DB_NAME", "transport_db"), charset="utf8mb4", autocommit=True)
 
 # H5 角色账号
 DRIVER1 = ("driver1", "driver123")

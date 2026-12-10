@@ -176,7 +176,7 @@ class TestBkCustoms:
         历轮回归后列表现存记录全为'报关受阻'，不能依赖外部数据状态。"""
         import pymysql
         conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
-                               database='transport_db', charset='utf8mb4', autocommit=True)
+                               database=os.getenv("DB_NAME", "transport_db"), charset='utf8mb4', autocommit=True)
         decl_no = 'UI-SEED-%d' % (int(time.time() * 1000) % 100000000)
         try:
             with conn.cursor() as cur:
@@ -194,7 +194,7 @@ class TestBkCustoms:
             assert all(s == "已放行" for s in statuses), f"存在非'已放行'状态行: {statuses}"
         finally:
             c2 = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
-                                 database='transport_db', charset='utf8mb4', autocommit=True)
+                                 database=os.getenv("DB_NAME", "transport_db"), charset='utf8mb4', autocommit=True)
             with c2.cursor() as cur:
                 cur.execute("delete from customs_declaration where declaration_no=%s", (decl_no,))
             c2.close()

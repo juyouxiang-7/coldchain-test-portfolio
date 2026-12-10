@@ -31,16 +31,21 @@ def bk_admin(m_driver):
 
 
 def _wait_rows_stable(driver, timeout=40):
-    """等 tbody 行数连续 2 次采样一致（JS 计数，避免 XPath 全量遍历的开销）"""
+    """等 tbody 数据行数连续 2 次采样一致（JS 计数，避免 XPath 全量遍历的开销）。
+
+    注意：空结果时前端渲染的是一行 `colspan="7"` 的占位（「暂无审计记录」），
+    它不是数据行，必须排除 —— 否则 0 条会被数成 1 行，与 DB 对账时表现为
+    「UI=1 DB=0」的假失败。2026-12-10 修：dispatcher1 最近一条审计在 11-30，
+    落到默认近 7 天窗口外，DB=0 而 UI 数到占位行，用例误报。
+    """
     last = -1
     for _ in range(int(timeout / 0.4)):
         n = driver.execute_script(
             "return document.querySelectorAll('#auditBody tr').length")
-        # 空表时 rows 可能只有占位行（空态 td），用 td 数判断
-        n_td = driver.execute_script(
-            "return document.querySelectorAll('#auditBody tr td').length")
-        n = n if n_td and n > 0 else 0
-        if n == last and n >= 0:
+        n_placeholder = driver.execute_script(
+            "return document.querySelectorAll('#auditBody tr td[colspan]').length")
+        n = max(n - n_placeholder, 0)
+        if n == last:
             return n
         last = n
         time.sleep(0.4)

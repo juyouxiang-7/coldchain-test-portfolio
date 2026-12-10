@@ -106,7 +106,7 @@ class TestBkTrace:
         """
         import pymysql
         conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
-                               database='transport_db', charset='utf8mb4')
+                               database=os.getenv("DB_NAME", "transport_db"), charset='utf8mb4')
         try:
             with conn.cursor() as cur:
                 cur.execute("select count(*) from temperature where task_id=%s", (EMPTY_TASK,))

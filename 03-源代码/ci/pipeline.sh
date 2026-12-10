@@ -12,6 +12,7 @@
 # 用法：
 #   bash ci/pipeline.sh                # 全流程（含 UI 冒烟，约 12 分钟）
 #   bash ci/pipeline.sh --skip-ui      # 跳过 UI，约 5 分钟
+#   bash ci/pipeline.sh --ui-all       # UI 跑全量 118 条（约 30 分钟，夜间回归用）
 #   PORT=8090 DB_NAME=ci_test bash ci/pipeline.sh
 #
 # 产物：ci/out/{mvn-test.log, app.log, surefire 汇总, jacoco 报告路径}
@@ -55,9 +56,11 @@ esac
 DB_INIT="${DB_INIT:-clone}"
 
 WITH_UI=1
+UI_SCOPE=smoke
 for a in "$@"; do
   case "$a" in
     --skip-ui) WITH_UI=0 ;;
+    --ui-all)  UI_SCOPE=all ;;
     --fresh)   DB_INIT=fresh ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "未知参数: $a"; exit 2 ;;
@@ -398,15 +401,21 @@ if [ "$WITH_UI" -eq 0 ]; then
 else
   cd "$COLL/02-UI自动化" || die "进不了 UI 工程"
   # 默认只跑后台登录+首页这一类：它是「服务起得来、页面渲染得出来」的最小证据，
-  # 约 40s 可完成。m_login / permission 等重数据类留给 nightly，理由见 ci/known-issues.txt
-  BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless \
-    --case "test_01_bklogin" \
-    > "$OUT/ui.log" 2>&1
+  # 约 40s 可完成。--ui-all 跑全量 118 条（约 30 分钟），用于夜间回归。
+  # 两者都加 --report 只在 all 模式：冒烟不需要全套报告，避免每次提交都产几十兆产物。
+  if [ "$UI_SCOPE" = "all" ]; then
+    BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless --report \
+      > "$OUT/ui.log" 2>&1
+  else
+    BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless \
+      --case "test_01_bklogin" \
+      > "$OUT/ui.log" 2>&1
+  fi
   UI_RC=$?
   UI_LINE=$(grep -E "passed|failed" "$OUT/ui.log" | tail -1)
   if [ $UI_RC -ne 0 ]; then
     tail -25 "$OUT/ui.log" | sed 's/^/         /'
-    die "UI 冒烟失败：${UI_LINE:-见日志}"
+    die "UI 执行失败：${UI_LINE:-见日志}"
   fi
   ok "冒烟：${UI_LINE:-通过}"
 fi

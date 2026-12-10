@@ -1,20 +1,27 @@
 name: CI
 
-# 两条线：
+# 三条线：
 #   pipeline      → 构建 → 单测+覆盖率 → 从零建库 → 打包 → 起服务 → 接口 157 条
 #   quality-gate  → 依赖漏洞（OSV）+ 硬编码凭证，与 pipeline 并行
+#   ui-nightly    → 每天凌晨全量 UI 118 条（约 30 分钟），只由定时/手动触发
 #
-# UI 冒烟在云端跳过：runner 没有浏览器/显示器，跑不了 Selenium。
-# 想让 UI 也上云，得换 Docker + xvfb 方案，属于另一个量级的改造。
+# UI 全量不挂在 push 上：一次 30 分钟，每次提交都等不起。
+# 冒烟已由 pipeline job 覆盖（--skip-ui 之外另有本地 pipeline.sh 默认跑 2 条），
+# 云端只留夜间全量这一条线，失败当天就能看到。
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # 每天 UTC 18:00 = 北京时间次日 02:00
+    - cron: '0 18 * * *'
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # group 带上 event_name：定时任务与 push 各占一个组。
+  # 不加的话白天的任意一次提交都会把正在跑的夜间回归取消掉（cancel-in-progress）。
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -147,5 +154,101 @@ jobs:
         with:
           name: quality-gate-${{ github.run_number }}
           path: 05-质量门禁/out/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # ===========================================================================
+  # 夜间全量 UI 回归
+  # ---------------------------------------------------------------------------
+  # 库策略：专用临时库 transport_ui_nightly + job 内 mysql 容器。
+  # job 结束容器销毁，库随之消失，不用写任何清理逻辑，也不会污染开发库。
+  # （另一种做法是跑完调 run.py --cleanup 删造数，但清理逻辑本身出错会误删，
+  #   不如直接销毁一个一次性库来得干净。）
+  # ===========================================================================
+  ui-nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: 夜间全量 UI 回归（118 条）
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD || 'ci_only_pw' }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=20s
+
+    env:
+      # 覆盖 workflow 级的 transport_ci：夜间跑自己的库，与日常 pipeline 互不干扰
+      DB_NAME: transport_ui_nightly
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD || 'ci_only_pw' }}
+      # UI 用例的登录口令；与 db/03-基线数据/seed_baseline.sql 的演示口令一致
+      LOGIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || 'admin123' }}
+      HEADLESS: "true"
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: "8"
+          distribution: temurin
+          cache: maven
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            01-接口自动化/requirements.txt
+            02-UI自动化/requirements.txt
+
+      - name: 安装测试依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r "01-接口自动化/requirements.txt"
+          pip install -r "02-UI自动化/requirements.txt"
+
+      - name: 检查浏览器
+        run: |
+          google-chrome --version || echo "[WARN] 未预装 Chrome，Selenium Manager 会自行解析驱动"
+          python -c "import selenium; print('selenium', selenium.__version__)"
+
+      # allure 只影响 HTML 报告，装不上不该阻断用例执行
+      - name: 安装 allure（失败不影响用例）
+        continue-on-error: true
+        run: |
+          curl -sSL -o /tmp/allure.tgz \
+            https://github.com/allure-framework/allure2/releases/download/2.29.0/allure-2.29.0.tgz
+          sudo tar -xzf /tmp/allure.tgz -C /opt
+          sudo ln -sf /opt/allure-2.29.0/bin/allure /usr/local/bin/allure
+          allure --version
+
+      - name: 全量 UI（从零建库 → 起服务 → 118 条）
+        run: |
+          cd "03-源代码"
+          bash ci/pipeline.sh --fresh --ui-all
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-nightly-${{ github.run_number }}
+          path: |
+            03-源代码/ci/out/
+            02-UI自动化/report/
           retention-days: 14
           if-no-files-found: warn

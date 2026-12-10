@@ -12,12 +12,12 @@ import pymysql
 import pytest
 import requests
 
-from config import BASE_URL
+from config import BASE_URL, LOGIN_PASSWORD
 from page.bk_driver_page import DriverPage
 from page.bk_vehicle_page import VehiclePage
 
 DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""),
-          database="transport_db", charset="utf8mb4")
+          database=os.getenv("DB_NAME", "transport_db"), charset="utf8mb4")
 
 
 class Api:

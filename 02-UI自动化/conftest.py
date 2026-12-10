@@ -33,6 +33,10 @@ def get_driver():
         opt.add_argument("--headless=new")
         opt.add_argument("--disable-gpu")
         opt.add_argument("--window-size=1920,1080")
+        # 云端 runner（Linux 容器环境）必需：没有沙箱权限、/dev/shm 默认只有 64MB，
+        # 不加这两个参数 Chrome 会直接崩在启动阶段。本地 Windows 加上也无害。
+        opt.add_argument("--no-sandbox")
+        opt.add_argument("--disable-dev-shm-usage")
 
     # 优先使用本地缓存 chromedriver（同主版本），跳过 Selenium Manager 联网检查——
     # 2026-11-21 实测：googlechromelabs.github.io 请求超时导致每次启动白等 ~300s
