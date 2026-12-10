@@ -1,0 +1,6 @@
+# 行尾钉死，避免 Windows 的 core.autocrlf=true 把 shell 脚本转成 CRLF。
+# 踩过的坑：本地 checkout 后脚本里每行末尾多一个 \r，Git Bash 报
+# "$'\r': command not found"，而 CI（Linux）上一切正常 —— 排查方向会被带偏。
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
