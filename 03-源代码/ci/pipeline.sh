@@ -226,6 +226,18 @@ if [ "$DB_INIT" = "fresh" ]; then
   sed 's/^INSERT INTO/INSERT IGNORE INTO/' "$SEED" > "$OUT/seed_ignore.sql"
   mysql_run "$DB_NAME" < "$OUT/seed_ignore.sql" || die "导入种子数据失败"
   ok "种子数据导入（$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null) 个账号 / $(echo "$SEED_TABLES" | wc -l | tr -d ' ') 张表）"
+
+  # H5 司机/供应商登录查 driver / supplier 表自己的 username/password，
+  # 而 seed_baseline.sql 定版早于 V5 加列，基线里没有这两个账号。
+  # 本地开发库是历史手工注册的，从零建库的环境（CI / 新机器）必须补这一步，
+  # 否则 UI 用例里所有 H5 司机/供应商相关的都会在 setup 阶段失败。
+  TEST_ACC="db/03-基线数据/seed_test_accounts.sql"
+  if [ -f "$TEST_ACC" ]; then
+    mysql_run "$DB_NAME" < "$TEST_ACC" || die "导入测试账号失败"
+    ok "测试账号导入（driver1 / supplier1）"
+  else
+    warn "缺少 $TEST_ACC —— H5 司机/供应商用例会在 CI 上整批失败"
+  fi
 else
   # ---- 基线复制：用例大量依赖开发库历史数据，用建表脚本里的老快照会大面积误红 ----
   [ -f "$DUMP" ] || die "mysqldump 不存在: $DUMP"
