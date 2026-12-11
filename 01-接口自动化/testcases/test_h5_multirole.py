@@ -221,10 +221,14 @@ def driver_tests():
         r14 = d1.post(f"{BASE}/m/driver/temperature", json={"currentTemp": 4.0})
         record("H5-DRV-014", "缺taskId上报定性", r14.json()["code"] == 400, f"code={r14.json()['code']}")
 
-        # 005 到达确认（订单联动——自建任务无订单，验证状态+温控链即可）
+        # 005 到达确认（订单联动——自建任务无订单，验证状态+温控链+文案）
         r5 = d1.post(f"{BASE}/m/driver/task/{tid1}/arrive")
         st5 = q("SELECT task_status FROM transport_task WHERE id=%s", (tid1,))[0][0]
-        record("H5-DRV-005", "到达确认：任务1→2", r5.json()["code"] == 200 and st5 == 2, f"状态={st5}")
+        # BUG-148：本任务 order_no 为空、不存在订单，文案不得称「订单已自动签收」（且 BUG-146 后已不自动签收）
+        msg5 = r5.json().get("msg", "")
+        record("H5-DRV-005", "到达确认：任务1→2，无订单文案不得称已签收(BUG-148)",
+               r5.json()["code"] == 200 and st5 == 2 and bool(msg5) and "签收" not in msg5,
+               f"状态={st5} 文案={msg5}")
 
         # 007 到达后再出发应拒
         r7 = d1.post(f"{BASE}/m/driver/task/{tid1}/depart")
