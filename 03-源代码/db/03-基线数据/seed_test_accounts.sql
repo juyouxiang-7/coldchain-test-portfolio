@@ -34,3 +34,12 @@ UPDATE `supplier`
    SET `username` = 'supplier1',
        `password` = '$2a$10$gKr0tyRVre4JG56fV0P/De5GgVwLJty2UtTBSsgtnJaVLUGHA9FAG'
  WHERE `id` = 1;
+
+-- driver8 → id=8 黄志强（基线已绑车牌 滇A-88888）
+-- 仅 01-接口自动化/testcases/test_h5_multirole.py 手工脚本使用（水平越权目标账号），
+-- 该脚本不走 pytest 收集，故不影响 CI；但换台干净机器手工跑会缺账号，一并补齐。
+UPDATE `driver`
+   SET `username` = 'driver8',
+       `password` = '$2a$10$0LTMCAE9dUOJS91Kd3MTJ.NT604VQ7/.FJ7Rym8WD3epVeVJJ41gC',
+       `account_status` = 1
+ WHERE `id` = 8;
