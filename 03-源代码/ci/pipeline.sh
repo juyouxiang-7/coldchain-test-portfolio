@@ -403,11 +403,18 @@ else
   # 默认只跑后台登录+首页这一类：它是「服务起得来、页面渲染得出来」的最小证据，
   # 约 40s 可完成。--ui-all 跑全量 118 条（约 30 分钟），用于夜间回归。
   # 两者都加 --report 只在 all 模式：冒烟不需要全套报告，避免每次提交都产几十兆产物。
+  # DB_* 必须显式传入：UI 侧读 os.getenv("DB_NAME", "transport_db")，
+  # 本地开发库恰好叫 transport_db，不传也能连；云端建的是隔离库，
+  # 不传就会连到一个不存在的库，所有 DB 勾稽类用例整片阵亡。
   if [ "$UI_SCOPE" = "all" ]; then
-    BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless --report \
+    BASE_URL="http://localhost:$PORT/" \
+    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$PY" run.py --headless --report \
       > "$OUT/ui.log" 2>&1
   else
-    BASE_URL="http://localhost:$PORT/" "$PY" run.py --headless \
+    BASE_URL="http://localhost:$PORT/" \
+    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$PY" run.py --headless \
       --case "test_01_bklogin" \
       > "$OUT/ui.log" 2>&1
   fi

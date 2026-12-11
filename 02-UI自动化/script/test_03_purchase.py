@@ -20,7 +20,11 @@ from page.bk_purchase_page import BackendPurchase
 from config import LOGIN_USERNAME, LOGIN_PASSWORD
 
 # DB 探针：UI 断言之外对质落库值，专防「HTTP 200 假成功」（BUG-46 场景）
-_DB = dict(host="localhost", user="root", password=os.getenv("DB_PASSWORD", ""), database=os.getenv("DB_NAME", "transport_db"))
+_DB = dict(host=os.getenv("DB_HOST", "localhost"),
+           port=int(os.getenv("DB_PORT", "3306")),
+           user=os.getenv("DB_USER", "root"),
+           password=os.getenv("DB_PASSWORD", ""),
+           database=os.getenv("DB_NAME", "transport_db"))
 
 
 def db_order_status(order_no):
