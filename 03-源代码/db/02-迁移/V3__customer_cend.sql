@@ -3,7 +3,9 @@
 -- 背景：为冷鲜跨境物流系统新增 C 端 H5（客户下单/跟踪/溯源）
 -- 幂等性：表用 IF NOT EXISTS，ALTER 前先判断列是否存在（MySQL 8 语法）
 -- =============================================
-USE transport_db;
+-- 目标库由执行方指定（pipeline 用 `mysql <库名> < 文件`）。
+-- 这里不写 USE：写死库名会在换库（如 CI 的 transport_ui_nightly）时
+-- 把语句执行到错误的库，而且是静默的，排查成本极高。
 
 -- 1. C 端客户表（独立于后台员工账号 sys_user）
 CREATE TABLE IF NOT EXISTS customer (
@@ -20,7 +22,7 @@ CREATE TABLE IF NOT EXISTS customer (
 
 -- 2. 采购订单表补 customer_id（B 端创建的订单该列为 NULL，不影响原有功能）
 SET @col_exists = (SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA='transport_db' AND TABLE_NAME='purchase_order' AND COLUMN_NAME='customer_id');
+    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='purchase_order' AND COLUMN_NAME='customer_id');
 SET @ddl = IF(@col_exists = 0,
     'ALTER TABLE purchase_order ADD COLUMN customer_id BIGINT NULL COMMENT ''C端客户ID'' AFTER remark',
     'SELECT ''customer_id already exists''');
