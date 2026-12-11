@@ -24,7 +24,7 @@ import pytest
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_customs_page import BackendCustoms
-from config import LOGIN_USERNAME, LOGIN_PASSWORD
+from config import BASE, LOGIN_USERNAME, LOGIN_PASSWORD
 
 # 种子采购单（通关下拉的数据源，只引用不修改）
 SEED_ORDER_NO = "PO-20260515-001"
@@ -66,11 +66,11 @@ def _assert_deleted_by_api(order_no):
     import urllib.request as _req
     cj = _cj.CookieJar()
     op = _req.build_opener(_req.HTTPCookieProcessor(cj))
-    r = _req.Request("http://localhost:8084/api/login",
+    r = _req.Request(BASE + "/api/login",
                      data=_json.dumps({"username": "admin", "password": LOGIN_PASSWORD}).encode(),
                      method="POST", headers={"Content-Type": "application/json"})
     op.open(r, timeout=8)
-    r2 = _req.Request("http://localhost:8084/customs/list")
+    r2 = _req.Request(BASE + "/customs/list")
     rows = _json.loads(op.open(r2, timeout=8).read().decode()).get("data") or []
     assert all(x.get("orderNo") != order_no for x in rows), \
         f"通关记录 {order_no} 删除后仍存在于列表"

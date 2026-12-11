@@ -17,9 +17,7 @@ import requests
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_purchase_page import BackendPurchase
-from config import LOGIN_USERNAME, LOGIN_PASSWORD
-
-BASE = "http://localhost:8084"
+from config import BASE, LOGIN_USERNAME, LOGIN_PASSWORD
 
 
 @pytest.fixture

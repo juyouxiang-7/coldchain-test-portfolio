@@ -20,6 +20,7 @@ import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
+from config import BASE
 from page.backend_login_page import BackendLoginPage
 from page.bk_goods_page import BkGoodsPage
 from page.bk_recycle_page import BkRecyclePage
@@ -91,7 +92,7 @@ def test_j2_restore_back_to_list(bk_admin, seeded_goods):
         "恢复后 deleted 未回到 0"
 
     # 原列表重新可见（goods.html 搜索命中）
-    bk_admin.get("http://localhost:8084/goods.html")
+    bk_admin.get(BASE + "/goods.html")
     time.sleep(2.5)
     gp = BkGoodsPage(bk_admin)
     gp.search(GOODS_NAME)
@@ -166,7 +167,7 @@ def test_k1_notice_badge_appears(bk_admin, seeded_notices):
     口径说明：fixture 先插 2 条未读种子，base_cnt 在此之后读取 → 已含种子；
     断言 = UI 徽标与 DB 未读总数实时对齐（countUnread 为全表 is_read=0 统计）"""
     base_cnt = _unread_count_api()
-    bk_admin.get("http://localhost:8084/goods.html")
+    bk_admin.get(BASE + "/goods.html")
     badge = WebDriverWait(bk_admin, 10).until(
         lambda d: d.find_element(By.ID, "noticeBadge")
         if d.find_element(By.ID, "noticeBadge").is_displayed() else False)
@@ -181,7 +182,7 @@ def test_k2_notice_badge_decreases_after_read(bk_admin, seeded_notices):
     nid = seeded_notices[0]
 
     # notice.html 标记第一条种子已读（行卡片内有「标记已读」按钮）
-    bk_admin.get("http://localhost:8084/notice.html")
+    bk_admin.get(BASE + "/notice.html")
     time.sleep(2)
     card = bk_admin.find_element(By.XPATH,
         "//tr[contains(.,'UISEED-P3未读1')] | //div[contains(@class,'card')]"
@@ -191,7 +192,7 @@ def test_k2_notice_badge_decreases_after_read(bk_admin, seeded_notices):
     time.sleep(1)
 
     # 重新加载 goods.html 触发 notice-badge mount+refresh（30s 轮询不可等）
-    bk_admin.get("http://localhost:8084/goods.html")
+    bk_admin.get(BASE + "/goods.html")
     badge = WebDriverWait(bk_admin, 10).until(
         lambda d: d.find_element(By.ID, "noticeBadge")
         if d.find_element(By.ID, "noticeBadge").is_displayed() else False)

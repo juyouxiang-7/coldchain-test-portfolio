@@ -10,6 +10,7 @@ import time
 
 import pytest
 
+from config import BASE
 from page.bk_vehicle_page import VehiclePage
 from page.bk_driver_page import DriverPage
 from page.bk_route_page import BkRoutePage
@@ -102,7 +103,7 @@ def test_f3_route_required_missing(bk):
 def test_f4_vehicle_required_missing(bk):
     """F4 车辆表单必填缺失（车牌为空）提交 → 拦截 + 无脏数据"""
     page = VehiclePage(bk)
-    page.goto("http://localhost:8084/")
+    page.goto(BASE + "/")
     before = _table_count("vehicle")
     page.open_new_modal()
     page.fill_new_vehicle(plate=None, vtype=None)
@@ -117,7 +118,7 @@ def test_f4_vehicle_required_missing(bk):
 def test_f5_driver_required_missing(bk):
     """F5 司机表单必填缺失（姓名为空）提交 → 拦截 + 无脏数据"""
     page = DriverPage(bk)
-    page.goto("http://localhost:8084/")
+    page.goto(BASE + "/")
     before = _table_count("driver")
     page.open_new_driver_modal()
     page.fill_new_driver(name=None, license="LIC-F5-001", phone="13800000001")

@@ -24,6 +24,10 @@ EXPLICIT_WAIT = int(os.getenv("EXPLICIT_WAIT", "10"))
 
 # 被测系统基础URL（测试环境地址）
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8084/")
+# 不带尾斜杠的版本，供 "BASE + /api/xxx" 这种拼接使用。
+# 用例里不要再写死 http://localhost:8084 —— 流水线把服务起在 8085，
+# 写死的端口在云端必然连不上（本地恰好是 8084，所以本地永远发现不了）。
+BASE = BASE_URL.rstrip("/")
 
 # ========== 登录账号（避免在用例里硬编码）==========
 # 演示环境账号，口令与 db/03-基线数据/seed_baseline.sql 中 admin 账号一致。

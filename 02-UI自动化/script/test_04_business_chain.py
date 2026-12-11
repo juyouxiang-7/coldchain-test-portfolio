@@ -21,6 +21,7 @@ import urllib.request
 import allure
 import pytest
 
+from config import BASE
 from page.backend_login_page import BackendLoginPage
 from page.bk_purchase_page import BackendPurchase
 from page.bk_task_page import BackendTask
@@ -38,7 +39,7 @@ def _api_opener():
     cj = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     req = urllib.request.Request(
-        "http://localhost:8084/api/login",
+        BASE + "/api/login",
         data=json.dumps({"username": "admin", "password": LOGIN_PASSWORD}).encode(),
         method="POST", headers={"Content-Type": "application/json"})
     op.open(req, timeout=8)
@@ -47,7 +48,7 @@ def _api_opener():
 
 def _api_call(op, path, method="GET", body=None):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request("http://localhost:8084" + path, data=data,
+    req = urllib.request.Request(BASE + path, data=data,
                                  method=method, headers={"Content-Type": "application/json"})
     return json.loads(op.open(req, timeout=8).read().decode())
 

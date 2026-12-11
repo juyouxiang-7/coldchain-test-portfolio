@@ -17,7 +17,7 @@ from page.bk_user_page import BkUserPage
 from page.bk_role_page import BkRolePage
 from page.bk_customs_page import BackendCustoms
 from script.h5_helper import q, q1, ex, login_admin, SEED_TAG
-from config import LOGIN_USERNAME, LOGIN_PASSWORD
+from config import BASE, LOGIN_USERNAME, LOGIN_PASSWORD
 
 pytestmark = []
 
@@ -45,7 +45,7 @@ def bk_admin(m_driver):
 def test_g1_write_buttons_disabled(bk):
     """G1 无写权限角色登录后台 → 写按钮全部禁用且有明确提示（auth.js 禁用态回归面，
     原「菜单不显示」预期经证实为设计行为——读开放模型仅隐藏 system 入口；BUG-122 已撤销）"""
-    bk.get("http://localhost:8084/goods.html")
+    bk.get(BASE + "/goods.html")
     time.sleep(2.5)
     btns = bk.find_elements(By.XPATH, "//button[contains(.,'新增')]")
     assert btns, "goods 页应有新增按钮"
@@ -62,7 +62,7 @@ def test_g1_write_buttons_disabled(bk):
 def test_g2_direct_url_read_allowed(bk):
     """G2 只读角色直连受控 URL → 数据可读（权限模型：读开放）、写端点仍拒（G6 验证）。
     修正说明：评审预期「无数据渲染」与权限模型不符——只读角色的职责就是读，list 接口无权限注解属设计。"""
-    bk.get("http://localhost:8084/goods.html")
+    bk.get(BASE + "/goods.html")
     time.sleep(2)
     body = bk.find_element(By.TAG_NAME, "body").text
     assert len(body.strip()) > 50, "页面未正常渲染"
@@ -71,7 +71,7 @@ def test_g2_direct_url_read_allowed(bk):
 
 def test_g3_no_permission_button_rejected(bk):
     """G3 无权限按钮：禁用态（auth.js）+ 后端 403 兜底，无落库（双保险）"""
-    bk.get("http://localhost:8084/goods.html")
+    bk.get(BASE + "/goods.html")
     time.sleep(2.5)
     before = q("select count(*) c from goods where deleted=0")[0]["c"]
     btns = bk.find_elements(By.XPATH, "//button[contains(.,'新增')]")
@@ -95,14 +95,14 @@ def test_g4_role_permission_change_effective(bk_admin):
     s = login_admin()
     try:
         # 给只读角色临时加 biz:write(4)——role3 原配置为空
-        s.put("http://localhost:8084/role/update",
+        s.put(BASE + "/role/update",
               json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
                     "permissionIds": [4]}, timeout=10)
         # viewer1 重新登录 → /api/me 权限含 biz:write
         v = requests.Session()
-        v.post("http://localhost:8084/api/login",
+        v.post(BASE + "/api/login",
                json={"username": VIEWER[0], "password": VIEWER[1]}, timeout=10)
-        perms = v.get("http://localhost:8084/api/me", timeout=10).json()["data"]["permissions"]
+        perms = v.get(BASE + "/api/me", timeout=10).json()["data"]["permissions"]
         assert "biz:write" in perms, "权限变更未生效: %s" % perms
         # UI 面：viewer1 登录后台 goods 页可见业务数据
         from page.backend_login_page import BackendLoginPage
@@ -110,12 +110,12 @@ def test_g4_role_permission_change_effective(bk_admin):
         lp = BackendLoginPage(bk_admin)
         lp.open_url()
         lp.login(*VIEWER)
-        bk_admin.get("http://localhost:8084/goods.html")
+        bk_admin.get(BASE + "/goods.html")
         time.sleep(2)
         body = bk_admin.find_element(By.TAG_NAME, "body").text
         assert "金枕头榴莲" in body, "授权后数据应可见"
     finally:
-        s.put("http://localhost:8084/role/update",
+        s.put(BASE + "/role/update",
               json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
                     "permissionIds": []}, timeout=10)
 
@@ -129,7 +129,7 @@ def test_g5_expired_session_guides_relogin(bk):
     修复后恢复本用例的原始意图：会话不可用应引导重新登录。
     """
     bk.delete_all_cookies()
-    bk.get("http://localhost:8084/goods.html")
+    bk.get(BASE + "/goods.html")
     time.sleep(2.5)
     assert bk.current_url.split("/")[-1].split("?")[0] == "login.html", \
         "会话过期直达 goods.html 应被送回 login.html，实际停在 %s" % bk.current_url
@@ -145,7 +145,7 @@ def test_g5_expired_session_guides_relogin(bk):
 
 def test_g6_forbidden_write_clear_message(bk):
     """G6 越权写操作被拒 → 提示明确含「权限不足」（viewer1 在 goods 页触发写请求）"""
-    bk.get("http://localhost:8084/goods.html")
+    bk.get(BASE + "/goods.html")
     time.sleep(2)
     # 页面上下文内以登录态发写请求（模拟只读用户越权操作）
     r = bk.execute_script("""
@@ -215,7 +215,7 @@ def test_h3_role_create_with_permissions(bk_admin):
 
 def test_h4_method_mismatch_explicit_response(bk_admin):
     """H4 Method 不匹配 → 显式 405 JSON（BUG-118 修复面），非 500 白页"""
-    bk_admin.get("http://localhost:8084/goods.html")
+    bk_admin.get(BASE + "/goods.html")
     time.sleep(1.5)
     r = bk_admin.execute_script("""
         return fetch('/goods/list', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'})
@@ -229,7 +229,7 @@ def test_h4_method_mismatch_explicit_response(bk_admin):
 
 def test_h5_bad_param_explicit_response(bk_admin):
     """H5 参数非法 → 显式 400 JSON（BUG-118 修复面），非 500 白页"""
-    bk_admin.get("http://localhost:8084/goods.html")
+    bk_admin.get(BASE + "/goods.html")
     time.sleep(1.5)
     r = bk_admin.execute_script("""
         return fetch('/goods/add', {method:'POST', headers:{'Content-Type':'application/json'},
