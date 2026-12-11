@@ -250,5 +250,6 @@ jobs:
           path: |
             03-源代码/ci/out/
             02-UI自动化/report/
+            02-UI自动化/img/
           retention-days: 14
           if-no-files-found: warn

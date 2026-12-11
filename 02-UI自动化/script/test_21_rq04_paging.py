@@ -12,12 +12,63 @@ RQ-04 A 落地后 purchase 页改为服务端分页（新端点 /purchase/page�
 口径：断言与 /purchase/page 返回同源（DB 勾稽通过 API total 体现——total 由
 countQuery 计算，SQL 与列表同 where 条件）。
 """
+import os
+
+import pymysql
 import pytest
 import requests
 
 from page.backend_login_page import BackendLoginPage
 from page.bk_purchase_page import BackendPurchase
 from config import BASE, LOGIN_USERNAME, LOGIN_PASSWORD
+
+DB_CFG = dict(host=os.getenv("DB_HOST", "localhost"),
+              port=int(os.getenv("DB_PORT", "3306")),
+              user=os.getenv("DB_USER", "root"),
+              password=os.getenv("DB_PASSWORD", ""),
+              database=os.getenv("DB_NAME", "transport_db"),
+              charset="utf8mb4", autocommit=True)
+
+SEED_PREFIX = "RQSEED-PG-"
+NEED_ROWS = 21  # 每页 20 条，21 条才有第 2 页
+
+
+@pytest.fixture(scope="module", autouse=True)
+def ensure_paging_data():
+    """分页用例要求列表超过 1 页（20 条/页）。
+
+    云端是一次性库，种子只有 8 条采购单 → 只有 1 页：
+      · i1 的前置断言 `total >= 21` 直接失败（实测 assert 9 >= 21）
+      · i4 的 click_next 点不到下一页（末页按钮禁用）→ 10 秒超时
+    本地库有 78 条历史数据，所以一直没暴露。这里不足时按前缀补足，模块结束清理。
+    """
+    conn = pymysql.connect(**DB_CFG)
+    try:
+        with conn.cursor() as cur:
+            # 先清上一轮可能的残留（唯一键 order_no 会撞）
+            cur.execute("delete from purchase_order_item where order_no like %s", (SEED_PREFIX + "%",))
+            cur.execute("delete from purchase_order where order_no like %s", (SEED_PREFIX + "%",))
+            cur.execute("select count(*) from purchase_order")
+            have = cur.fetchone()[0]
+            add = max(0, NEED_ROWS - have)
+            if add:
+                cur.execute("select (select id from supplier order by id limit 1),"
+                            " (select id from warehouse order by id limit 1)")
+                sid, wid = cur.fetchone()
+                if sid and wid:
+                    for i in range(add):
+                        cur.execute(
+                            "insert into purchase_order (order_no, supplier_id, warehouse_id,"
+                            " total_amount, currency, order_status, order_time, remark,"
+                            " create_time, update_time)"
+                            " values (%s,%s,%s,0,'CNY',0,now(),%s,now(),now())",
+                            ("%s%03d" % (SEED_PREFIX, i + 1), sid, wid, "分页用例前置数据"))
+        yield
+        with conn.cursor() as cur:
+            cur.execute("delete from purchase_order_item where order_no like %s", (SEED_PREFIX + "%",))
+            cur.execute("delete from purchase_order where order_no like %s", (SEED_PREFIX + "%",))
+    finally:
+        conn.close()
 
 
 @pytest.fixture

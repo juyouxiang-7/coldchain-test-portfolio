@@ -81,15 +81,13 @@ def abnormal_task():
     """模块级：自建独立 driver 建温控异常测试任务并绑定车辆/路线，模块结束删任务。
 
     不能依赖 function 级的 get_driver（ScopeMismatch），故在 fixture 内部自建 driver。
+    ⚠ 必须走 driver_factory.make_driver()，不要在这里自己 new Chrome——
+    2026-12-11 云端 5 条 ERROR 就是这个 fixture 漏了 headless 参数导致的
+    （Linux 无头容器 Chrome 启动即崩，本地有图形界面所以没暴露）。
     """
-    from selenium import webdriver
-    from selenium.webdriver.chrome.options import Options
+    from driver_factory import make_driver
 
-    opt = Options()
-    opt.add_argument("--start-maximized")
-    opt.add_argument("--no-proxy-server")
-    opt.add_experimental_option("excludeSwitches", ["enable-logging"])
-    driver = webdriver.Chrome(options=opt)
+    driver = make_driver()
     # 不调 implicitly_wait：chromedriver 156 SET_TIMEOUTS 缺陷会污染会话（见 conftest）
     try:
         BackendLoginPage(driver).open_url()

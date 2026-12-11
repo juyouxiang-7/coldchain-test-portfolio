@@ -95,15 +95,21 @@ def test_g4_role_permission_change_effective(bk_admin):
     s = login_admin()
     try:
         # 给只读角色临时加 biz:write(4)——role3 原配置为空
-        s.put(BASE + "/role/update",
-              json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
-                    "permissionIds": [4]}, timeout=10)
+        r = s.put(BASE + "/role/update",
+                  json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
+                        "permissionIds": [4]}, timeout=10)
+        # 2026-12-11 云端本用例失败在下面的 perms 断言，但当时没有留下 role/update 的响应，
+        # 无法判断是「写配置失败」还是「读权限失败」。这里把两步的原始响应都带进断言消息。
+        assert r.json().get("code") == 200, "role/update 未成功: %s" % r.text[:300]
         # viewer1 重新登录 → /api/me 权限含 biz:write
         v = requests.Session()
-        v.post(BASE + "/api/login",
-               json={"username": VIEWER[0], "password": VIEWER[1]}, timeout=10)
-        perms = v.get(BASE + "/api/me", timeout=10).json()["data"]["permissions"]
-        assert "biz:write" in perms, "权限变更未生效: %s" % perms
+        lr = v.post(BASE + "/api/login",
+                    json={"username": VIEWER[0], "password": VIEWER[1]}, timeout=10)
+        assert lr.json().get("code") == 200, "viewer1 登录失败: %s" % lr.text[:300]
+        me = v.get(BASE + "/api/me", timeout=10).json().get("data") or {}
+        perms = me.get("permissions", [])
+        assert "biz:write" in perms, \
+            "权限变更未生效: perms=%s me=%s（role/update 返回 %s）" % (perms, me, r.text[:200])
         # UI 面：viewer1 登录后台 goods 页可见业务数据
         from page.backend_login_page import BackendLoginPage
         bk_admin.delete_all_cookies()  # 需先清 admin 会话再切 viewer1

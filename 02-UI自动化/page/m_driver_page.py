@@ -9,9 +9,11 @@
 import time
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from base.base_page import BasePage
-from config import BASE_URL
+from config import BASE_URL, EXPLICIT_WAIT
 
 TASK_STATUS = ["待出发", "运输中", "已完成", "已取消"]
 
@@ -52,13 +54,38 @@ class MDriverPage(BasePage):
 
     def open_url(self):
         self.driver.get(self.URL)
+        self.wait_app_ready()
+
+    def wait_app_ready(self):
+        """等 Vue 挂载完成 + 首屏任务列表请求返回。
+
+        为什么必须等（2026-12-11 云端夜间回归 c1/c3~c9 共 9 条失败的怀疑根因）：
+          1) 筛选栏按钮和任务卡片都是**静态 HTML**，Vue mount 之前就在 DOM 里
+             可见、可点击，此时 click 不会触发 @click（handler 尚未绑定）→ 静默无效。
+             Selenium 的 element_to_be_clickable 只判可见+enabled，拦不住这种情况。
+          2) loadTasks() 是异步请求，列表为空时点筛选/点卡片都会落到错误状态
+             （筛选看起来没生效、详情弹层等不到）。
+        本地机器快、时序窗口窄所以一直没暴露；云端 runner 上稳定复现。
+        """
+        self.wait.until(lambda d: d.execute_script(
+            "var el=document.querySelector('#app'); return !!(el && el.__vue_app__)"))
+        self.wait.until(lambda d: d.execute_script(
+            "return document.querySelectorAll(\"div.card span[style*='monospace']\").length>0"
+            " || !!document.querySelector('.empty')"))
 
     # ===== 任务列表 =====
     def filter(self, status_text):
         locator = {"全部": self.FILTER_ALL, "待出发": self.FILTER_WAIT,
                    "运输中": self.FILTER_DOING, "已完成": self.FILTER_DONE}[status_text]
         self.click(locator)
-        time.sleep(0.4)  # 前端 computed 即时过滤，短暂等待渲染
+        # 校验筛选真的生效：等所有可见卡片的状态标签都属于目标状态。
+        # 原来只 sleep(0.4) 就读列表，点击静默无效时会把「全量列表」当成筛选结果
+        # （c1 就是这么红的：断言「运输中任务不该出现在待出发列表」失败）。
+        if status_text == "全部":
+            time.sleep(0.2)
+            return
+        self.wait.until(lambda d: all(
+            status_text in (c.text or "") for c in d.find_elements(*self.TASK_CARDS)))
 
     def task_nos(self):
         return [c.find_element(By.XPATH, ".//span[contains(@style,'monospace')]").text
@@ -72,18 +99,35 @@ class MDriverPage(BasePage):
 
     # ===== 详情弹层 =====
     def open_task(self, task_no):
-        """点开任务详情弹层。卡片可能被固定底栏遮挡（430px 视口）→ JS 点击兜底"""
+        """点开任务详情弹层。卡片可能被固定底栏遮挡（430px 视口）→ JS 点击兜底。
+
+        点击后必须**确认弹层真的出现**再返回：前端 openDetail() 是异步接口，
+        点击若落在 Vue handler 绑定之前（或请求未回），弹层不会出现，
+        原实现只 sleep(0.5) 就往下走，导致 c3~c9 全部卡在等弹层 10 秒超时。
+        这里最多重试 3 次，每次用短超时探测，最后一次抛原始异常。
+        """
         card = self.findElement((By.XPATH,
             "//div[@class='card'][.//span[contains(@style,'monospace') and normalize-space(.)='%s']]"
             % task_no))
         self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", card)
         time.sleep(0.3)
-        try:
-            card.click()
-        except Exception:
-            self.driver.execute_script("arguments[0].click();", card)
-        time.sleep(0.5)  # 弹层需拉取任务详情
-        self.waitForElementVisible(self.DETAIL_SHEET)
+        last_err = None
+        for _ in range(3):
+            try:
+                card.click()
+            except Exception:
+                try:
+                    self.driver.execute_script("arguments[0].click();", card)
+                except Exception as e:
+                    last_err = e
+            try:
+                WebDriverWait(self.driver, 4).until(
+                    EC.visibility_of_element_located(self.DETAIL_SHEET))
+                return
+            except Exception as e:
+                last_err = e
+                time.sleep(0.3)
+        raise last_err
 
     def close_detail(self):
         self.click(self.DETAIL_CLOSE)

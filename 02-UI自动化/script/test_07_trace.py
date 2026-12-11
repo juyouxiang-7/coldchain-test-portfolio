@@ -106,15 +106,30 @@ class TestBkTrace:
         """
         import pymysql
         conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password=os.getenv("DB_PASSWORD", ""),
-                               database=os.getenv("DB_NAME", "transport_db"), charset='utf8mb4')
+                               database=os.getenv("DB_NAME", "transport_db"), charset='utf8mb4',
+                               autocommit=True)
         try:
             with conn.cursor() as cur:
+                # 前置：云端一次性库里该任务可能一条温度记录都没有（实测 db_count=0），
+                # 「0 < 页面条数 <= DB 条数」的区间就没有下界，断言必然失败。
+                # 幂等补 2 条（remark 打标，跑完删），本地库已有记录时不介入。
+                cur.execute("select count(*) from temperature where task_id=%s", (EMPTY_TASK,))
+                if cur.fetchone()[0] == 0:
+                    for i in range(2):
+                        cur.execute(
+                            "insert into temperature (task_id,current_temp,min_temp,max_temp,"
+                            "status,record_time,location,remark) values (%s,4,-2,10,1,"
+                            "date_add(now(), interval %s minute),'曼谷冷链中心','TRACE-EMPTY-SEED')",
+                            (EMPTY_TASK, i))
                 cur.execute("select count(*) from temperature where task_id=%s", (EMPTY_TASK,))
                 db_count = cur.fetchone()[0]
+
+            trace_page.select_task_by_no(EMPTY_TASK)
+            time.sleep(1.5)
+            ui_count = trace_page.get_timeline_count()
+            assert 0 < ui_count <= db_count, \
+                f"时间线 {ui_count} 应在 (0, {db_count}] 区间（前端 2 分钟内同标题合并）"
         finally:
+            with conn.cursor() as cur:
+                cur.execute("delete from temperature where remark='TRACE-EMPTY-SEED'")
             conn.close()
-        trace_page.select_task_by_no(EMPTY_TASK)
-        time.sleep(1.5)
-        ui_count = trace_page.get_timeline_count()
-        assert 0 < ui_count <= db_count, \
-            f"时间线 {ui_count} 应在 (0, {db_count}] 区间（前端 2 分钟内同标题合并）"

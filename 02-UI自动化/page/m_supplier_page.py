@@ -36,7 +36,10 @@ class MSupplierPage(BasePage):
             btn.click()
         except Exception:
             self.driver.execute_script("arguments[0].click();", btn)
-        time.sleep(0.5)
+        # 等编辑弹层真的渲染出来（价格输入框可见）再返回。
+        # 原来只 sleep(0.5)：云端慢机上弹层还没渲染，save_edit 里的 input() 就去找
+        # 输入框，直接 10 秒超时（2026-12-11 云端 test_e1_goods_edit_price 即此）。
+        self.waitForElementVisible(self.EDIT_PRICE)
 
     def save_edit(self, price=None, stock=None):
         if price is not None:
