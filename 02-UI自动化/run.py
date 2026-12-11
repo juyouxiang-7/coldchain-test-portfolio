@@ -263,10 +263,14 @@ def run_cleanup(dry=False):
 
 def _git_info():
     try:
+        # 必须显式指定 utf-8：git 输出里含中文路径，Windows 默认 GBK 解码会在
+        # 子线程里抛 UnicodeDecodeError（try/except 抓不到，只在控制台留一段红字）
         head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
-                              capture_output=True, text=True, timeout=15).stdout.strip()
+                              capture_output=True, text=True, timeout=15,
+                              encoding="utf-8", errors="replace").stdout.strip()
         dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain"],
-                               capture_output=True, text=True, timeout=15).stdout.strip()
+                               capture_output=True, text=True, timeout=15,
+                               encoding="utf-8", errors="replace").stdout.strip()
         if not head:
             return "未纳入 git"
         return "%s（未提交 %d 个文件）" % (head, len(dirty.splitlines())) if dirty else head
