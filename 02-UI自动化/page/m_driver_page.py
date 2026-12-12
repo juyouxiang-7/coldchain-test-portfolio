@@ -84,8 +84,15 @@ class MDriverPage(BasePage):
         if status_text == "全部":
             time.sleep(0.2)
             return
-        self.wait.until(lambda d: all(
-            status_text in (c.text or "") for c in d.find_elements(*self.TASK_CARDS)))
+        # 2026-12-12 修复：all([]) 恒为 True——Vue 切换筛选时会先清空列表再重渲染，
+        # 这个空窗口里 find_elements 返回 []，等待条件立刻通过，随后 task_nos() 拿到空列表。
+        # 必须显式要求「至少有一张卡片」且「每张卡片都符合目标状态」。同理空态占位也放行。
+        def _filtered(d):
+            cards = d.find_elements(*self.TASK_CARDS)
+            if not cards:
+                return False
+            return all(status_text in (c.text or "") for c in cards)
+        self.wait.until(_filtered)
 
     def task_nos(self):
         return [c.find_element(By.XPATH, ".//span[contains(@style,'monospace')]").text

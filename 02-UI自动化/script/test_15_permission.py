@@ -90,16 +90,31 @@ def test_g3_no_permission_button_rejected(bk):
 
 
 def test_g4_role_permission_change_effective(bk_admin):
-    """G4 角色权限变更 → 重新登录后生效（API 改配置 + UI 验证数据可见性变化，用后恢复）"""
+    """G4 角色权限变更 → 重新登录后生效（API 改配置 + UI 验证数据可见性变化，用后恢复）
+
+    2026-12-12 修复：原来硬编码 role id=3 / roleCode=VIEWER，云端 viewer1 的 role_id 实际是 4，
+    于是「改 role3 的权限 → viewer1（role4）当然不生效」，用例把数据假设错误报成了产品缺陷。
+    改为按 viewer1 的真实 role_id 反查角色后操作，并恢复该角色的原有权限集合（不是清空）。
+    """
     import requests
+    # 按库里的真实关联取角色，不再硬编码
+    urow = q1("select id, role_id from sys_user where username=%s", (VIEWER[0],))
+    assert urow and urow.get("role_id"), "viewer1 不存在或未绑定角色: %s" % (urow,)
+    role_id = urow["role_id"]
+    role = q1("select id, role_name, role_code from sys_role where id=%s", (role_id,))
+    assert role, "viewer1 绑定的角色不存在: role_id=%s" % role_id
+    perm = q1("select id from sys_permission where permission_code='biz:write'")
+    assert perm, "biz:write 权限点不存在"
+    perm_id = perm["id"]
+    old_ids = [r["permission_id"] for r in q(
+        "select permission_id from sys_role_permission where role_id=%s", (role_id,))]
+    new_ids = old_ids + ([perm_id] if perm_id not in old_ids else [])
+
     s = login_admin()
     try:
-        # 给只读角色临时加 biz:write(4)——role3 原配置为空
         r = s.put(BASE + "/role/update",
-                  json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
-                        "permissionIds": [4]}, timeout=10)
-        # 2026-12-11 云端本用例失败在下面的 perms 断言，但当时没有留下 role/update 的响应，
-        # 无法判断是「写配置失败」还是「读权限失败」。这里把两步的原始响应都带进断言消息。
+                  json={"id": role_id, "roleName": role["role_name"],
+                        "roleCode": role["role_code"], "permissionIds": new_ids}, timeout=10)
         assert r.json().get("code") == 200, "role/update 未成功: %s" % r.text[:300]
         # viewer1 重新登录 → /api/me 权限含 biz:write
         v = requests.Session()
@@ -109,7 +124,8 @@ def test_g4_role_permission_change_effective(bk_admin):
         me = v.get(BASE + "/api/me", timeout=10).json().get("data") or {}
         perms = me.get("permissions", [])
         assert "biz:write" in perms, \
-            "权限变更未生效: perms=%s me=%s（role/update 返回 %s）" % (perms, me, r.text[:200])
+            ("权限变更未生效: role_id=%s perms=%s me=%s（role/update 返回 %s）"
+             % (role_id, perms, me, r.text[:200]))
         # UI 面：viewer1 登录后台 goods 页可见业务数据
         from page.backend_login_page import BackendLoginPage
         bk_admin.delete_all_cookies()  # 需先清 admin 会话再切 viewer1
@@ -121,9 +137,10 @@ def test_g4_role_permission_change_effective(bk_admin):
         body = bk_admin.find_element(By.TAG_NAME, "body").text
         assert "金枕头榴莲" in body, "授权后数据应可见"
     finally:
+        # 恢复该角色原有权限集合（不是无条件清空——若 viewer1 的真实角色本来就有权限，清空会破坏基线）
         s.put(BASE + "/role/update",
-              json={"id": 3, "roleName": "只读查看员", "roleCode": "VIEWER",
-                    "permissionIds": []}, timeout=10)
+              json={"id": role_id, "roleName": role["role_name"],
+                    "roleCode": role["role_code"], "permissionIds": old_ids}, timeout=10)
 
 
 def test_g5_expired_session_guides_relogin(bk):
