@@ -222,6 +222,17 @@ jobs:
           pip install -r "01-接口自动化/requirements.txt"
           pip install -r "02-UI自动化/requirements.txt"
 
+      # 云端 runner 镜像不带中日韩字体，页面中文全部渲染成方块（豆腐块）。
+      # 2026-12-12 夜间回归截图实测：筛选栏、任务卡片状态、底部 tab 中文全是 □，
+      # 失败截图与 allure 报告都不可读，依赖文字渲染的视觉断言同样失真。
+      # 只加在 ui-nightly：pipeline 跑 --skip-ui，quality-gate 不启动浏览器。
+      - name: 安装中文字体
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          fc-cache -f
+          fc-list :lang=zh | head -3
+
       - name: 检查浏览器
         run: |
           google-chrome --version || echo "[WARN] 未预装 Chrome，Selenium Manager 会自行解析驱动"

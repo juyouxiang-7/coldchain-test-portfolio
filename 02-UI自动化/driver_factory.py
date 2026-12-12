@@ -35,6 +35,11 @@ def make_driver():
     opt.add_experimental_option("excludeSwitches", ["enable-logging"])
     # 被测系统是本机部署：浏览器导航强制直连（与环境变量清理双保险）
     opt.add_argument("--no-proxy-server")
+    # 浏览器控制台日志：供 conftest 失败现场取证用（driver.get_log("browser")）。
+    # 说明（2026-12-12 实测）：本机 selenium 4.47 + Chrome 不设这个 capability
+    # 也能取到 browser log；显式声明是为了不依赖驱动的默认行为，
+    # 云端 selenium 4.55 上跨版本更稳。副作用仅有日志缓冲，不影响用例。
+    opt.set_capability("goog:loggingPrefs", {"browser": "ALL"})
     if config.HEADLESS:
         opt.add_argument("--headless=new")
         opt.add_argument("--disable-gpu")

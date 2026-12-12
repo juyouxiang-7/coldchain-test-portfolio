@@ -15,8 +15,34 @@ import pymysql
 import requests
 from config import BASE, LOGIN_USERNAME, LOGIN_PASSWORD
 
+
+def _db_password():
+    """数据库口令来源：环境变量 → 本地口令文件 → 空串。
+
+    为什么加文件兜底（2026-12-12）：
+      pytest 与应用是两个进程，环境变量必须各传一次。这个项目一个月内因此
+      翻了三次车，症状都是 1045 Access denied，但括号里能区分：
+        using password: NO  → 变量没传到进程（PyCharm 运行配置没填）
+        using password: YES → 传到了但值不对（多半把引号/空格一起填进去了）
+      两种都和用例逻辑无关，却会让整片用例红在 seed_task 第一行。
+      本地口令文件不入库（见 .gitignore），PyCharm 点绿箭头、命令行、CI 三种
+      跑法都不用再手工维护环境变量。
+    """
+    pw = os.getenv("DB_PASSWORD")
+    if pw:
+        return pw
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 02-UI自动化/
+    for cand in (os.path.join(here, ".db_password"),
+                 os.path.join(os.path.dirname(here), ".db_password")):
+        if os.path.isfile(cand):
+            # utf-8-sig：记事本存的文件带 BOM，不去掉会让口令首字符多一个 \ufeff
+            with open(cand, encoding="utf-8-sig") as f:
+                return f.readline().strip()
+    return ""
+
+
 DB_CFG = dict(host=os.getenv("DB_HOST", "127.0.0.1"), port=int(os.getenv("DB_PORT", "3306")),
-              user=os.getenv("DB_USER", "root"), password=os.getenv("DB_PASSWORD", ""),
+              user=os.getenv("DB_USER", "root"), password=_db_password(),
               database=os.getenv("DB_NAME", "transport_db"), charset="utf8mb4", autocommit=True)
 
 # H5 角色账号

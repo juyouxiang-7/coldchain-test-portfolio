@@ -10,5 +10,8 @@ demo_archive/
 # IDE 本地配置
 .idea/
 
+# 本地数据库口令（一行，h5_helper 的兜底来源）。含真实口令，禁止入库
+.db_password
+
 # UI 失败截图属运行产物，只留本地（报告里有结论，图不入库）
 img/FAIL_*.png
