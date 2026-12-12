@@ -5,6 +5,7 @@ from selenium.webdriver.support import expected_conditions as EC
 
 from base.base_page import BasePage
 from config import BASE_URL
+from tools import Tools
 
 
 class MSupplierPage(BasePage):
@@ -43,14 +44,25 @@ class MSupplierPage(BasePage):
                          EC.visibility_of_element_located(self.EDIT_PRICE), "打开改价/补货弹层")
 
     def save_edit(self, price=None, stock=None):
+        # 输入必须校验真值（2026-12-12 云端 e1 踩坑）：弹层打开时输入框已被预填成
+        # 原价（supplier.html:249），所以「键入没落地」不会报任何错——editForm.price
+        # 仍是原值，校验全过、保存成功、toast 正常，只有 DB 没变，最终报
+        # 「改价未落库: 68.00 != 68.5」，看着像产品 bug。用 input_verified 挡住。
         if price is not None:
-            self.input(self.EDIT_PRICE, price)
+            self.input_verified(self.EDIT_PRICE, price, "价格")
         if stock is not None:
-            self.input(self.EDIT_STOCK, stock)
-        # 保存同理：点完必须验到 toast，否则「改价未落库」会被误报成产品 bug
+            self.input_verified(self.EDIT_STOCK, stock, "库存")
+        if price is not None:
+            # 提交前再确认一次：弹层若被重渲染会把输入框恢复成原值（值已就位则立即返回）
+            ele = self.input_verified(self.EDIT_PRICE, price, "价格(提交前)")
+            Tools.log(f"提交前价格框 value={ele.get_attribute('value')!r}（期望 {price}）")
         self.click_until(self.EDIT_SAVE,
                          EC.visibility_of_element_located(self.TOAST), "保存改价")
-        return self.get_toast()
+        # 注意：保存成功后 editTarget 被置空、弹层关闭（supplier.html:265），
+        # 所以这里不能再读输入框，否则必然 10s 超时。
+        toast = self.get_toast()
+        Tools.log(f"保存结果 toast={toast!r}")
+        return toast
 
     def get_toast(self):
         return self.findElement(self.TOAST).text
