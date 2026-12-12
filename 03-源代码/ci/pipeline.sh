@@ -161,6 +161,34 @@ ok "MySQL 连通 $DB_HOST:$DB_PORT"
 
 if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
 
+# ---- Maven 调用：网络类失败自动重试 -----------------------------------------
+# 2026-12-12 云端 pipeline 红：spring-boot-maven-plugin:2.7.18 从 Maven Central
+# 下载返回 429 Too Many Requests（共享 runner 出口 IP 被限流，属外部抖动，
+# 与代码无关）。setup-java 的 cache: maven 命中时不会回源，只有缓存未命中才触发。
+# 处理原则：只对「网络类」错误重试（429/5xx/连接超时/传输失败），
+#          编译错误、单测失败一律不重试——那些重跑还是红，重试只会拖时间。
+# 不换镜像源的理由见 .github/workflows/ci.yml 顶部注释。
+MVN_NET_OPTS="-Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120"
+
+mvn_run() {   # 用法：mvn_run <日志文件> <mvn 参数...>
+  local log="$1"; shift
+  local attempt=1 max=3 rc=0
+  while [ "$attempt" -le "$max" ]; do
+    "$MVN" -B $MVN_NET_OPTS "$@" > "$log" 2>&1
+    rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    if ! grep -qE "429|Too Many Requests|50[0234] |Connection (timed out|reset)|UnknownHost|Could not transfer|Read timed out" "$log"; then
+      return "$rc"          # 非网络问题：直接交回调用方处理
+    fi
+    attempt=$((attempt + 1))
+    [ "$attempt" -le "$max" ] || return "$rc"
+    warn "mvn 第 $((attempt - 1)) 次因网络/限流失败，$((attempt * 10))s 后重试（$log）"
+    grep -m1 -E "429|Too Many Requests|Could not transfer|Read timed out" "$log" | sed 's/^/         /'
+    sleep $((attempt * 10))
+  done
+  return "$rc"
+}
+
 # =============================================================================
 step "构建 + 单测 + 覆盖率"
 # =============================================================================
@@ -172,7 +200,7 @@ fi
 # （日志里表现为 coldchain????\03-????），覆盖率文件直接落不下来
 export MAVEN_OPTS="${MAVEN_OPTS:--Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8}"
 
-"$MVN" -B test > "$OUT/mvn-test.log" 2>&1
+mvn_run "$OUT/mvn-test.log" test
 MVN_RC=$?
 if [ $MVN_RC -ne 0 ]; then
   note "最近 25 行日志："
@@ -327,7 +355,7 @@ ok "结构探针通过"
 # =============================================================================
 step "打包可执行 jar"
 # =============================================================================
-"$MVN" -B -DskipTests package > "$OUT/mvn-package.log" 2>&1 \
+mvn_run "$OUT/mvn-package.log" -DskipTests package \
   || { tail -20 "$OUT/mvn-package.log" | sed 's/^/         /'; die "mvn package 失败"; }
 JAR="$(ls target/*.jar 2>/dev/null | grep -v original | head -1)"
 [ -n "$JAR" ] || die "未找到 jar"

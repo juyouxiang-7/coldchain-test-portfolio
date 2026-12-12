@@ -279,5 +279,7 @@ jobs:
             03-源代码/ci/out/
             02-UI自动化/report/
             02-UI自动化/img/
-          retention-days: 14
+          # UI 产物含 allure 报告 + 失败截图，是三个 artifact 里体积最大的一份。
+          # 7 天足够覆盖「当周发现问题 → 回看现场」，再长只是占列表、翻日志更难找。
+          retention-days: 7
           if-no-files-found: warn
