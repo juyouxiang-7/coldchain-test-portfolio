@@ -57,10 +57,14 @@ DB_INIT="${DB_INIT:-clone}"
 
 WITH_UI=1
 UI_SCOPE=smoke
+UI_CASE=""
 for a in "$@"; do
   case "$a" in
     --skip-ui) WITH_UI=0 ;;
     --ui-all)  UI_SCOPE=all ;;
+    # 定点复跑：只跑名称匹配的用例（pytest -k），用于「云端只红 1~2 条」时
+    # 手动触发验证修复，不必等 30 分钟全量。例：--ui-case=test_c1_task_filter
+    --ui-case=*) UI_SCOPE=case; UI_CASE="${a#--ui-case=}" ;;
     --fresh)   DB_INIT=fresh ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "未知参数: $a"; exit 2 ;;
@@ -422,6 +426,13 @@ else
     BASE_URL="http://localhost:$PORT/" \
     DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
       "$PY" run.py --headless --report \
+      > "$OUT/ui.log" 2>&1
+  elif [ "$UI_SCOPE" = "case" ]; then
+    # 定点复跑：报告照出（要拿 faildom 和截图），只是范围收窄到 -k 匹配的用例
+    ok "UI 定点复跑：-k ${UI_CASE}"
+    BASE_URL="http://localhost:$PORT/" \
+    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$PY" run.py --headless --report --case "$UI_CASE" \
       > "$OUT/ui.log" 2>&1
   else
     BASE_URL="http://localhost:$PORT/" \

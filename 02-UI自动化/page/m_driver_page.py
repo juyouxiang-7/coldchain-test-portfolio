@@ -8,12 +8,14 @@
 """
 import time
 
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from base.base_page import BasePage
 from config import BASE_URL, EXPLICIT_WAIT
+from tools import Tools
 
 TASK_STATUS = ["待出发", "运输中", "已完成", "已取消"]
 
@@ -77,22 +79,92 @@ class MDriverPage(BasePage):
     def filter(self, status_text):
         locator = {"全部": self.FILTER_ALL, "待出发": self.FILTER_WAIT,
                    "运输中": self.FILTER_DOING, "已完成": self.FILTER_DONE}[status_text]
-        self.click(locator)
         # 校验筛选真的生效：等所有可见卡片的状态标签都属于目标状态。
         # 原来只 sleep(0.4) 就读列表，点击静默无效时会把「全量列表」当成筛选结果
         # （c1 就是这么红的：断言「运输中任务不该出现在待出发列表」失败）。
         if status_text == "全部":
+            self.click(locator)
             time.sleep(0.2)
             return
-        # 2026-12-12 修复：all([]) 恒为 True——Vue 切换筛选时会先清空列表再重渲染，
-        # 这个空窗口里 find_elements 返回 []，等待条件立刻通过，随后 task_nos() 拿到空列表。
-        # 必须显式要求「至少有一张卡片」且「每张卡片都符合目标状态」。同理空态占位也放行。
+
+        # 2026-12-12 第二轮修复：云端 c1 连续 5 轮红，根因不是「等待条件写错」，
+        # 而是**点击本身没送到 Vue**——胎打印证（ui-nightly-22 的 faildom）：
+        #   07:43:55.167 点击元素 待出发（原生 click 未抛异常）
+        #   07:44:05.786 超时截图：四个按钮里「全部」仍是实心，「待出发」仍带 plain
+        #   期间服务端零请求 → 页面没刷新、filter 也没被重置，就是 click 没触发 @click
+        # 本地用「430 视口 + CPU 降速 6 倍」三种条件都复现不出来，elementFromPoint
+        # 命中的也确实是按钮本身，所以不再猜「为什么落空」，改为：**点完必须验证状态真的切了**。
+        # 判据落在按钮 class 上（:class="filter===0 ? '' : 'plain'"）——它直接反映 filter 变量，
+        # 比从列表内容反推可靠，也不会被「全量列表恰好都匹配」骗过。
+        def _applied(d):
+            for text, loc in (("全部", self.FILTER_ALL), ("待出发", self.FILTER_WAIT),
+                              ("运输中", self.FILTER_DOING), ("已完成", self.FILTER_DONE)):
+                cls = d.find_element(*loc).get_attribute("class") or ""
+                is_active = "plain" not in cls
+                if is_active != (text == status_text):
+                    return False
+            return True
+
+        last = None
+        for attempt, how in ((1, "原生 click"), (2, "JS click")):
+            btn = self.waitForElementClickable(locator)
+            if attempt == 1:
+                btn.click()
+            else:
+                # 元素级点击：完全绕过坐标计算和遮挡判断，直接派发到目标节点。
+                # 原生 click 落空且不抛异常的唯一解释就是「事件没打到这个节点」，
+                # 这一招正好绕过那个不确知的原因。
+                self.driver.execute_script("arguments[0].click();", btn)
+            try:
+                WebDriverWait(self.driver, 2).until(_applied)
+                if attempt == 2:
+                    Tools.log(f"筛选「{status_text}」原生点击未生效，改用 JS click 后生效")
+                break
+            except TimeoutException as e:
+                last = e
+                if attempt == 2:
+                    # 两种点法都没让 filter 变量改变：把现场全打进异常信息，
+                    # 随 ui.log 一起上传，下一轮不用再靠截图猜。
+                    raise AssertionError(
+                        f"筛选「{status_text}」点击未生效（原生 click + JS click 均无效果）。"
+                        f"现场：{self._filter_diag(status_text)}") from e
+
+        # 列表内容复核：filter 变量切了，还要确认列表真的按它重渲染了。
+        # 注意 all([]) 恒为 True——Vue 切换筛选会先清空再重渲染，空窗口里
+        # find_elements 返回 [] 会立刻放行，随后 task_nos() 拿到空列表。
+        # 所以显式要求「至少一张卡片且全部符合目标状态」，空态占位同样放行。
         def _filtered(d):
             cards = d.find_elements(*self.TASK_CARDS)
             if not cards:
-                return False
+                return bool(d.find_elements(By.CSS_SELECTOR, ".empty"))
             return all(status_text in (c.text or "") for c in cards)
         self.wait.until(_filtered)
+
+    _DIAG_JS = """
+    const want = arguments[0];
+    const bs = [...document.querySelectorAll("div.card button")];
+    const t = bs.filter(b => b.textContent.trim() === want)[0];
+    const out = {buttons: bs.map(b => b.textContent.trim() + "=" + b.className)};
+    if (t) {
+        const r = t.getBoundingClientRect();
+        out.point = [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+        const e = document.elementFromPoint(out.point[0], out.point[1]);
+        out.hit = e ? e.tagName + "." + e.className : "null";
+        const cs = getComputedStyle(t);
+        out.pointer_events = cs.pointerEvents;
+    }
+    out.viewport = [window.innerWidth, window.innerHeight];
+    out.scroll = [window.scrollX, window.scrollY];
+    out.vue = !!(document.querySelector("#app") && document.querySelector("#app").__vue_app__);
+    return JSON.stringify(out);
+    """
+
+    def _filter_diag(self, status_text):
+        """点击无效时的现场快照：按钮 class、点击坐标命中了谁、视口、Vue 是否挂载"""
+        try:
+            return self.driver.execute_script(self._DIAG_JS, status_text)
+        except Exception as e:
+            return f"（现场采集失败：{type(e).__name__}: {e}）"
 
     def task_nos(self):
         return [c.find_element(By.XPATH, ".//span[contains(@style,'monospace')]").text
@@ -119,17 +191,26 @@ class MDriverPage(BasePage):
         self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", card)
         time.sleep(0.3)
         last_err = None
-        for _ in range(3):
+        # 2026-12-12 第二轮修复：原实现只在**原生 click 抛异常**时才走 JS click。
+        # 云端实测是「原生 click 不抛异常但也没生效」，于是三次重试全是原生 click，
+        # JS 兜底一次都没跑过 → c3~c9 七条全红。改成两种点法交替。
+        for attempt in range(3):
             try:
-                card.click()
-            except Exception:
+                if attempt % 2 == 0:
+                    card.click()
+                else:
+                    self.driver.execute_script("arguments[0].click();", card)
+            except Exception as e:
+                last_err = e
                 try:
                     self.driver.execute_script("arguments[0].click();", card)
-                except Exception as e:
-                    last_err = e
+                except Exception as e2:
+                    last_err = e2
             try:
                 WebDriverWait(self.driver, 4).until(
                     EC.visibility_of_element_located(self.DETAIL_SHEET))
+                if attempt > 0:
+                    Tools.log(f"任务 {task_no} 详情弹层第 {attempt + 1} 次尝试才打开")
                 return
             except Exception as e:
                 last_err = e

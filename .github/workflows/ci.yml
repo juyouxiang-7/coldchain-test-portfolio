@@ -14,6 +14,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      # 定点复跑：只红 1~2 条时手动触发，5 分钟内拿结果，不用等 30 分钟全量。
+      # 留空 = 全量 118 条（与夜间定时同一条路径）。
+      ui_case:
+        description: "只跑匹配的 UI 用例（pytest -k，留空=全量）"
+        required: false
+        default: ""
   schedule:
     # 每天 UTC 18:00 = 北京时间次日 02:00
     - cron: '0 18 * * *'
@@ -251,7 +258,14 @@ jobs:
       - name: 全量 UI（从零建库 → 起服务 → 118 条）
         run: |
           cd "03-源代码"
-          bash ci/pipeline.sh --fresh --ui-all
+          if [ -n "${UI_CASE}" ]; then
+            echo "[定点复跑] -k ${UI_CASE}"
+            bash ci/pipeline.sh --fresh --ui-case="${UI_CASE}"
+          else
+            bash ci/pipeline.sh --fresh --ui-all
+          fi
+        env:
+          UI_CASE: ${{ inputs.ui_case }}
 
       - name: 上传报告
         if: always()
