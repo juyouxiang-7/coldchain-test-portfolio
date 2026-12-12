@@ -1,3 +1,5 @@
+import time
+
 from selenium.common import InvalidSessionIdException, NoSuchElementException, TimeoutException
 from selenium.webdriver import ActionChains, Keys
 from selenium.webdriver.support import expected_conditions as EC
@@ -91,6 +93,104 @@ class BasePage:
         ele = self.waitForElementClickable(locator)
         ele.click()
         Tools.log(f"点击元素 {locator}")
+
+    # ========== 点击必须验证生效（H5 静默失点专用） ==========
+    @staticmethod
+    def any_of(*conditions):
+        """把多个 EC 条件组合成「任一满足」。
+
+        典型用法：「点完上报，正常温度直接出 toast，越界温度先出预提醒」——
+        两种结果都算点生效，不该写死其中一种。
+        """
+        def _matched(driver):
+            for cond in conditions:
+                try:
+                    if cond(driver):
+                        return True
+                except Exception:
+                    continue
+            return False
+        return _matched
+
+    def click_until(self, target, expect, desc="", attempts=2, probe_timeout=2, scroll=True):
+        """点击并验证「点击真的生效」：不生效就换 JS click，仍不生效立刻抛现场。
+
+        为什么需要它（2026-12-12 云端 ui-nightly-31 定论）：
+          H5 页面里 ele.click() 会**不抛异常但也没生效**——事件没有送到节点上，
+          Vue 的 @click 不触发。原实现把 JS click 兜底写在 except 分支里，而
+          except 永远不执行，于是白白空等 10 秒；报错点落在下游「等弹层/等 toast」
+          那一步，读起来像「弹层没出来」，真相是「上游那一下根本没点上」。
+          这里把「点」和「验证生效」绑成一步，兜底不再依赖异常。
+
+        :param target: 定位器元组（推荐，重试时会重新查找），或已有 WebElement
+        :param expect: 期望条件，任何 callable(driver)——EC.xxx(locator) 直接用
+        :param desc: 动作名，只用于日志与报错文案
+        :param attempts: 最多点几次（第 1 次原生 click，第 2 次 JS click）
+        :param probe_timeout: 每次点击后验证期望的窗口（秒）
+        :param scroll: 点击前先滚动到视野中央（底部抽屉按钮会被视口裁剪）
+        """
+        locator = target if isinstance(target, (tuple, list)) else None
+        last = None
+        for attempt in range(1, attempts + 1):
+            ele = self.findElement(locator) if locator else target
+            if scroll:
+                try:
+                    self.driver.execute_script(
+                        "arguments[0].scrollIntoView({block:'center'});", ele)
+                    time.sleep(0.2)
+                except Exception:
+                    pass
+            try:
+                if attempt == 1:
+                    ele.click()
+                else:
+                    # 元素级点击：绕过坐标命中与遮挡判断，直接把事件派发到节点。
+                    self.driver.execute_script("arguments[0].click();", ele)
+            except Exception as e:
+                last = e
+                Tools.log(f"点击「{desc}」第 {attempt} 次抛异常：{type(e).__name__}: {e}")
+                continue
+            try:
+                WebDriverWait(self.driver, probe_timeout).until(expect)
+            except TimeoutException as e:
+                last = e
+                Tools.log(f"点击「{desc}」第 {attempt} 次已发出，但期望 {probe_timeout}s 内未出现")
+                continue
+            if attempt > 1:
+                Tools.log(f"点击「{desc}」原生 click 未生效，改用 JS click 后生效")
+            Tools.log(f"点击「{desc}」生效")
+            return ele
+        raise AssertionError(
+            f"点击「{desc}」{attempts} 次均未生效（原生 click + JS click 都试过）。"
+            f"现场：{self._click_diag()}") from last
+
+    _CLICK_DIAG_JS = """
+    const vis = el => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+    };
+    const out = {url: location.href};
+    out.vue_mounted = !!(document.querySelector('#app') && document.querySelector('#app').__vue_app__);
+    out.visible_buttons = [...document.querySelectorAll('button')].filter(vis)
+        .map(b => (b.textContent || '').replace(/\\s+/g, '').slice(0, 16)).slice(0, 20);
+    out.toasts = [...document.querySelectorAll('.toast')].map(t => (t.textContent || '').trim());
+    out.confirm_dialog = {ok: !!document.querySelector('#ca-ok'),
+                          no: !!document.querySelector('#ca-no')};
+    out.cards = document.querySelectorAll('div.card').length;
+    out.empty_placeholder = !!document.querySelector('.empty');
+    out.viewport = [window.innerWidth, window.innerHeight];
+    const mid = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    out.center_hit = mid ? mid.tagName + '.' + mid.className : 'null';
+    return JSON.stringify(out);
+    """
+
+    def _click_diag(self):
+        """点击无效时的现场快照：可见按钮清单 / toast / 确认弹层 / 卡片数 / 视口"""
+        try:
+            return self.driver.execute_script(self._CLICK_DIAG_JS)
+        except Exception as e:
+            return f"（现场采集失败：{type(e).__name__}: {e}）"
 
     def input(self, locator, value):
         """

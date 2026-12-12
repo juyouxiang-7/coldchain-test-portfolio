@@ -237,25 +237,30 @@ class MDriverPage(BasePage):
     def close_detail(self):
         self.click(self.DETAIL_CLOSE)
 
-    def _click_in_sheet(self, locator):
-        """底部抽屉内按钮：滚动进视野 + JS 点击兜底"""
-        el = self.findElement(locator)
-        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
-        try:
-            el.click()
-        except Exception:
-            self.driver.execute_script("arguments[0].click();", el)
-
     def depart(self):
-        """确认出发：页面内确认弹层 → #ca-ok"""
-        self._click_in_sheet(self.DEPART_BTN)
-        self.click(self.CONFIRM_OK)
-        time.sleep(0.8)  # toast + 弹层关闭 + 列表刷新
+        """确认出发：点「确认出发」→ 等页面内确认弹层(#ca-ok) → 点确定 → 等 toast
+
+        2026-12-12 第三轮修复（云端 ui-nightly-31 定论）：原来用 _click_in_sheet
+        + self.click(CONFIRM_OK) + sleep(0.8)，而 _click_in_sheet 的 JS 兜底写在
+        except 里——原生 click 不生效也不抛异常，兜底永不触发，随后等 #ca-ok
+        空等 10s 超时（c3/c4 即此，faildom 里 #ca-ok 只出现在 <script> 字符串中，
+        证明 confirmAction() 从未被调用）。改为点击必须验证生效。
+        """
+        self.click_until(self.DEPART_BTN,
+                         EC.visibility_of_element_located(self.CONFIRM_OK), "确认出发")
+        self.click_until(self.CONFIRM_OK,
+                         self.any_of(EC.visibility_of_element_located(self.TOAST),
+                                     EC.invisibility_of_element_located(self.CONFIRM_OK)),
+                         "出发确认弹层-确定")
 
     def arrive(self):
-        self._click_in_sheet(self.ARRIVE_BTN)
-        self.click(self.CONFIRM_OK)
-        time.sleep(0.8)
+        """确认到达：同 depart，点完必须等到确认弹层真出现"""
+        self.click_until(self.ARRIVE_BTN,
+                         EC.visibility_of_element_located(self.CONFIRM_OK), "确认到达")
+        self.click_until(self.CONFIRM_OK,
+                         self.any_of(EC.visibility_of_element_located(self.TOAST),
+                                     EC.invisibility_of_element_located(self.CONFIRM_OK)),
+                         "到达确认弹层-确定")
 
     # ===== 温控上报 =====
     def report_temp(self, temp, humidity=None, station_text=None, confirm_oor=False):
@@ -270,9 +275,15 @@ class MDriverPage(BasePage):
             opt = sel.find_element(By.XPATH,
                 ".//option[contains(normalize-space(.),'%s')]" % station_text)
             self.click(opt)
-        self._click_in_sheet(self.REPORT_BTN)
+        # 点「上报温度」后：正常温度直接出 toast；越界温度先出「该温度越界」预提醒
+        # + 确认弹层。两种结果都算这一下点生效，所以用 any_of。
+        self.click_until(self.REPORT_BTN,
+                         self.any_of(EC.visibility_of_element_located(self.TOAST),
+                                     EC.visibility_of_element_located(self.OUT_WARN)),
+                         "上报温度")
         if confirm_oor and self.isElementExist(self.OUT_WARN):
-            self.click(self.CONFIRM_OK)
+            self.click_until(self.CONFIRM_OK,
+                             EC.visibility_of_element_located(self.TOAST), "越界确认-坚持提交")
         self.waitForElementVisible(self.TOAST)
         return self.get_toast()
 
@@ -291,6 +302,8 @@ class MDriverPage(BasePage):
             return None
 
     def open_messages(self):
-        self.click(self.MSG_BELL)
-        self.waitForElementVisible(self.MSG_PANEL)
+        # 铃铛是纯 H5 span，原生 click 同样会静默失点（ui-nightly-31 c8 现场：
+        # toast 计数 0、无消息面板）。点完必须验到面板出现。
+        self.click_until(self.MSG_BELL,
+                         EC.visibility_of_element_located(self.MSG_PANEL), "打开消息中心")
         time.sleep(0.4)
