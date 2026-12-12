@@ -258,13 +258,17 @@ class MDriverPage(BasePage):
             self.click(opt)
         # 提交前再确认一次：抽屉若被重渲染会把输入框清空（值已就位则立即返回，无额外开销）
         self.input_verified(self.TEMP_INPUT, temp, "当前温度(提交前)")
-        # 点「上报温度」后：正常温度直接出 toast；越界温度先出「该温度越界」预提醒
-        # + 确认弹层。两种结果都算这一下点生效，所以用 any_of。
+        # 点「上报温度」后只有两种「这一下真的点上了」的证据：
+        #   正常温度 → 直接出 toast；越界温度 → 弹页面内确认弹层(#ca-ok)
+        # 注意不能用「该温度越界」预提醒（OUT_WARN）当判据：它是 v-if="tempOutOfRange"
+        # 的实时预览，输入 99 之后、点上报之前就已经可见（2026-12-12 探针实测为 True），
+        # 点击静默失败时会被误判成生效 → c6 后续等 #ca-ok 空等 10s 超时。
         self.click_until(self.REPORT_BTN,
                          self.any_of(EC.visibility_of_element_located(self.TOAST),
-                                     EC.visibility_of_element_located(self.OUT_WARN)),
+                                     EC.visibility_of_element_located(self.CONFIRM_OK)),
                          "上报温度")
-        if confirm_oor and self.isElementExist(self.OUT_WARN):
+        if confirm_oor:
+            # 越界必须走二次确认：点「确定（坚持提交）」后应出 toast
             self.click_until(self.CONFIRM_OK,
                              EC.visibility_of_element_located(self.TOAST), "越界确认-坚持提交")
         self.waitForElementVisible(self.TOAST)

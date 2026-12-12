@@ -132,7 +132,19 @@ class BasePage:
         locator = target if isinstance(target, (tuple, list)) else None
         last = None
         for attempt in range(1, attempts + 1):
-            ele = self.findElement(locator) if locator else target
+            try:
+                ele = self.findElement(locator) if locator else target
+            except Exception as e:
+                raise AssertionError(
+                    f"点击「{desc}」前找不到目标元素 {locator}。现场：{self._click_diag()}") from e
+            # 守卫：期望条件若在点击前就成立，这次点击是否生效就无法判定（2026-12-12 c6 踩过：
+            # 用「该温度越界」预提醒当判据，输入 99 后它已可见，点击静默失败也会被当成成功）。
+            try:
+                if expect(self.driver):
+                    Tools.log(f"⚠️ 点击「{desc}」的期望条件在点击前已满足，无法据此判定点击是否生效，"
+                              f"请改用「点击后才可能出现」的条件")
+            except Exception:
+                pass
             if scroll:
                 try:
                     self.driver.execute_script(
