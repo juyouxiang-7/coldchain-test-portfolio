@@ -195,44 +195,23 @@ class MDriverPage(BasePage):
 
     # ===== 详情弹层 =====
     def open_task(self, task_no):
-        """点开任务详情弹层。卡片可能被固定底栏遮挡（430px 视口）→ JS 点击兜底。
+        """点开任务详情弹层，并确认弹层真的出现。
 
-        点击后必须**确认弹层真的出现**再返回：前端 openDetail() 是异步接口，
-        点击若落在 Vue handler 绑定之前（或请求未回），弹层不会出现，
-        原实现只 sleep(0.5) 就往下走，导致 c3~c9 全部卡在等弹层 10 秒超时。
-        这里最多重试 3 次，每次用短超时探测，最后一次抛原始异常。
+        2026-12-12 第四轮修复（云端 c5/c6/c9 全报「请输入温度」的根因）：
+        老实现是「点一次 → 等 4s → 没看到弹层就再点一次」，共 3 次。云端接口慢时
+        第一次点击的请求还在路上，第二次点击又发了一次 openDetail()——而
+        driver.html:191-199 的 openDetail 每次都会把 tempForm.currentTemp 重置为
+        null。于是「先到的那次响应」让弹层出现、测试开始填温度，「后到的那次响应」
+        又把温度清空，点上报时前端读到 null → toast「请输入温度」（driver.html:231）。
+        症状看着像产品 bug，实际是测试自己点了两次。
+        → 改用 click_until：一次点击 + 最长 10s 验证，不生效才换 JS click，
+          从根上消除「一次点击发两个详情请求」。
         """
-        card = self.findElement((By.XPATH,
-            "//div[@class='card'][.//span[contains(@style,'monospace') and normalize-space(.)='%s']]"
-            % task_no))
-        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", card)
-        time.sleep(0.3)
-        last_err = None
-        # 2026-12-12 第二轮修复：原实现只在**原生 click 抛异常**时才走 JS click。
-        # 云端实测是「原生 click 不抛异常但也没生效」，于是三次重试全是原生 click，
-        # JS 兜底一次都没跑过 → c3~c9 七条全红。改成两种点法交替。
-        for attempt in range(3):
-            try:
-                if attempt % 2 == 0:
-                    card.click()
-                else:
-                    self.driver.execute_script("arguments[0].click();", card)
-            except Exception as e:
-                last_err = e
-                try:
-                    self.driver.execute_script("arguments[0].click();", card)
-                except Exception as e2:
-                    last_err = e2
-            try:
-                WebDriverWait(self.driver, 4).until(
-                    EC.visibility_of_element_located(self.DETAIL_SHEET))
-                if attempt > 0:
-                    Tools.log(f"任务 {task_no} 详情弹层第 {attempt + 1} 次尝试才打开")
-                return
-            except Exception as e:
-                last_err = e
-                time.sleep(0.3)
-        raise last_err
+        card = (By.XPATH,
+                "//div[@class='card'][.//span[contains(@style,'monospace')"
+                " and normalize-space(.)='%s']]" % task_no)
+        self.click_until(card, EC.visibility_of_element_located(self.DETAIL_SHEET),
+                         f"打开任务 {task_no} 详情", probe_timeout=10)
 
     def close_detail(self):
         self.click(self.DETAIL_CLOSE)
@@ -267,14 +246,18 @@ class MDriverPage(BasePage):
         """填写并提交温控上报。
         confirm_oor=True：温度越界时在页面内确认弹层点「确认」
         返回 toast 文本（上报后弹层不关闭，toast 可读）"""
-        self.input(self.TEMP_INPUT, temp)
+        # 输入必须校验真值：云端曾出现 send_keys 不抛异常但值没进 DOM，
+        # 导致点上报后前端读到 null → toast「请输入温度」（c5/c6/c9）。
+        self.input_verified(self.TEMP_INPUT, temp, "当前温度")
         if humidity is not None:
-            self.input(self.HUMIDITY_INPUT, humidity)
+            self.input_verified(self.HUMIDITY_INPUT, humidity, "当前湿度")
         if station_text:
             sel = self.findElement(self.STATION_SELECT)
             opt = sel.find_element(By.XPATH,
                 ".//option[contains(normalize-space(.),'%s')]" % station_text)
             self.click(opt)
+        # 提交前再确认一次：抽屉若被重渲染会把输入框清空（值已就位则立即返回，无额外开销）
+        self.input_verified(self.TEMP_INPUT, temp, "当前温度(提交前)")
         # 点「上报温度」后：正常温度直接出 toast；越界温度先出「该温度越界」预提醒
         # + 确认弹层。两种结果都算这一下点生效，所以用 any_of。
         self.click_until(self.REPORT_BTN,
@@ -285,7 +268,10 @@ class MDriverPage(BasePage):
             self.click_until(self.CONFIRM_OK,
                              EC.visibility_of_element_located(self.TOAST), "越界确认-坚持提交")
         self.waitForElementVisible(self.TOAST)
-        return self.get_toast()
+        toast = self.get_toast()
+        # 关键诊断：toast 与输入框真值同时落日志，下次失败能一眼分清是「键没落」还是「前端没同步」
+        Tools.log(f"上报结果 toast={toast!r}；温度框 value={self.findElement(self.TEMP_INPUT).get_attribute('value')!r}")
+        return toast
 
     def get_toast(self):
         return self.findElement(self.TOAST).text

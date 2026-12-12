@@ -197,6 +197,7 @@ class BasePage:
         输入通用方法：
         - 优先 clear + send_keys
         - 若 clear 报错（如 readonly、number 等），退回到 Ctrl+A 全选后输入
+        注意：不校验值是否真的进了 DOM。H5 表单请用 input_verified()。
         """
         ele = self.findElement(locator)
         try:
@@ -205,6 +206,51 @@ class BasePage:
             ele.send_keys(Keys.CONTROL, "a")
         ele.send_keys(str(value))
         Tools.log(f"输入内容：{value}")
+
+    def input_verified(self, locator, value, desc="", attempts=3, settle=0.25):
+        """输入并校验「值真的进了输入框」——H5 静默失键专用。
+
+        为什么需要（2026-12-12 云端 ui-nightly c5/c6/c9）：send_keys 不抛异常，
+        值却没落到 DOM 上，点提交时前端读到 null → toast「请输入温度」，
+        报错信息看起来像产品 bug，实际是测试输入没生效。
+        校验读的是 input.value（DOM 真值）而不是框架状态，能区分两种情况：
+          - value 为空 → 键根本没落进节点（本方法会重试 + JS 兜底）
+          - value 正确但提示仍报错 → 前端 v-model 未同步，属于产品缺陷，应暴露
+        另：调用前若值已就位则直接返回，可安全地当作「提交前再确认一次」使用。
+        """
+        value = str(value)
+        ele = self.findElement(locator)
+        if (ele.get_attribute("value") or "") == value:
+            Tools.log(f"输入「{desc}」已就位：{value}（跳过重复输入）")
+            return ele
+        for attempt in range(1, attempts + 1):
+            ele = self.findElement(locator)
+            try:
+                ele.clear()
+            except Exception:
+                ele.send_keys(Keys.CONTROL, "a")
+            ele.send_keys(value)
+            time.sleep(settle)
+            actual = ele.get_attribute("value") or ""
+            if actual == value:
+                Tools.log(f"输入「{desc}」= {value}（第 {attempt} 次校验通过）")
+                return ele
+            Tools.log(f"输入「{desc}」未落地：期望 {value!r}，实际 {actual!r}（第 {attempt} 次）")
+            time.sleep(0.2)
+        # 最后一招：JS 赋值 + 派发 input/change，让 Vue 的 v-model 收到变更
+        ele = self.findElement(locator)
+        self.driver.execute_script(
+            "arguments[0].value = arguments[1];"
+            "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));"
+            "arguments[0].dispatchEvent(new Event('change', {bubbles: true}));", ele, value)
+        time.sleep(settle)
+        actual = ele.get_attribute("value") or ""
+        if actual == value:
+            Tools.log(f"输入「{desc}」原生键入无效，JS 赋值 + input 事件后生效")
+            return ele
+        raise AssertionError(
+            f"输入「{desc}」失败：期望 {value!r}，实际 {actual!r}"
+            f"（原生键入 {attempts} 次 + JS 赋值都试过）。现场：{self._click_diag()}")
 
     # ========== 页面操作 ==========
     def scroll_page(self, direction="down", distance=500):
