@@ -98,6 +98,32 @@ stop_app(){
 }
 trap stop_app EXIT
 
+# ---- 参数规范化：--ui-case 是给人手填的，必须容错 + 立刻报错 -----------------
+# 2026-12-12 实战：workflow_dispatch 表单的字段名就叫 ui_case，很容易照抄成
+# 「ui_case: test_c1_task_filter」，整串进了 pytest -k，报
+#   wrong expression passed to '-k': at column 8: unexpected character ':'
+# 结果是 0 条用例执行、整轮 CI 白跑，日志却只写「UI 执行失败」。
+# 原则：能确定意图就直接纠正（去 key 前缀、去首尾空白）；纠不了就 fail fast
+# 并打印正确示例，绝不让非法值走到 pytest 才暴露。
+if [ "$UI_SCOPE" = "case" ]; then
+  UI_CASE_RAW="$UI_CASE"
+  UI_CASE="${UI_CASE#ui_case:}"; UI_CASE="${UI_CASE#ui_case=}"
+  UI_CASE="$(printf '%s' "$UI_CASE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+  if [ -z "$UI_CASE" ]; then
+    die "--ui-case 为空。只填用例名，例：--ui-case=test_c1_task_filter"
+  fi
+  # -k 表达式合法字符：用例名（字母数字下划线点）、空格、括号
+  UI_CASE_BAD="$(printf '%s' "$UI_CASE" | tr -d 'A-Za-z0-9_. ()')"
+  if [ -n "$UI_CASE_BAD" ]; then
+    die "--ui-case 非法：收到 '${UI_CASE_RAW}'，其中 '${UI_CASE_BAD}' 不是 -k 允许的字符。
+           只填用例名，例：test_c1_task_filter 或 'test_c1_task_filter or test_c3_depart'"
+  fi
+  if [ "$UI_CASE" != "$UI_CASE_RAW" ]; then
+    warn "已自动纠正 --ui-case：'${UI_CASE_RAW}' → '${UI_CASE}'"
+  fi
+  ok "UI 定点复跑范围：-k ${UI_CASE}"
+fi
+
 # =============================================================================
 step "环境自检"
 # =============================================================================
@@ -429,7 +455,6 @@ else
       > "$OUT/ui.log" 2>&1
   elif [ "$UI_SCOPE" = "case" ]; then
     # 定点复跑：报告照出（要拿 faildom 和截图），只是范围收窄到 -k 匹配的用例
-    ok "UI 定点复跑：-k ${UI_CASE}"
     BASE_URL="http://localhost:$PORT/" \
     DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
       "$PY" run.py --headless --report --case "$UI_CASE" \
@@ -443,6 +468,14 @@ else
   fi
   UI_RC=$?
   UI_LINE=$(grep -E "passed|failed" "$OUT/ui.log" | tail -1)
+  # 0 条用例 = 什么都没验证，必须当失败处理。
+  # pytest 对「-k 匹配不到用例」返回 5、对表达式语法错误返回 4，都会被下面的
+  # RC 判断拦下，但原文（"no tests ran in 0.04s" / "wrong expression"）很容易
+  # 被误读成「用例本身挂了」。这里单独给人话，并把日志尾巴打出来。
+  if grep -qE "no tests ran|collected 0 items" "$OUT/ui.log"; then
+    tail -10 "$OUT/ui.log" | sed 's/^/         /'
+    die "UI 没有执行任何用例（--case '${UI_CASE:-全量}' 未匹配到用例）：检查用例名拼写或 -k 表达式"
+  fi
   if [ $UI_RC -ne 0 ]; then
     tail -25 "$OUT/ui.log" | sed 's/^/         /'
     die "UI 执行失败：${UI_LINE:-见日志}"

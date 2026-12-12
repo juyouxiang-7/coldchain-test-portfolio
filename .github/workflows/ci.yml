@@ -18,7 +18,7 @@ on:
       # 定点复跑：只红 1~2 条时手动触发，5 分钟内拿结果，不用等 30 分钟全量。
       # 留空 = 全量 118 条（与夜间定时同一条路径）。
       ui_case:
-        description: "只跑匹配的 UI 用例（pytest -k，留空=全量）"
+        description: "只填用例名，例：test_c1_task_filter（不要写 ui_case= ；多个用 a or b ；留空=全量118条）"
         required: false
         default: ""
   schedule:
@@ -255,13 +255,16 @@ jobs:
           sudo ln -sf /opt/allure-2.29.0/bin/allure /usr/local/bin/allure
           allure --version
 
-      - name: 全量 UI（从零建库 → 起服务 → 118 条）
+      - name: UI 回归（从零建库 → 起服务 → pytest）
         run: |
           cd "03-源代码"
           if [ -n "${UI_CASE}" ]; then
-            echo "[定点复跑] -k ${UI_CASE}"
+            # 原样打印收到的值：手填参数出错时，日志第一屏就能看出问题，
+            # 不用等 pytest 报 "wrong expression passed to '-k'"。
+            echo "[定点复跑] 收到 ui_case = '${UI_CASE}'"
             bash ci/pipeline.sh --fresh --ui-case="${UI_CASE}"
           else
+            echo "[全量] ui_case 为空，跑 118 条"
             bash ci/pipeline.sh --fresh --ui-all
           fi
         env:
