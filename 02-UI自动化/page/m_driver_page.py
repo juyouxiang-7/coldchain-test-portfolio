@@ -82,10 +82,14 @@ class MDriverPage(BasePage):
         # 校验筛选真的生效：等所有可见卡片的状态标签都属于目标状态。
         # 原来只 sleep(0.4) 就读列表，点击静默无效时会把「全量列表」当成筛选结果
         # （c1 就是这么红的：断言「运输中任务不该出现在待出发列表」失败）。
-        if status_text == "全部":
-            self.click(locator)
-            time.sleep(0.2)
-            return
+        # 2026-12-12 第三轮定位：「全部」原本在这里直接 click + sleep(0.2) 就返回，
+        # 完全绕过了下面新加的「按钮态校验 + JS click 兜底」，成了唯一没被修到的分支。
+        # 云端 c1 就死在这一步（ui-nightly-27 的 faildom 快照为证）：
+        #   tab class = 全部/待出发/运输中 全带 plain，只有「已完成」是实心
+        #   → filter 变量还停在 2，「全部」的点击根本没落地
+        #   紧接着 task_nos() 读的是「已完成」视图的残留列表 → 断言失败
+        # 前 5 个断言（待出发/运输中/已完成 三段筛选）全部通过，只有这最后一步挂。
+        # 所以删掉这个早退分支，让「全部」走与其它三态完全相同的点击逻辑。
 
         # 2026-12-12 第二轮修复：云端 c1 连续 5 轮红，根因不是「等待条件写错」，
         # 而是**点击本身没送到 Vue**——胎打印证（ui-nightly-22 的 faildom）：
@@ -133,6 +137,19 @@ class MDriverPage(BasePage):
         # 注意 all([]) 恒为 True——Vue 切换筛选会先清空再重渲染，空窗口里
         # find_elements 返回 [] 会立刻放行，随后 task_nos() 拿到空列表。
         # 所以显式要求「至少一张卡片且全部符合目标状态」，空态占位同样放行。
+        if status_text == "全部":
+            # 「全部」不筛掉任何卡片，无法用状态文案当判据；但切回来时列表仍会
+            # 重建，读得太早会拿到上一个筛选的残留列表。上面的 _applied 只保证
+            # 按钮态切了，这里再等「卡片数连续两次采样一致」，即渲染已稳定。
+            def _stable(d):
+                n = len(d.find_elements(*self.TASK_CARDS))
+                if n == 0:
+                    return bool(d.find_elements(By.CSS_SELECTOR, ".empty"))
+                time.sleep(0.15)
+                return len(d.find_elements(*self.TASK_CARDS)) == n
+            self.wait.until(_stable)
+            return
+
         def _filtered(d):
             cards = d.find_elements(*self.TASK_CARDS)
             if not cards:
