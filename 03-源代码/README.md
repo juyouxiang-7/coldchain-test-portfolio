@@ -1,6 +1,6 @@
 # 冷链跨境物流管理系统
 
-面向跨境生鲜贸易（泰国 / 越南 → 中国）的冷链物流管理平台，覆盖 **顾客下单 → 采购入库 → 调度运输 → 全程温控 → 口岸通关 → 签收溯源** 的完整业务闭环。
+面向跨境生鲜贸易（泰国 / 越南 → 中国）的冷链物流管理平台，覆盖 **顾客下单 → 采购入库 → 调度运输 → 全程温控 → 口岸通关 → 签收溯源** 的业务闭环。
 
 双端双轨：**B 端后台**做基础数据与调度管理（RBAC 权限），**C 端 H5** 给顾客 / 司机 / 供应商 / 通关员四个角色做移动作业视图（按数据归属隔离，非角色表授权）。
 
@@ -34,7 +34,7 @@
 
 | 层 | 选型 |
 |---|---|
-| 运行时 | JDK 8 · Spring Boot 2.6.13 |
+| 运行时 | JDK 8 · Spring Boot 2.7.18 |
 | 持久层 | MyBatis 2.2.2（XML mapper）· MySQL 8 |
 | 认证加密 | spring-security-crypto（BCrypt） |
 | 前端 | 原生 HTML/CSS/JS，无构建步骤，静态资源由 Boot 直接托管 |
@@ -45,7 +45,7 @@
 
 ```
 ├─ src/main/java/com/example/coldchain/
-│  ├─ controller/    30 个控制器（B 端业务 + /c/ 遗留通道 + /m/ H5）
+│  ├─ controller/    31 个控制器（B 端业务 + /c/ 遗留通道 + /m/ H5）
 │  ├─ service/       业务实现
 │  ├─ mapper/        MyBatis 接口
 │  ├─ interceptor/   登录 / 权限 / 角色三类拦截器
@@ -57,7 +57,7 @@
 │  ├─ static/        33 个页面（B 端 19 + H5 12 + 注册/导入）
 │  ├─ mapper/        MyBatis XML
 │  └─ application.properties
-├─ src/test/java/    13 个测试类（契约 / 白盒 / 工具）
+├─ src/test/java/    14 个测试类（契约 / 白盒 / 工具）
 ├─ db/               建表 → 迁移 → 基线数据，见 db/README.md
 └─ docs/             PRD 与原型参考图，见 docs/README.md
 ```
@@ -106,7 +106,4 @@ mvn test
 
 覆盖接口契约（`integration/ApiContractTest`）与关键白盒规则（温控阈值、湿度标准、报关单 / 异常单状态机、审计脱敏、Excel 导入、订单补偿等），JaCoCo 报告输出在 `target/site/jacoco/index.html`。
 
-## 说明
-
-- 本项目为教学 / 演示级实现，数据均为伪造（电话 `138000xxxxx` 类），不含真实业务信息
-- 仓库不含 `.git` 历史以外的外部依赖，图片与文档均在库内，克隆即可读
+本系统为教学 / 演示级实现，数据均为伪造（电话 `138000xxxxx` 类），不含真实业务信息。
