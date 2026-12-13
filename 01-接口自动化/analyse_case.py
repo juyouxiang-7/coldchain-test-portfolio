@@ -47,8 +47,11 @@ def _mask(obj):
 def analyse_case(case):
     case = eval(Template(str(case)).render(g_variable))
 
-    method = case["method"]
-    url = BASE_URL + case["path"]
+    # method / path 必须规范化：Excel 手填容易带前后空格与大小写混写。
+    # 2026-12-13 批F 实测：method=' PUT' 会让 urllib3 在 putrequest 阶段抛
+    # `Method cannot contain non-token characters ' PUT'`，栈很深、报错不指向表格。
+    method = str(case["method"]).strip().upper()
+    url = BASE_URL + str(case["path"]).strip()
 
     headers_str = case.get("headers")
     headers = eval(headers_str) if headers_str else None

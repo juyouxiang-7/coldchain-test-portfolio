@@ -36,6 +36,24 @@ def send_jdbc_query(sql):
         conn.close()
 
 
+def send_jdbc_query_all(sql):
+    """多行查询：返回 [(v1,), (v2,), ...]，供「数组 ↔ DB 多行」逐项比对使用。
+
+    与 send_jdbc_query 的差别只在 fetchone / fetchall，旧函数行为完全不变。
+    为什么需要它：原框架只能取 DB 第一行，所以「接口返回 30 天数组、DB 有 30 行」
+    这种口径题根本没法验——只能各验一头，中间是否对齐没人管。
+    """
+    conn = _connect()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(sql)
+            rows = cursor.fetchall()
+            log.info(f"查询SQL(多行): {sql} -> {len(rows)} 行")
+            return rows
+    finally:
+        conn.close()
+
+
 def send_jdbc_execute(sqls):
     if isinstance(sqls, str):
         sqls = [sqls]
