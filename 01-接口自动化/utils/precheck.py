@@ -22,6 +22,7 @@
     cd 01-接口自动化
     WORKSHEET=批F_温控回归 D:/python/python.exe utils/precheck.py
     WORKSHEET=批F_温控回归 D:/python/python.exe utils/precheck.py --all   # 连留位不执行的行也查
+    WORKSHEET=ALL        D:/python/python.exe utils/precheck.py           # 全量 6 个 Sheet 依次查
 
 只读：不修改任何文件、不连数据库、不发请求。
 退出码：0 = 无阻断项；1 = 有阻断项（WARN 不影响退出码，方便先看后改）
@@ -302,34 +303,22 @@ def _check_row(keys, values, rep, row_no):
                     f"为空且预期是 {exp or '(空)'} → 需要登录态的接口会 401，检查是否漏填角色")
 
 
-def main():
-    sheet_name = os.getenv("WORKSHEET", "")
-    if not sheet_name:
-        print("请指定 Sheet：WORKSHEET=批F_温控回归 python utils/precheck.py")
-        return 2
-
-    show_all = "--all" in sys.argv
-    wb = load_workbook(WORKBOOK, data_only=True)
-    if sheet_name not in wb.sheetnames:
-        print(f"[FATAL] 没有 Sheet {sheet_name!r}，现有：{wb.sheetnames}")
-        wb.close()
-        return 1
-
+def _run_sheet(wb, sheet_name, show_all):
+    """检查单个 Sheet，返回 (阻断数, 提示数)。ALL 模式按 Sheet 循环调用。"""
     ws = wb[sheet_name]
     keys = [c.value for c in ws[2]]
     keys = [k.strip() if isinstance(k, str) else k for k in keys]
 
     missing = [k for k in KEYS if k not in keys and k not in OPTIONAL_KEYS]
     if missing:
-        print(f"[FATAL] 表头（第2行）缺 key：{missing}")
+        print(f"[FATAL] {sheet_name} 表头（第2行）缺 key：{missing}")
         print(f"        现有表头：{keys}")
-        wb.close()
-        return 1
+        return 1, 0
     # pre_sql 不是所有 Sheet 都有（批A/D/E 是 21 列）。缺了不阻断，但要说清后果：
     # 没有 pre_sql 的用例无法把被测记录复位，重复跑会受前序数据影响 —— 这正是
     # 「连跑两次都绿」做不到的原因。
     if "pre_sql" not in keys:
-        print(f"[WARN] 本 Sheet 没有 pre_sql 列（{len(keys)} 列）→ 用例不能自复位，"
+        print(f"[WARN] {sheet_name} 没有 pre_sql 列（{len(keys)} 列）→ 用例不能自复位，"
               f"只绿一次不代表可重复跑")
 
     rows = list(ws.iter_rows(min_row=3, values_only=True))
@@ -349,8 +338,6 @@ def main():
         if len(where) > 1:
             rep.add(where[0], "id", "ERROR", f"编号重复 {cid!r}，出现在行 {where}")
 
-    wb.close()
-
     # ---------- 输出 ----------
     print("=" * 78)
     print(f"预检：{sheet_name}   执行行 {len(exec_rows)} / 数据行 {len(rows)}"
@@ -358,7 +345,7 @@ def main():
     print("=" * 78)
     if not rep.items:
         print("无问题。可以跑 pytest。")
-        return 0
+        return 0, 0
 
     col_of = {k: i + 1 for i, k in enumerate(keys)}
     for row_no, key, level, msg in sorted(rep.items, key=lambda x: (x[0], x[2] != "ERROR")):
@@ -370,6 +357,43 @@ def main():
     print("-" * 78)
     print(f"合计 {err} 处阻断 / {warn} 处提示。"
           f"{'先改阻断项再跑 pytest。' if err else '阻断项为 0，可跑 pytest（提示项建议顺手改）'}")
+    return err, warn
+
+
+def main():
+    sheet_name = os.getenv("WORKSHEET", "")
+    if not sheet_name:
+        print("请指定 Sheet：WORKSHEET=批F_温控回归 python utils/precheck.py")
+        print("        全量：WORKSHEET=ALL python utils/precheck.py")
+        return 2
+
+    show_all = "--all" in sys.argv
+    wb = load_workbook(WORKBOOK, data_only=True)
+
+    # 全量预检：与 excel_util 用同一份执行顺序，避免「预检顺序」和「跑的顺序」不一致
+    if sheet_name.strip().upper() == "ALL":
+        from utils.excel_util import SHEET_ORDER
+        names = [n for n in SHEET_ORDER if n in wb.sheetnames]
+        names += [n for n in wb.sheetnames if n not in SHEET_ORDER]
+        total_err = total_warn = 0
+        for n in names:
+            e, w = _run_sheet(wb, n, show_all)
+            total_err += e
+            total_warn += w
+        wb.close()
+        print("=" * 78)
+        print(f"全量汇总：{len(names)} 个 Sheet，"
+              f"合计 {total_err} 处阻断 / {total_warn} 处提示")
+        print("=" * 78)
+        return 1 if total_err else 0
+
+    if sheet_name not in wb.sheetnames:
+        print(f"[FATAL] 没有 Sheet {sheet_name!r}，现有：{wb.sheetnames}")
+        wb.close()
+        return 1
+
+    err, _ = _run_sheet(wb, sheet_name, show_all)
+    wb.close()
     return 1 if err else 0
 
 

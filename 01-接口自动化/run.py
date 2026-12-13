@@ -655,9 +655,20 @@ def main():
     rc = 0
     results = []
     if args.suite in ("api", "all"):
-        sheets = list(info.keys()) if want_all else [sheet]
         if want_all and info is None:
             return 2
+        if want_all:
+            # 顺序必须固定，不能按 Excel 表页先后。
+            # 实测页序是 批F → 批D → 批B → 批C → 批E → 批A：批F 有 40 条 pre_sql 造数
+            # （含 99xxx 号段临时数据），排第一会把后面的统计断言全污染成「红也说不清是谁的锅」。
+            # 与 utils/excel_util.py 的 SHEET_ORDER 共用一份：--sheet all 与 WORKSHEET=ALL
+            # 两个入口顺序不一致的话，同一批用例在本地绿、在 CI 红，排查会绕很久。
+            from utils.excel_util import SHEET_ORDER
+            sheets = [s for s in SHEET_ORDER if s in info]
+            # 未列进 SHEET_ORDER 的新表追加在末尾：新加 Sheet 不会被静默漏跑
+            sheets += [s for s in info if s not in SHEET_ORDER]
+        else:
+            sheets = [sheet]
         r, results = run_api(sheets, args.case, base_url, args.fail_fast, args.junitxml, allure_dir)
         rc |= r
     if args.suite in ("h5", "all"):
