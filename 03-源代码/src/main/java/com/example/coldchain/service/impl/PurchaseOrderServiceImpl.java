@@ -13,6 +13,11 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     @Autowired
     private PurchaseOrderMapper purchaseOrderMapper;
 
+    /** PERF-03：分页 total 每次翻页都全表 count（10,008 行/次，占 DB 时间 86.8%）→ 按 (keyword,status) 做 5s TTL 缓存 */
+    private static final long COUNT_CACHE_TTL_MS = 5000L;
+    private final java.util.concurrent.ConcurrentHashMap<String, long[]> countCache =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     @Override
     public List<PurchaseOrder> listAll() {
         return purchaseOrderMapper.listAll();
@@ -23,7 +28,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         // 参数防御：page>=1、size 限定 1~200（防止全量拉取绕过分页）
         int p = page < 1 ? 1 : page;
         int s = size < 1 ? 20 : Math.min(size, 200);
-        int total = purchaseOrderMapper.countQuery(keyword, status);
+        int total = cachedCountQuery(keyword, status);
         java.util.List<com.example.coldchain.pojo.PurchaseOrder> list =
                 purchaseOrderMapper.pageQuery(keyword, status, (p - 1) * s, s);
         java.util.Map<String, Object> data = new java.util.LinkedHashMap<>();
@@ -33,6 +38,22 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         data.put("pages", (total + s - 1) / s);
         data.put("list", list);
         return data;
+    }
+
+    /** total 最多滞后 5s：新单写入后列表实时可见，但 total/pages 最长 5s 后更新（高频分页计数的标准代价） */
+    private int cachedCountQuery(String keyword, Integer status) {
+        String key = String.valueOf(keyword) + '\u0000' + String.valueOf(status);
+        long now = System.currentTimeMillis();
+        long[] hit = countCache.get(key);
+        if (hit != null && now < hit[0]) {
+            return (int) hit[1];
+        }
+        int total = purchaseOrderMapper.countQuery(keyword, status);
+        if (countCache.size() > 256) {   // 防任意 keyword 撑爆内存
+            countCache.clear();
+        }
+        countCache.put(key, new long[]{now + COUNT_CACHE_TTL_MS, total});
+        return total;
     }
 
     @Override

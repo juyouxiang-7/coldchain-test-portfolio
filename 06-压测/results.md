@@ -79,7 +79,7 @@
 |---|---|---|
 | `Threads_connected` | 11（113/113 次） | 10 Hikari + 1 采样 → 连接池 100% 饱和 |
 | `Threads_running` | max 12（12×80、2×18、11×12、10×2、8×1） | 池内 10 条查询持续在 DB 执行 |
-| `Questions` | 1,149,222 → 2,491,880（Δ1,342,658 / 593s ≈ **2,264 QPS**） | 与 TPS ~1,000 × 2.2 SQL/请求吻合 |
+| `Questions` | 1,149,222 → 2,491,880（Δ1,342,658 / 593s ≈ **2,264 QPS**） | 按 20/60/20 ×（stat 8 条 count + purchase 2 条 + user 1 条 = 3.0 条/请求）→ 预期 ~2,700–3,000 QPS，量级一致（窗口未完整覆盖） |
 | `Innodb_buffer_pool_reads` / `read_requests` | Δ0 ／ Δ265,591,453（≈44.8 万次/秒逻辑读） | 物理读 0、命中 100% → 瓶颈是 CPU 扫描不是 IO |
 | `Innodb_row_lock_waits` | Δ0 | 无锁竞争 |
 | `Slow_queries` | Δ0 | 指标无效（压测前未开 slow log，`long_query_time` 默认 10s） |
@@ -126,7 +126,7 @@
 4. 200 线程档未跑、修复前后复测未做、S3 长稳未做；
 5. `page=1~500` 随机是测试参数假设，可能严于真实翻页深度（与 SQL 缺陷分开写）；
 6. `sys_user` 仍为种子 17 行（计划 500 行未造），`/user/list` 只验证了最小值；
-7. digest 累计调用次数比 `stat_all : purchase : user ≈ 2 : 3 : 1`，与 S2 稳态实测 20/60/20 不符（待复核，不影响 SQL 排名）。
+7. 已解释：digest 中 4 个 count 各约 330k 次 = `/stat/all` 实际 165k 次 × 2（`StatController.statAll` 的 `countX() != null ? countX() : 0` 每个 count 调了两遍，每次请求 8 条 count 而非 4 条）；`165k : 495k : 165k = 20/60/20`，权重无误。已纳入 PERF-02 修复。
 
 ## 9. 文件清单
 
@@ -139,3 +139,53 @@
 | `evidence/digest_cap.png` | digest 前 8 条 + jstat 尾部截图 |
 | `evidence/jstat_cap.txt` / `mysql_cap.txt` / `cpu_cap.csv` | 监控原件（`.txt` 为避免被 `*.log` 规则挡在 git 外；`out/` 下有同名 `.log`） |
 | `out/*.jtl`、`out/S*_*/`、`out/CAP_50/` | 原始结果与 HTML 报告（131MB，本地保留，不入 git） |
+
+## 10. PERF-02 修复（2026-12-17 21:42，已改代码 · 待复测）
+
+| 文件 | 改动 | 修复前依据 |
+|---|---|---|
+| `PurchaseOrderMapper.xml` · `pageQuery` | 延迟关联：子查询只取本页 id，外层回表 join 20 行 + supplier/warehouse | 32.2% DB 时间；15,016 行/次 |
+| `PurchaseOrderMapper.xml` · `countQuery` | `left join supplier` 仅 `keyword` 非空时带 | 19.5% DB 时间；20,015 行/次 → 约 10,008 行/次 |
+| `StatController.statAll` | ① 修 count 双调用（8 条 → 4 条/次）；② 5s TTL 缓存（每 5s 4 条 count） | 23.6% + 23.0% DB 时间 |
+
+- 正确性：SQL 等价性已核对（page 1 / page 250 / keyword 的 id 列表一致；count 10008；keyword 计数 10000），`mvn -o -DskipTests compile` 通过。
+- 行为变更：`/stat/all` 最多滞后 5s。
+- 未改：`(order_status, id)` 索引（本脚本不带 status 筛选，测不出）；`OrderTimeoutScheduler.scan()` 每 60s `listAll()` 全表加载 10,008 行（新增 PERF-01 候选来源，本轮不动）。
+- 预期：行扫描量 20.6B → 7.5B（-64%）；对照基线 50 档 915.3 TPS / 100 档 1080.4 TPS（purchase p95 144 / 299ms）。
+
+### 10.1 修复后实测（22:03–22:08，`out/FIX_50.jtl`、`out/FIX_100.jtl`；同参 think=0 / ramp30 / 300s / 120s 预热）
+
+| 指标 | 50 档：修复前 → 后 | 变化 | 100 档：修复前 → 后 | 变化 |
+|---|---|---|---|---|
+| TPS | 915.3 → **1319.3** | **+44.1%** | 1080.4 → **1382.8** | **+28.0%** |
+| 稳态样本 n | 164,675 → 237,355 | — | 91,397 → 248,756 | — |
+| stat_all p95 / p99 | 211 / 666 → **1 / 24** ms | -99.5% / -96.4% | 308 / 549 → **1 / 41** ms | -99.7% / -92.5% |
+| purchase p95 / p99 | 144 / 363 → **131 / 255** ms | -9.0% / -29.8% | 299 / 508 → **279 / 458** ms | -6.7% / -9.8% |
+| user p95 / p99 | 90 / 237 → **79 / 168** ms | -12.2% / -29.1% | 220 / 397 → **198 / 340** ms | -10.0% / -14.4% |
+| fail | 0 → 0 | — | 0 → 0 | — |
+
+- **结论：修复有效**（0 错）。拐点仍在 **100 线程**：FIX 50→100 TPS 仅 +4.8%（<10%），purchase p95 131→279（+113%）；容量 **1.08k → 1.38k TPS（+28%）**。
+- 监控（`evidence/cpu_fix.csv`、`jstat_fix.txt`、`mysql_fix.txt`）：CPU 均值 81.7%、峰 100%、≥80% 占 89%；`Threads_connected` 11×130（池 10/10 满）；`Threads_running` max 12；`Questions` Δ1,015,646 / 680s ≈ 1,494 QPS；jstat FGC 2→3、GCT 1.200s（0.14%）、O 13.4→21.3%；物理读 Δ0、锁等待 Δ0。
+- 修复后热 SQL（`evidence/digest_fix.txt`，仅复测饱和段）：`COUNT(*) FROM purchase_order`（countQuery）434,548 次 / 4,925.9s / **86.8%**；延迟关联分页 725.2s / 12.8%；user_list 20.8s；stat 缓存后 4 条 count 各 120 次共 2.9s；旧形态全表 join 14 次（`OrderTimeoutScheduler.listAll()`，30,024 行/次）0.2s。
+- 新热点：`countQuery` 每次翻页全表 count 10,008 行（`idx_order_time` 覆盖索引）→ 下一轮候选：5s TTL 缓存（keyword+status 维度）或 page==1 才现算 total。
+- 待补：204 回归输出确认；PERF-01 长尾未闭环（FIX 100 档 stat p99 41ms、purchase max 1920）。
+
+## 11. PERF-03 二轮：countQuery 5s 缓存（2026-12-17 22:21–22:33 复测）
+
+改动：`PurchaseOrderServiceImpl.cachedCountQuery(keyword, status)` —— 按 (keyword,status) 的 `total` 5s TTL 缓存（ConcurrentHashMap，>256 条清空）；`pageQuery` 仍实时。代价：total/pages 最多滞后 5s。
+
+| 指标 | 50 档 FIX → FIX2 | 变化 | 100 档 FIX → FIX2 | 变化 |
+|---|---|---|---|---|
+| TPS | 1319.3 → **5830.1** | **+341.9%（×4.42）** | 1382.8 → **6085.4** | **+340.1%（×4.40）** |
+| 对原始 CAP | 915.3 → 5830.1 | **+537%** | 1080.4 → 6085.4 | +463% |
+| stat_all p95 / p99 | 1 / 24 → **2 / 3** ms | — | 1 / 41 → **1 / 3** ms | — |
+| purchase p95 / p99 | 131 / 255 → **27 / 45** ms | -79.4% / -82.4% | 279 / 458 → **67 / 132** ms | -76.0% / -71.2% |
+| user p95 / p99 | 79 / 168 → **25 / 41** ms | -68.4% / -75.6% | 198 / 340 → **66 / 132** ms | -66.7% / -61.2% |
+| fail | 0 | — | 0 | — |
+
+- 拐点前移到 **50 线程**（50→100 TPS 仅 +4.4%，purchase p95 27→67 即 +148%）→ 容量 **≈5.8–6.1k TPS（同机上限）**；三轮累计 1.08k → 1.38k → 6.1k。
+- 修复后热 SQL（`evidence/digest_fix2.txt`，合计 4,377.5s）：延迟关联分页 2,108,298 次 / 4,177.0s = **95.4%**；user_list 117.8s = 2.7%；countQuery **2,777 次 / 80.0s**（原 434,548 次 / 4,925.9s，-99.4% / -98.4%）；stat 4×count 各 120 次共 2.3s；调度器 listAll 15 次 0.4s；登录 150 次（=50+100 线程 Once Only）。
+- countQuery 2,777 次 > 理论 120：TTL 到期点并发穿透（无 single-flight）；占比 1.8%，可忽略。
+- 监控：CPU n=139 avg 80.6% max 99.7%、**≥90% 68%（94/139）、≥95% 26%**（上轮 34% / 12%）；`Threads_connected` 11×135；`Threads_running` max 12；`Questions` Δ2,815,113 / 759s ≈ 3,709 QPS；逻辑读 Δ293.5M 页（≈38.7 万页/s）、物理读 0、锁等待 0。
+- **jstat 本轮缺失**（`out/jstat_fix2.log` 0 字节，`evidence/jstat_fix2_MISSING.txt`）。
+- 剩余 95.4% 为分页 ~5,000 索引项/次 的固有成本 → 再优化需改分页模型（Keyset/限页深），属契约变更，暂不做。

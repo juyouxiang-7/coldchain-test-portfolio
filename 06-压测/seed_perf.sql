@@ -29,5 +29,7 @@ JOIN (SELECT id, ROW_NUMBER() OVER (ORDER BY id)-1 rn, COUNT(*) OVER () cnt FROM
 ANALYZE TABLE purchase_order;
 
 -- 3) 校验：期望 po_rows = 10008（8 种子 + 10000），order_status 0/1/2/3/4 = 2000/2000/2000/2008/2000
+--   注意：8086 实例在运行时会由 OrderTimeoutScheduler（每 60s）把「status=0 且下单超过 15 分钟未支付」自动取消为 4，
+--   所以 1 分钟后 status 分布会变成 0=0 / 4=4000（正常调度行为，不是数据被改坏）
 SELECT COUNT(*) AS po_rows FROM purchase_order;
 SELECT order_status, COUNT(*) AS cnt FROM purchase_order GROUP BY order_status ORDER BY order_status;

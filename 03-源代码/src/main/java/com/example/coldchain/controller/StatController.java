@@ -26,18 +26,46 @@ public class StatController {
     @Autowired
     private StatMapper statMapper;
 
+    /** PERF-02：/stat/all 为首页高频接口，统计允许秒级延迟；5s TTL 缓存把每次 4 条 count(*) 降到每 5s 一次 */
+    private static final long STAT_ALL_CACHE_TTL_MS = 5000L;
+    private volatile Map<String, Object> statAllCache;
+    private volatile long statAllCacheAt;
+
     /**
      * 获取基础统计数据
      * @return 用户数、商品数、订单数、任务数
      */
     @GetMapping("/all")
     public Result<Map<String, Object>> statAll() {
-        Map<String, Object> map = new HashMap<>();
-        map.put("userCount", statMapper.countUsers() != null ? statMapper.countUsers() : 0);
-        map.put("goodsCount", statMapper.countGoods() != null ? statMapper.countGoods() : 0);
-        map.put("orderCount", statMapper.countOrders() != null ? statMapper.countOrders() : 0);
-        map.put("taskCount", statMapper.countTasks() != null ? statMapper.countTasks() : 0);
-        return Result.ok(map);
+        return Result.ok(new HashMap<>(getStatAllSnapshot()));
+    }
+
+    private Map<String, Object> getStatAllSnapshot() {
+        Map<String, Object> cached = statAllCache;
+        long now = System.currentTimeMillis();
+        if (cached != null && now - statAllCacheAt < STAT_ALL_CACHE_TTL_MS) {
+            return cached;
+        }
+        synchronized (this) {
+            now = System.currentTimeMillis();
+            cached = statAllCache;
+            if (cached != null && now - statAllCacheAt < STAT_ALL_CACHE_TTL_MS) {
+                return cached;
+            }
+            // 原写法 `statMapper.countX() != null ? statMapper.countX() : 0` 每个 count 调两次（每次请求 8 条 count 而非 4 条）
+            Long userCount = statMapper.countUsers();
+            Long goodsCount = statMapper.countGoods();
+            Long orderCount = statMapper.countOrders();
+            Long taskCount = statMapper.countTasks();
+            Map<String, Object> map = new HashMap<>();
+            map.put("userCount", userCount != null ? userCount : 0);
+            map.put("goodsCount", goodsCount != null ? goodsCount : 0);
+            map.put("orderCount", orderCount != null ? orderCount : 0);
+            map.put("taskCount", taskCount != null ? taskCount : 0);
+            statAllCache = map;
+            statAllCacheAt = now;
+            return map;
+        }
     }
 
     /**

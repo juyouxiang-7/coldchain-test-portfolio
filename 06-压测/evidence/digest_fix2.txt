@@ -1,0 +1,9 @@
+sql_txt	calls	avg_ms	total_s	rows_examined
+SELECT `po` . * , `s` . `supplier_name` , `w` . `warehouse_name` FROM ( SELECT `po` . `id` FROM `purchase	2108298	1.98	4177	210825300
+SELECT * FROM `sys_user` ORDER BY `create_time` DESC	702745	0.17	117.8	32325856
+SELECT COUNT ( * ) FROM `purchase_order` `po`	2777	28.82	80	0
+SELECT COUNT ( * ) FROM `sys_user`	120	12.44	1.5	0
+SELECT COUNT ( * ) FROM `purchase_order`	120	6.82	0.8	0
+SELECT `po` . * , `s` . `supplier_name` , `w` . `warehouse_name` FROM `purchase_order` `po` LEFT JOIN `su	15	23.4	0.4	450360
+SELECT * FROM `sys_user` WHERE `username` = ?	150	0.17	0	150
+SELECT COUNT ( * ) FROM `transport_task` WHERE `deleted` = ?	120	0.16	0	3480
