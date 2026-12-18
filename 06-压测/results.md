@@ -227,3 +227,27 @@ jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=
 - **PERF-01 更新**：60min 稳态（160 TPS）下 ≥500ms 为 0，长尾未复现 → 长尾只在 100 线程 think=300 / 饱和压测工况出现，仍属未闭环（同机抢争+调度候选）。
 - **验收**：**A3 通过**；A4 本轮满足（业务级长稳）；整体判定 → **通过（同机条件下）**，保留：A4 历史 S2 轮未采监控、PERF-01 未闭环、绝对 TPS 不外推。
 - 证据：`evidence/{S3_soak_summary.txt, jstat_soak_gc.txt, mysql_soak.txt, cpu_soak.csv, jstat_soak_MISSING.txt}`；原始 `out/S3PRE_50.jtl`、`out/S3_soak.jtl`（~83MB，本地）。
+
+## 14. S6 写链路基线（2026-12-18，`plan/S6_write.jmx`，5 线程 × think=300 × 60s）
+
+- 链路：`POST /purchase/add`（orderStatus=0，supplierId=1/warehouseId=1）→ `GET /purchase/page?keyword=<orderNo>`（取刚建单据 id）→ `PUT /purchase/update {"id":..., "remark":"S6 update"}`；一次迭代 3 请求。
+- **范围修正**：不含「确认 → 自动派车」——`AutoDispatchServiceImpl` 要求 `payment_status=1`（add 写死 0）+ 明细 + 闲置车辆/路线；新建单走不到，且自动派车消耗资源，不适合做 5 线程基线，按范围排除并在报告注明。
+- 实测（`out/S6_write.jtl`，870 样本 = 登录 5 + 业务 865，**Err 0**）：
+
+| 采样器 | n | fail | p50 | p95 | p99 | max | avg |
+|---|---|---|---|---|---|---|---|
+| po_add | 290 | 0 | 10 | **13** | 15 | 22 | 10.3 |
+| po_find_id | 289 | 0 | 14 | **16** | 17 | 20 | 14.3 |
+| po_update | 286 | 0 | 10 | **12** | 15 | 17 | 9.9 |
+| login | 5 | 0 | 65 | 81 | 81 | 81 | 68.6 |
+
+- 总吞吐 14.5 req/s（≈4.8 迭代/s，5 线程 × think300 下）；290/289/286 的差额是 60s 到点瞬间迭代被中断（正常截断，无错误）。
+- DB 核对：落库 `S6-*` 579 行（两轮 60s：12:41 重复触发一轮 + 12:44 归档轮；分别为 289 / 290），`remark='S6 update'` 571 行（285+286），`order_status` 无 NULL，明细/任务关联 0；清理后 **po_rows=10008**、`S6-%` 0 行。`seed_perf.sql` 已加 `DELETE ... 'S6-%'`。
+- 判定：**写链路基线可用**（0 错、p95 13/16/12ms、更新实落库）；**不参与容量与拐点结论**。证据：`evidence/S6_write_summary.txt`。
+
+## 15. 复测脚本化（2026-12-18）
+
+- `06-压测/retest.sh`（Git Bash 一条命令）：停旧 8086/jstat →（`--build` 可选）`mvn -o package` → `seed_perf.sql`（校验 10008）→ 起 8086 → 登录/分页冒烟 → 起监控（`jstat -gcutil` 5s、`jstat -gc` 30s、MySQL 5s loop）→ 按 `--threads` 逐档跑 `plan/S2_mixed.jmx` → 停监控 → digest tee `evidence/digest_<tag>.txt` → `summarize.py` 汇总。`--dry-run` 只打印计划；`--keep-service` 保留实例；`--think/--duration/--ramp/--warmup` 传参（长稳 = `--threads 50 --duration 3600 --think 300 --warmup 120`）。
+- `06-压测/summarize.py`：通用读数（稳态 TPS/fail/各 label p50-p95-p99-max/avg + jstat -gc 绝对 OU/OC/FGC/GCT + gcutil + MySQL 连接/锁/读/Questions 增量），仅英文输出防控制台乱码。
+- **自测**：`retest.sh --tag selftest --threads 1 --duration 15 --think 300 --ramp 1 --keep-service` 端到端通过（45 样本、3.2 TPS、Err 0、监控落盘、digest/summary 生成；产物随后清理）。
+- 注意：仍只操作 `transport_perf`（seed 会重灌 10008）；脚本不打包除非 `--build`；requirement：MySQL8 已启动、`D:/tools` 下 JMeter/Maven 路径存在。

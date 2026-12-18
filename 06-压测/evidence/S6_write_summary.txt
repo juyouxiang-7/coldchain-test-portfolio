@@ -1,0 +1,21 @@
+S6 写链路基线 · 2026-12-18（plan/S6_write.jmx，5 线程 × think=300ms × ramp10 × 60s；transport_perf 10008 行）
+
+链路：POST /purchase/add（新建，orderStatus=0，supplierId=1, warehouseId=1）→ GET /purchase/page?keyword=<orderNo>&page=1&size=20（取刚建单据 id）→ PUT /purchase/update（{"id":<id>,"remark":"S6 update"}）
+范围说明：含 新增 + 回查 + 更新三跳，一次迭代 3 个请求；**不含确认/自动派车**（confirm 需 payment_status=1 + 明细 + 闲置车辆/路线；新建单 payment_status=0，且自动派车消耗资源，仅 5 线程基线不具备稳定性，按范围排除）。
+
+jtl（out/S6_write.jtl，870 条样本 = 登录 5 + 业务 865；全段 Err 0）：
+  po_add        n=290 ok=290 fail=0 p50=10ms p95=13ms p99=15ms max=22ms avg=10.3
+  po_find_id    n=289 ok=289 fail=0 p50=14ms p95=16ms p99=17ms max=20ms avg=14.3
+  po_update     n=286 ok=286 fail=0 p50=10ms p95=12ms p99=15ms max=17ms avg=9.9
+  login         n=5   ok=5   fail=0 (Once Only，每线程 1 次)
+  JMeter summary: 870 in 00:01:00 = 14.5/s, Avg 11ms, Err 0 (0.00%)
+  （290 add / 289 find / 286 update 差值：60s 到点瞬间线程组中断迭代，属正常截断；未完成迭代无错误）
+
+DB 核对与清理：
+  落库：两轮运行（12:41 与 12:44 各 60s；12:41 轮未归档 jtl）合计 S6 单据 579 = 289 + 290；remark='S6 update' 571 = 285 + 286；order_status 无 NULL；关联明细 0、关联任务 0。
+  清理：DELETE FROM purchase_order WHERE order_no LIKE 'S6-%'; → po_rows=10008、s6_left=0。
+  seed_perf.sql 已加 S6-% 清理（可重复执行）。
+
+判定（基线，不参与容量/拐点）：
+  写链路可用：5 线程 60s、≈4.8 迭代/s（≈14.5 req/s）、0 失败；add p95 13ms / find p95 16ms / update p95 12ms；
+  更新生效（remark 落库）；不写 NULL 状态；对本数据集在本机无异常。

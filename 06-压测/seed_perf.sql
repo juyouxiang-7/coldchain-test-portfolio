@@ -9,6 +9,7 @@
 DELETE FROM purchase_order_item WHERE order_no LIKE 'BATCH%';
 DELETE FROM purchase_order      WHERE order_no LIKE 'BATCH%';
 DELETE FROM purchase_order      WHERE order_no LIKE 'PERF-%';
+DELETE FROM purchase_order      WHERE order_no LIKE 'S6-%';    -- S6 写链路基线造出的单据（无明细/任务，直接删）
 
 -- 2) 灌 10,000 行：order_status 按 0~4 各 2,000 行；金额 1000~10000 随机；order_time 落在近 90 天
 INSERT INTO purchase_order
