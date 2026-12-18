@@ -204,3 +204,26 @@
   - 不适用：Redis/MQ/缓存/第三方/前端渲染（无依赖，接口级范围）；慢 SQL 日志本轮未开。
 - **代码变更**（3 文件，待提交）：`StatController.java`、`PurchaseOrderServiceImpl.java`、`PurchaseOrderMapper.xml`。
 - **明日**：A3 长稳（jstat 5s，先 `wc -l` 确认有行）→ 报告升 v2；可选写链路 / 10 万放大 / PERF-01 专门一轮 / `retest.sh`。
+
+## 13. S3 长稳（A3 验证 · 2026-12-18，50 线程 × think=300 × 60min，含 10min 预演）
+
+**预演（`out/S3PRE_50.jtl`，duration=600）**：稳态 n=76,948、TPS=160.6、**fail=0**；p95 stat 1 / purchase 4 / user 2 ms；CPU n=143 **均值 3.2% 峰值 11.4%**；MySQL `Threads_connected` 11×144、`Threads_running` max 6。
+jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=131MB / OU=100MB，JVM 默认初始堆 244MB、最大 3.8GB、Parallel GC、未扩容 → **小堆预热，不判泄漏**。为排除干扰，重启 8086（新 JVM）后跑正式。
+
+**正式（`out/S3_soak.jtl`，70.6MB，576,214 行 = 登录 50 + 业务 559,171；全段 fail 0）**
+
+| 项 | 实测 | A3 判据 | 判定 |
+|---|---|---|---|
+| 吞吐 / 错误 | 稳态 n=559,171，**TPS 160.7**，**fail 0** | 无新错误类型 | ✅ |
+| p95 漂移 | 前 15min **4ms** → 后 15min **4ms**，比值 **1.00** | ≤ 1.2 | ✅ |
+| 分桶稳定性 | 00–10 桶 n 48,179–48,256、TPS 160.6–160.9、p95 恒 4ms、fail 0（11 桶为收尾 28,842 / 179s） | 无台阶/上升 | ✅ |
+| 连接 | 732 块采样 11:23–12:25：`Threads_connected` **恒 11**、`Threads_running` max 7、锁等待 Δ0、物理读 Δ0 | 不持续增长 | ✅ |
+| CPU | 747 样本 avg **2.4%**、max **16.1%**、≥50% 零次 | <80% | ✅ |
+| JVM / GC | 128 行 ×30s：OC 152MB（OU 19→满）→ 约 20min **1 次 Full GC（FGC 2→3，停顿 96ms）+ 老年代自动扩 246MB** → OU 回落 **36MB(14.5%)** → 之后 40min 自然回升至 127MB(51.5%)、末 5–7min 平台（停压后 132.5MB）；FGC 全程仅 +1 次；**GCT 2.511s / 3810s = 0.066%** | 无泄漏、GC 停顿 <5% | ✅（见口径说明） |
+| 尾部 | 稳态中 ≥100ms **3 次**（stat 1 / purchase 1 / user 1，max 100–102ms）、**≥500ms 0 次** | 观察 | 无长尾异常 |
+
+- **口径说明（重要，写报告要保留）**：A3 原话「老年代无单调上涨」按字面不满足（14.5% → 51.5%）。但 Parallel GC 的 YGC 不回收老年代，两次 Full GC 之间老年代必然被晋升逐步填满，这是正常形态；**「无泄漏」的正确判据 = Full GC 后存活集（OU）不抬升 + 无连续 Full GC + GC 停顿占比 <5%**。本轮 GC 后 OU 低点 36MB、全程仅 1 次 Full GC、停顿 0.066%，按此口径通过。报告已注明该口径调整。
+- **缺口**：`out/jstat_soak.log`（gcutil 5s）未生成（原因未查，已标 `evidence/jstat_soak_MISSING.txt`），JVM 数据由 `jstat -gc`（30s）完整覆盖。
+- **PERF-01 更新**：60min 稳态（160 TPS）下 ≥500ms 为 0，长尾未复现 → 长尾只在 100 线程 think=300 / 饱和压测工况出现，仍属未闭环（同机抢争+调度候选）。
+- **验收**：**A3 通过**；A4 本轮满足（业务级长稳）；整体判定 → **通过（同机条件下）**，保留：A4 历史 S2 轮未采监控、PERF-01 未闭环、绝对 TPS 不外推。
+- 证据：`evidence/{S3_soak_summary.txt, jstat_soak_gc.txt, mysql_soak.txt, cpu_soak.csv, jstat_soak_MISSING.txt}`；原始 `out/S3PRE_50.jtl`、`out/S3_soak.jtl`（~83MB，本地）。

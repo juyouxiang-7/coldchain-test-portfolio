@@ -1,0 +1,1 @@
+jstat -gcutil (5s) 日志本轮未生成（out/jstat_soak.log 缺失，原因未查）；JVM 数据由 out/jstat_soak_gc.log（jstat -gc 30s × 128 行，绝对 OC/OU）完整覆盖，已归档为 evidence/jstat_soak_gc.txt。

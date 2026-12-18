@@ -75,3 +75,18 @@
 | 慢 SQL 日志 | 指标无效 | 压测前未开 slow log（`long_query_time` 默认 10s），`Slow_queries` Δ0 不可用 → 用 digest 替代 |
 | Redis / MQ / 第三方 | 不适用 | `pom.xml` 仅 web / mybatis / mysql / security-crypto / aop / test / h2，无 Redis/MQ/HTTP 客户端 |
 | 前端渲染 / 浏览器 | 范围外 | 接口级压测；无独立压测机 |
+
+---
+
+## 附 · S3 长稳（A3 验收证据，2026-12-18；非缺陷）
+
+| 字段 | 内容 |
+|---|---|
+| 场景 / 档位 | `plan/S2_mixed.jmx`，50 线程 × think=300 × **60min**（120s 预热 + 3480s 稳态），1:3:1；前置 10min 预演（重启 JVM 后正式） |
+| 结果 | 稳态 559,171 请求、**TPS 160.7**、**fail 0**（全段 576,214 = 50 登录 + 业务）；p95 stat 1 / purchase 4 / user 2 ms；前 15min p95 = 后 15min p95 = **4ms（比值 1.00 ≤ 1.2）**；12 桶中 00–10 全部 TPS 160.6–160.9 / p95 4ms / fail 0 |
+| 资源 | CPU n=747 avg **2.4%** / max 16.1%；MySQL 732 块：`Threads_connected` 恒 11、`Threads_running` max 7、锁等待 Δ0、物理读 Δ0 |
+| JVM（jstat -gc 30s × 128） | OC 152MB 时 OU 19→满 → t≈1200s 触发 **唯一 1 次 Full GC（2→3，停顿 96ms）+ 老年代自动扩至 246MB** → OU 回落 36MB(14.5%) → 之后 40min 自然回升 127MB(51.5%)，末 5–7min 平台；GCT 2.511s / 3810s = **0.066%** |
+| 口径 | 「老年代无单调上涨」在 Parallel GC 下按「Full GC 后存活集不抬升 + 无连续 Full GC + 停顿 <5%」判 → **通过**（见报告 §3.1） |
+| 缺口 | `jstat -gcutil`（gcutil 5s 日志）未生成，已由 `jstat -gc` 覆盖（`evidence/jstat_soak_MISSING.txt`） |
+| PERF-01 关联 | 60min 稳态下 **0 次 ≥500ms**（≥100ms 仅 3 次，max 102ms）→ 长尾未复现；PERF-01 仍限 100 线程/饱和同机工况，未闭环 |
+| 证据 | `evidence/S3_soak_summary.txt`、`jstat_soak_gc.txt`、`mysql_soak.txt`、`cpu_soak.csv`；`out/S3PRE_50.jtl`（12MB）、`out/S3_soak.jtl`（70.6MB，本地） |

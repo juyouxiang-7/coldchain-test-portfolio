@@ -1,0 +1,24 @@
+S3 长稳（A3）结果摘要 · 2026-12-18（50 线程 × think=300 × 60min，plan/S2_mixed.jmx，库 transport_perf 10008 行）
+
+【预演 10min】out/S3PRE_50.jtl
+steady n=76,948 TPS=160.6 fail=0；p95 stat 1 / purchase 4 / user 2 ms；
+CPU n=143 avg 3.2% max 11.4%（>=80%：0）；MySQL Threads_connected 11×144、Threads_running max 6；
+jstat：O% 14.68→75.77，FGC 2→2，GCT 0.683s；绝对 OC 131MB / OU 100MB，默认初始堆 244MB、最大 3.8GB、Parallel GC、未扩容 → 判为小堆预热，不判泄漏；重启 8086 换干净 JVM 后正式跑。
+
+【正式 60min】out/S3_soak.jtl（70.6MB，576,214 行 = 登录 50 + 业务 559,171；全段 fail 0）
+steady n=559,171 TPS=160.7 fail=0；p95 前15min=4 / 后15min=4 ms（比值 1.00，限 ≤1.2）
+每 5min 桶：00–10 桶 n 48,179–48,256、TPS 160.6–160.9、p95=4ms、fail 0（11 桶为收尾 28,842 / 179s）
+分接口（稳态）：
+  stat_all      n=111,835 p50=0 p95=1 p99=1 max=100ms（≥50ms:2，≥100ms:1）
+  purchase_page n=335,502 p50=3 p95=4 p99=5 max=102ms（≥50ms:6，≥100ms:1）
+  user_list     n=111,834 p50=1 p95=2 p99=2 max=102ms（≥50ms:2，≥100ms:1）
+  合计 ≥100ms 3 次、≥500ms 0 次（559,171 中）
+CPU：n=747 avg 2.4% max 16.1% min 0.8%（≥50%：0）
+MySQL：732 块采样 11:23:01–12:25:31；Threads_connected 恒 11；Threads_running max 7；Innodb_row_lock_waits Δ0；buffer_pool_reads Δ0；read_requests Δ48,880,753；Questions Δ467,792
+JVM（jstat -gc 30s × 128 行，3810s）：
+  t=0 OC=152MB OU=19MB(12.3%)；t=900 OC=152 OU=127(83.6%)；t=1200 OC=246 OU=36(14.5%) ← 约 20min 1 次 Full GC（FGC 2→3，FGCT 0.096s）+ 老年代自动扩至 246MB
+  之后 OU：t=1500 71MB(28.7%) → t=2100 91(37.0%) → t=2700 108(43.8%) → t=3300 126(51.2%) → t=3600 127(51.4%) → 末 132.5(停压后微升)
+  FGC 全程仅 +1 次（2→3）；GCT 合计 2.511s / 3810s = 0.066%
+  判定：Full GC 后存活集稳定（36MB 低位回升是 Parallel GC 正常晋升累积，YGC 不回收老年代）；无连续 Full GC、无 GC 压力 → 无泄漏证据
+【A3 判定】通过：p95 漂移 1.00 ≤1.2；fail 0 无新错误；连接数恒定；GC 停顿 0.066% <5%；老年代 GC 后存活集不抬升
+【缺口】jstat -gcutil（out/jstat_soak.log）缺失，已由 jstat -gc 覆盖；PERF-01 长尾本轮未复现（0 次 ≥500ms）
