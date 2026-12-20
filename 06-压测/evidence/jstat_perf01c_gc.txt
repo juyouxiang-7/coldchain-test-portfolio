@@ -1,0 +1,58 @@
+Picked up JAVA_TOOL_OPTIONS: -XX:+PrintGCApplicationStoppedTime
+Total time for which application threads were stopped: 0.0007823 seconds, Stopping threads took: 0.0000132 seconds
+Total time for which application threads were stopped: 0.0007438 seconds, Stopping threads took: 0.0000228 seconds
+ S0C    S1C    S0U    S1U      EC       EU        OC         OU       MC     MU    CCSC   CCSU   YGC     YGCT    FGC    FGCT     GCT   
+8704.0 11264.0 8696.4  0.0   238080.0  1190.5   160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0001276 seconds, Stopping threads took: 0.0000645 seconds
+Total time for which application threads were stopped: 0.0000819 seconds, Stopping threads took: 0.0000454 seconds
+Total time for which application threads were stopped: 0.0000532 seconds, Stopping threads took: 0.0000251 seconds
+Total time for which application threads were stopped: 0.0001000 seconds, Stopping threads took: 0.0000267 seconds
+Total time for which application threads were stopped: 0.0000948 seconds, Stopping threads took: 0.0000477 seconds
+Total time for which application threads were stopped: 0.0000979 seconds, Stopping threads took: 0.0000587 seconds
+Total time for which application threads were stopped: 0.0001018 seconds, Stopping threads took: 0.0000589 seconds
+Total time for which application threads were stopped: 0.0000562 seconds, Stopping threads took: 0.0000284 seconds
+Total time for which application threads were stopped: 0.0001055 seconds, Stopping threads took: 0.0000575 seconds
+Total time for which application threads were stopped: 0.0001088 seconds, Stopping threads took: 0.0000597 seconds
+8704.0 11264.0 8696.4  0.0   238080.0 101368.2  160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0000454 seconds, Stopping threads took: 0.0000274 seconds
+Total time for which application threads were stopped: 0.0006405 seconds, Stopping threads took: 0.0000213 seconds
+Total time for which application threads were stopped: 0.0001098 seconds, Stopping threads took: 0.0000620 seconds
+Total time for which application threads were stopped: 0.0000870 seconds, Stopping threads took: 0.0000414 seconds
+8704.0 11264.0 8696.4  0.0   238080.0 181129.7  160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0001487 seconds, Stopping threads took: 0.0000565 seconds
+Total time for which application threads were stopped: 0.0009357 seconds, Stopping threads took: 0.0000302 seconds
+Total time for which application threads were stopped: 0.0001160 seconds, Stopping threads took: 0.0000788 seconds
+Total time for which application threads were stopped: 0.0000832 seconds, Stopping threads took: 0.0000452 seconds
+8704.0 11264.0 8696.4  0.0   238080.0 181129.7  160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0001266 seconds, Stopping threads took: 0.0000985 seconds
+8704.0 11264.0 8696.4  0.0   238080.0 234700.7  160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0017145 seconds, Stopping threads took: 0.0000386 seconds
+8704.0 11264.0 8696.4  0.0   238080.0 235891.2  160256.0   15700.7   52184.0 49323.9 6616.0 6043.7      8    0.025   2      0.070    0.095
+Total time for which application threads were stopped: 0.0000950 seconds, Stopping threads took: 0.0000582 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 49145.7   160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0006378 seconds, Stopping threads took: 0.0000233 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 49145.7   160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0000656 seconds, Stopping threads took: 0.0000463 seconds
+Total time for which application threads were stopped: 0.0014082 seconds, Stopping threads took: 0.0000356 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 98896.8   160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0001522 seconds, Stopping threads took: 0.0001020 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 98896.8   160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0009326 seconds, Stopping threads took: 0.0000198 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 148647.6  160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+12800.0 11264.0  0.0   10840.7 238080.0 148647.6  160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0002025 seconds, Stopping threads took: 0.0001239 seconds
+Total time for which application threads were stopped: 0.0010289 seconds, Stopping threads took: 0.0000363 seconds
+Total time for which application threads were stopped: 0.0000469 seconds, Stopping threads took: 0.0000272 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 198398.5  160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0001914 seconds, Stopping threads took: 0.0001464 seconds
+12800.0 11264.0  0.0   10840.7 238080.0 198515.5  160256.0   15708.7   53848.0 50674.3 6744.0 6089.3      9    0.033   2      0.070    0.102
+Total time for which application threads were stopped: 0.0001080 seconds, Stopping threads took: 0.0000589 seconds
+Total time for which application threads were stopped: 0.0006385 seconds, Stopping threads took: 0.0000204 seconds
+12800.0 16896.0 12772.0  0.0   230912.0 11873.0   160256.0   22676.7   53848.0 50725.6 6744.0 6089.3     10    0.044   2      0.070    0.114
+Total time for which application threads were stopped: 0.0001637 seconds, Stopping threads took: 0.0001109 seconds
+Total time for which application threads were stopped: 0.0012021 seconds, Stopping threads took: 0.0000383 seconds
+12800.0 16896.0 12772.0  0.0   230912.0 11873.0   160256.0   22676.7   53848.0 50725.6 6744.0 6089.3     10    0.044   2      0.070    0.114
+12800.0 16896.0 12772.0  0.0   230912.0 60100.1   160256.0   22676.7   53848.0 50725.6 6744.0 6089.3     10    0.044   2      0.070    0.114
+Total time for which application threads were stopped: 0.0001663 seconds, Stopping threads took: 0.0001057 seconds
+Total time for which application threads were stopped: 0.0004681 seconds, Stopping threads took: 0.0000289 seconds
+12800.0 16896.0 12772.0  0.0   230912.0 60100.1   160256.0   22676.7   53848.0 50725.6 6744.0 6089.3     10    0.044   2      0.070    0.114

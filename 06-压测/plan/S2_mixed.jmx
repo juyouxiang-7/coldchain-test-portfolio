@@ -137,7 +137,7 @@
                 <elementProp name="page" elementType="HTTPArgument">
                   <boolProp name="HTTPArgument.always_encode">false</boolProp>
                   <stringProp name="Argument.name">page</stringProp>
-                  <stringProp name="Argument.value">${__Random(1,500)}</stringProp>
+                  <stringProp name="Argument.value">${__Random(1,${__P(maxPage,500)})}</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
                   <boolProp name="HTTPArgument.use_equals">true</boolProp>
                 </elementProp>

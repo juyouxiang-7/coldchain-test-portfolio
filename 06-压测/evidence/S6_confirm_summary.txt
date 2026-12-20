@@ -1,0 +1,51 @@
+S6 写链路补「确认 -> 自动派车」· 2026-12-20（plan/S6_confirm.jmx + seed_perf_confirm.sql；transport_perf）
+
+链路：GET /purchase/page?keyword=S6C-xxxxxx&page=1&size=1（取 id）
+      -> PUT /purchase/update {"id":<id>,"orderStatus":1}（0->1 走 AutoDispatchServiceImpl.confirmOrderAutoTask 同事务）
+前置造数（seed_perf_confirm.sql，0.3s）：5,000 张 S6C-000001..S6C-005000，order_status=0 / payment_status=1，各带 1 条明细
+      （goods_id=1 金枕头榴莲 4.0℃，10 件 × 16.00 = 160.00）；每轮确认消耗 1 张、全局递增序号不重复。
+      auto dispatch 依赖（实测满足）：启用路线 17 条、闲置车辆 10 台（含温控范围）、在岗司机 10（中国籍 5）。
+      注意：confirm 不改变车辆/司机状态（可被重复选中），只写 transport_task(待出发) + customs_declaration(待申报) + order 0->1。
+
+范围：基线场景，**不参与容量/拐点结论**。1 迭代 = 2 请求（查单取 id + 确认），另 Once Only 登录 1 次/线程。
+
+一、单线程 60s（5 线程暴露并发缺陷后的对照基线；-Jthreads=1 -Jramp=1 -Jduration=60 -Jthink=300）
+  jtl：out/s6c_t1.jtl（181 条样本 = 登录 1 + 业务 180；全段 Err 0）
+    confirm_find_id n=90 ok=90 fail=0 p50=14  p95=16  p99=18  max=21  avg=14.2 ms
+    po_confirm      n=90 ok=90 fail=0 p50=21  p95=23  p99=26  max=35  avg=20.6 ms
+    JMeter summary：181 in 00:01:00 = 3.0/s，Avg 17ms，Err 0 (0.00%)
+  DB：S6C status=1 90 / status=0 4910；transport_task 90；customs_declaration 90；三者一致、无孤儿。
+
+二、5 线程 60s（基线档；-Jthreads=5 -Jramp=10 -Jduration=60 -Jthink=300）
+  jtl：out/S6_confirm.jtl（858 条样本 = 登录 5 + 业务 853；Err 2 (0.23%)）
+    confirm_find_id n=428 ok=428 fail=0 p50=13  p95=20  p99=32  max=94  avg=14.1 ms
+    po_confirm      n=425 ok=423 fail=2 p50=18  p95=41  p99=92  max=186 avg=21.9 ms
+    JMeter summary：858 in 00:01:00 = 14.3/s，Avg 18ms，Err 2 (0.23%)；≈7.1 次确认/s
+  失败样本（2 条，均 po_confirm，响应 code=409 非 200）：
+    16:32:24.372 elapsed=64ms  -> Duplicate entry 'CD20261220163224098' for key 'customs_declaration.uq_declaration_no'
+    16:32:30.467 elapsed=16ms  -> Duplicate entry 'CD20261220163230452' for key 'customs_declaration.uq_declaration_no'
+    （服务日志摘录见 evidence/s6confirm_dup_errors.txt）
+  DB 核对（跑完）：S6C status=1 423 / status=0 4577；transport_task 423；customs_declaration 423；
+    status=1 且 payment_status<>1 共 0；与成功数 423 完全一致 -> 失败 2 单整事务回滚，无半成品/孤儿。
+  前置体检：out/s6c_probe.jtl（5 线程 × 30s × think300，210 确认 0 错）——碰撞是概率事件，30s 未触发、60s 触发 2 次。
+
+三、结论
+  1) 确认/派车链路可压、单线程基线可用：链路写 transport_task + customs_declaration + 订单状态，同事务一致；
+     单线程 po_confirm p95 23ms；5 线程成功样本 p95 41ms（含 sys_audit_log 写入 ~4.2ms/次、提交 4.8ms 的固有成本）。
+  2) **并发缺陷（非性能退化）**：自动生成的报关单号 = CD + yyyyMMddHHmmss（秒级）+ 3 位随机，
+     同秒并发确认会撞 customs_declaration.uq_declaration_no；5 线程 ≈7 次确认/s、60s 内 425 次里撞 2 次（0.47%），
+     表现为 HTTP 200 + 业务 code=409（通用「违反数据约束」文案，用户看不出是撞号），整单回滚需重试。
+     撞号概率随并发/时长上升（估算 7 次/s 时约 2%/s 的秒级撞号概率）。
+  3) 同类风险：transport_task.task_no = T + 毫秒级时间戳 + 2 位随机（100 种），同毫秒并发也会撞（概率低但非零）；
+    customs_declaration 的查重先按 order_no 再 insert，对「不同订单撞号」无防护。
+  建议修复（未改代码，待确认）：declaration_no 改为毫秒级时间戳 + 3~4 位随机（与 task_no 同思路，如
+    CDyyyyMMddHHmmssSSS + 3 位），或唯一键冲突时重试生成（小事务重试 3 次），或改为 DB 序列；
+    同时把 409 通用文案对「报关单号冲突」给出可重试提示。顺带 unittest 覆盖并发 confirm 的报关单号唯一性。
+
+四、SQL 摘要（5 线程 60s；TRUNCATE 后采集，见 evidence/digest_s6confirm.txt）
+  主要耗时：countQuery 3.5s + COMMIT 2.0s + sys_audit_log INSERT 1.8s（425 次 × 4.21ms）+ 分页查询 1.5s + 明细查询 1.5s。
+  确认写路径每次含：insert transport_task 0.49ms、update purchase_order 0.24ms、insert customs_declaration 0.19ms。
+
+证据：evidence/S6_confirm_summary.txt、evidence/digest_s6confirm.txt、evidence/s6confirm_dup_errors.txt；
+     out/s6c_t1.jtl、out/S6_confirm.jtl、out/s6c_probe.jtl（jtl 本地）；out/service_s6confirm.log。
+跑完已用 seed_perf.sql 恢复 10,008 行并清 S6C-% 残留（seed_perf.sql / seed_perf_100k.sql 清理段已加 S6C-%）。

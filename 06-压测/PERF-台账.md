@@ -1,6 +1,6 @@
 # coldchain 压测 PERF 台账（2026-12-17）
 
-> 口径：一条瓶颈一条记录。复测纪律 = 同机、同数据（`seed_perf.sql` → `purchase_order` 10,008 行）、同脚本（`plan/S2_mixed.jmx`）、同参数（`think=0`、`ramp=30`、`duration=300`、前 120s 预热不计）、只改一个变量。
+> 口径：一条瓶颈一条记录。复测纪律 = 同机、同数据（`seed_perf.sql` → `purchase_order` 10,008 行；**10 万行放大档单列**，`seed_perf_100k.sql` → 100,008 行）、同脚本（`plan/S2_mixed.jmx`）、同参数（`think=0`、`ramp=30`、`duration=300`、前 120s 预热不计）、只改一个变量。
 > 原始结果在 `out/*.jtl`（本地 ~730MB，不入 git），监控与 digest 原件在 `evidence/`。
 
 | 编号 | 级别 | 状态 | 一句话 |
@@ -17,12 +17,14 @@
 |---|---|
 | 级别 / 状态 | P2 性能缺陷 · 复现 · **未闭环** |
 | 场景 / 档位 | S2 100 线程 × think=300（业务混合 1:3:1），以及 FIX / FIX2 100 线程档 |
-| 现象 | CAP 首轮与复现轮 `stat_all` **p99 均 59ms**（p50 4–5 / p95 6ms），复现轮 max 1146ms；FIX 100 档 stat p99 41ms / purchase max 1920ms；FIX2 purchase max 742–780ms、user max 770ms。**0 错误**。 |
+| 现象 | CAP 首轮与复现轮 `stat_all` **p99 均 59ms**（p50 4–5 / p95 6ms），复现轮 max 1146ms；FIX 100 档 stat p99 41ms / purchase max 1920ms；FIX2 purchase max 742–780ms、user max 770ms。perf01 专项：≥100ms 144 条、≥500ms 1 条、max 516ms，集中于相隔 5.2s 的两次三接口同时停顿。**均 0 错误**。 |
 | 影响 | <1% 请求长尾，p95 基本不变；不是容量结论，不能混进 TPS 判读。 |
 | 已排除 | GC（CAP 轮 FGC 0 次、GCT 0.951s / 1192s = 0.08%）；IO（物理读 Δ0，buffer pool 命中 100%）；锁（`Innodb_row_lock_waits` Δ0）；错误（fail=0）。 |
 | 候选根因 | ① 同机 JMeter + 应用 + MySQL 抢 CPU 的调度/排队延迟（最主要）；② `OrderTimeoutScheduler.listAll()` 每 60s 全表加载 10,008 行（digest 15 次 / 0.4s，周期性负载源）；③ JMeter 自身大样本 GC。 |
-| 证据 | `out/S2_100.jtl`、`out/S2_100_rep.jtl`、`out/FIX_100.jtl`、`out/FIX2_100.jtl`；`evidence/jstat_cap.txt`、`evidence/mysql_cap.txt`、`evidence/cpu_cap.csv` |
-| 未闭环原因 | FIX2 轮 `jstat_fix2.log` 未启动成功（0 字节），缺 GC 对照；根因验证需「100 线程 × think=300 单轮 + jstat(5s) + CPU 同时间窗」的专门一轮，本机 CPU 已长期 80–100%，收益低，**移至明天可选** |
+| 证据 | `out/S2_100.jtl`、`out/S2_100_rep.jtl`、`out/FIX_100.jtl`、`out/FIX2_100.jtl`、`out/perf01_100.jtl`、`out/perf01d_100.jtl`；`evidence/jstat_cap.txt`、`evidence/mysql_cap.txt`、`evidence/cpu_cap.csv`、`tail_perf01.csv`、`cpu_perf01.csv`、`jmeter_gcutil_perf01.txt`、`summary_perf01d.txt`、`cpu_perf01d.csv`、`jmeter_gcutil_perf01d.txt`、`safepoint_perf01d.txt` |
+| perf01 专项（2026-12-18） | 100 线程 × think=300：稳态 323.6 TPS、fail 0，max 516ms；应用 FGC 2→2 / GCT 0.186%，JMeter FGC 恒 1 / GCT 0.022→0.090s，MySQL 锁等待 0 / 物理读 1，CPU 均值 6.4% / 峰值 45.6%。**本轮排除应用 GC、JMeter GC、MySQL 锁/IO、整机 CPU 饱和**；剩非 GC 安全点、进程级调度与周期任务候选。 |
+| perf01d 专项（2026-12-20） | 脚本修好（安全点仅命令行传应用 JVM + `unset JAVA_TOOL_OPTIONS` + JMeter GC 监控）后同参数复跑：稳态 96,084 / **321.1 TPS** / fail 0，全段 max **19ms**，**≥100ms 0 条（未复现）**；应用安全点稳态 285 次 max **4.4ms**（全程最大 61.8ms 在启动段）、FGC 2→2 / GCT 0.158%；JMeter FGC 恒 1 / GCT 0.084s；MySQL 锁 Δ0 / 物理读 Δ22；CPU 均值 3.9% / 峰值 **10.9%**。 | 
+| 未闭环原因 | 同参数两轮 TPS 相近（323.6 / 321.1），差异在整机负载（CPU 峰值 45.6% vs 10.9%）→ 仍判 **同机抢争/调度延迟为主候选（未单独证认）**；本轮应用/JMeter GC、应用安全点、MySQL 锁/IO 全部无证据。短轮复现率 6/7，S3 60min 0 次。perf01c 轮因全局 `JAVA_TOOL_OPTIONS` 干扰 `jmeter.bat` 失败（已由脚本修复），证据冻结。 |
 | 判定 | 复现成立、不计为错误；归因写「同机 CPU 抢争 + 调度延迟（未单独证认）」，不写「已定位」 |
 
 ---
@@ -90,3 +92,46 @@
 | 缺口 | `jstat -gcutil`（gcutil 5s 日志）未生成，已由 `jstat -gc` 覆盖（`evidence/jstat_soak_MISSING.txt`） |
 | PERF-01 关联 | 60min 稳态下 **0 次 ≥500ms**（≥100ms 仅 3 次，max 102ms）→ 长尾未复现；PERF-01 仍限 100 线程/饱和同机工况，未闭环 |
 | 证据 | `evidence/S3_soak_summary.txt`、`jstat_soak_gc.txt`、`mysql_soak.txt`、`cpu_soak.csv`；`out/S3PRE_50.jtl`（12MB）、`out/S3_soak.jtl`（70.6MB，本地） |
+
+---
+
+## 附 · 10 万行放大档（数据量敏感性，2026-12-20；非缺陷）
+
+| 字段 | 内容 |
+|---|---|
+| 目的 / 变量 | 单变量：`purchase_order` 10,008 → **100,008 行**（`seed_perf_100k.sql`，27.6MB）；其余同 FIX2（`S2_mixed.jmx`、think=0、ramp=30、300s、预热 120s、50 / 100 线程）；脚本 `retest.sh --rows 100000` |
+| 结果（50 / 100 档） | **6039.8 / 6322.3 TPS**（FIX2 5830.1 / 6085.4，+3.6% / +3.9%，噪声内）；`purchase p95/p99` 25/39、54/106ms（FIX2 27/45、67/132，**-7.4% ~ -19.7%**）；`user p95/p99` 23/36、52/102ms；`stat_all p95` 1ms；**fail 0**；稳态 n=1,086,415 / 1,137,388。100 档 max 585ms（purchase）、540ms（user）各偶发 1 条 >500ms，属 PERF-01 已知形态 |
+| DB（digest，合计 4,534.6s） | 延迟关联分页 2,174,676 次 / 1.91ms / **91.8%**（单位成本不变）；`countQuery` 3,424 次 / 44.15ms / 151.2s = **3.3%**（单次 28.8→44.2ms ×1.53，5s 缓存压住调用 ≈5.4 次/s）；`listAll()` 7 次 / 447.5ms / 3.1s = 0.07%（单次 ×19，**唯一随行数超线性项**，频次低暂不构成瓶颈）；背景写入 `OrderTimeoutScheduler` 关单 18,888 单（UPDATE 4.8s + COMMIT 90.8s），因 seed 旧单，与 50 档预热 + 稳态前 137s 重叠，100 档无 |
+| 资源 | jstat `-gc`：OC 152→409MB、OU max 261MB、FGC 2→4、**GCT 0.328%**（<5%）；O% max 83.8%；JMeter FGC 1→1、GCT 0.849s；MySQL：连接恒 11（池 10+1）、running max 12、锁 Δ0、**物理读 Δ0**（逻辑读 311.2M）→ 全程 buffer pool 命中。**整机 CPU 本轮未采** |
+| 判定 | **10 倍行数无容量/延迟恶化**：在全表可装入 buffer pool（27.6MB < 128MB）范围内成立；不覆盖深翻页（page 1–500 仅前 10,000 行）与超 buffer pool 边界 |
+| 证据 | `out/summary_scale10x.txt`、`evidence/digest_scale10x.txt`、`out/seed_scale10x.txt`、`out/jstat_scale10x.log`、`out/jstat_gc_scale10x.log`、`out/jmeter_gcutil_scale10x.log`、`out/mysql_scale10x.log`、`out/service_scale10x.log`；`out/scale10x_{50,100}.jtl`（本地） |
+
+---
+
+## 附 · 深翻页档（10 万行 + page 1–5000，2026-12-20；设计限制，非缺陷）
+
+| 字段 | 内容 |
+|---|---|
+| 目的 / 变量 | 在 10 万行上把 `page` 上限 500 → **5000**（`--rows 100000 --max-page 5000`；平均 offset ≈5 万行、最深 ≈99,980）；其余同 scale10x（S2_mixed、think=0、ramp=30、300s、预热 120s、50 / 100 线程）。**最坏深翻页口径**，业务基线仍看 page 1–500 |
+| 结果（50 / 100 档） | **1121.3 / 1116.6 TPS**（对比 1–500 档 6039.8 / 6322.3，**-81.4% / -82.3%**）；`purchase p95/p99` 103/145、216/311ms（1–500 档 25/39、54/106）；`user p95/p99` 88/128、201/289ms；`stat p99` 53/186ms；**fail 0**；稳态 n=201,753 / 200,984。50→100 TPS -0.4%、purchase p95 +110% → **拐点前移 50 线程，深翻页容量 ≈1.1k TPS**。100 档 ≥500ms：purchase 85 条、user 14 条；max 793ms |
+| DB（digest 增量，6 条合计 5,791.8s；原表与 scale10x 累计） | 延迟关联分页 **398,433 次 / 14.25ms / 5,676.6s = 98.0%**（1–500 档 1.91ms → **×7.5**，随 offset 近线性）；`countQuery` 2,015 次 / 17.97ms / 36.2s = 0.63%；`user_list` 0.17ms 不变（延迟升高为连接池/DB CPU 排队级联）；调度器关单 14,520 单（COMMIT 47.9s）+ seed INSERT 5.5s |
+| 资源 | jstat -gc 21 行 / 600s：OC 143→307MB、OU max 106MB、FGC 2→3、**GCT 0.191%**；O% max 74.9%；MySQL：连接恒 11、running max 12、锁 Δ0、**物理读 Δ0**（仍全在 buffer pool）、逻辑读 Δ458.5M → 无 GC/IO/锁证据，瓶颈=单条分页 SQL 的 offset 扫描 |
+| 判定 / 建议 | 深翻页把同机容量从 ≈6.1k 压到 ≈1.1k TPS（-82%），50→100 不再扩展 → 与 PERF-03 残余项一致（offset 分页固有成本），**设计限制、非代码 bug**；产品侧限最大翻页深度或改 Keyset。未改代码 |
+| 证据 | `out/summary_deep10x.txt`、`evidence/digest_deep10x.txt`（累计，增量=deep10x−scale10x）、`out/seed_deep10x.txt`、`out/jstat_deep10x.log`、`out/jstat_gc_deep10x.log`、`out/jmeter_gcutil_deep10x.log`、`out/mysql_deep10x.log`、`out/service_deep10x.log`；`out/deep10x_{50,100}.jtl`（本地） |
+
+---
+
+## 附 · S6-confirm 确认/自动派车（2026-12-20；v2.4；基线场景，不参与容量）
+
+| 字段 | 内容 |
+|---|---|
+| 目的 / 变量 | 补 S6 排除的「确认 0→1 → 自动派车」。造数 `seed_perf_confirm.sql`：5,000 张 `S6C-%` 待确认且已支付（status=0 / payment_status=1）各带 1 条明细（goods_id=1，4.0℃，10 件）；JMX `plan/S6_confirm.jmx`：GET `/purchase/page?keyword=S6C-…` 取 id → PUT `/purchase/update {"orderStatus":1}`；全局递增序号每轮消耗 1 张。依赖：启用路线 17、闲置车辆 10、在岗司机 10（中国籍 5）；confirm 不改车辆/司机状态 |
+| 运行 | 试跑 5 线程 × 30s × think300（210 确认 0 撞）；对照 1 线程 × 60s × think300（`out/s6c_t1.jtl`）；基线 5 线程 × 60s × think300 ramp10（`out/S6_confirm.jtl`） |
+| 结果（1 线程） | 181 样本 Err 0/3.0/s；confirm_find_id 90 p95 16ms；po_confirm 90 **p95 23ms** p99 26 max 35 avg 20.6ms；DB status=1 90 / task 90 / decl 90 |
+| 结果（5 线程） | 858 样本 Err **2 (0.23%)** / 14.3 req/s（≈7.1 次确认/s）；confirm_find_id 428 全成 p95 20ms；po_confirm 425 = 423 成 + **2 fail**（p95 41ms、p99 92ms、max 186ms、avg 21.9ms） |
+| 失败根因 | 2 条均业务 code=409：`Duplicate entry 'CD20261220163224098' / 'CD20261220163230452' for key 'customs_declaration.uq_declaration_no'`。`declaration_no = CD + 秒级 yyyyMMddHHmmss + nextInt(1000)`，同秒并发不同订单撞号；`DataIntegrityViolationException` → 409 通用文案、确认事务整体回滚。同类风险 `task_no = T + 毫秒 + nextInt(100)`。**并发缺陷（非性能退化）** |
+| DB 核对 | 5 线程后 S6C status=1 423 / status=0 4577、task 423、declaration 423；status=1 且 payment_status≠1 = 0 → 失败整单回滚、无孤儿/半成品 |
+| SQL 摘要（清表后） | `digest_s6confirm.txt`：insert task 0.49ms / update order 0.24ms / insert declaration 0.19ms（各 425 次）；大头 countQuery 3.5s、COMMIT 2.0s、**sys_audit_log insert 1.8s（425×4.21ms）**、分页查询 1.5s、明细查询 1.5s |
+| 判定 / 下一步 | **确认/派车链路可压、单线程基线可用**；5 线程暴露**并发撞报关单号缺陷 2/425（0.47%）待修**（建议 declaration_no 毫秒+3~4 位随机 / 冲突重试 / DB 序列；409 文案可重试提示；补并发 confirm 用例）。本次未改代码 |
+| 遗留 / 收尾 | `retest.sh` 跑前已加 `TRUNCATE events_statements_summary_by_digest`（v2.4，解决 deep10x 累计）；两 seed 清理段已加 `S6C-%`；跑完已恢复 10,008 行、S6C 清零 |
+| 证据 | `evidence/S6_confirm_summary.txt`、`evidence/digest_s6confirm.txt`、`evidence/s6confirm_dup_errors.txt`；`out/S6_confirm.jtl`、`out/s6c_t1.jtl`、`out/s6c_probe.jtl`（本地）、`out/service_s6confirm.log` |

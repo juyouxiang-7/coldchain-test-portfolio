@@ -10,13 +10,16 @@
 #   --think 0          思考时间 ms（默认 0；长稳用 300）
 #   --ramp 30          ramp-up 秒（默认 30）
 #   --warmup 120       读数预热秒（默认 120）
+#   --rows 10000       造数行数：10000（seed_perf.sql）或 100000（seed_perf_100k.sql，10 万放大档）
+#   --max-page 500     分页随机上限 page=1..maxPage（默认 500；深翻页用 5000，配 --rows 100000）
 #   --build            先停服务并 mvn -o package（默认不打包）
 #   --keep-service     跑完保留 8086 实例（默认停止）
 #   --no-monitor       不启 jstat / mysql 监控
+#   --safepoint        应用 JVM 加 -XX:+PrintGCApplicationStoppedTime（只作用于应用，不导出全局）
 #   --dry-run          只打印计划，不执行
 #
 # 做的事（同机 transport_perf，不动 transport_ci）:
-#   停旧 8086/jstat -> (可选)打包 -> seed_perf.sql 重灌（校验 10008）-> 起 8086
+#   停旧 8086/jstat -> (可选)打包 -> 清空 digest -> seed 重灌（10k 校验 10008 / 100k 校验 100008）-> 起 8086
 #   -> 登录+分页冒烟 -> 起 jstat(-gcutil/-gc)/mysql 监控 -> 逐档 JMeter(S2_mixed.jmx)
 #   -> 停监控 -> digest tee evidence/digest_<tag>.txt -> summarize.py 汇总
 #
@@ -49,6 +52,9 @@ WARMUP=120
 BUILD=0
 KEEP=0
 MONITOR=1
+SAFEPOINT=0
+ROWS=10000
+MAXPAGE=500
 DRY=0
 
 while [ $# -gt 0 ]; do
@@ -62,11 +68,25 @@ while [ $# -gt 0 ]; do
     --build) BUILD=1; shift ;;
     --keep-service) KEEP=1; shift ;;
     --no-monitor) MONITOR=0; shift ;;
+    --safepoint) SAFEPOINT=1; shift ;;
+    --rows) ROWS="$2"; shift 2 ;;
+    --max-page) MAXPAGE="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "unknown option: $1"; exit 2 ;;
   esac
 done
+
+case "$ROWS" in
+  10000)  SEED="seed_perf.sql" ;;
+  100000) SEED="seed_perf_100k.sql" ;;
+  *) echo "unsupported --rows $ROWS (10000 | 100000)"; exit 2 ;;
+esac
+EXPECT=$((ROWS + 8))
+case "$MAXPAGE" in
+  ''|*[!0-9]*) echo "unsupported --max-page $MAXPAGE (positive integer)"; exit 2 ;;
+esac
+[ "$MAXPAGE" -ge 1 ] || { echo "unsupported --max-page $MAXPAGE (must be >= 1)"; exit 2; }
 
 mkdir -p "$OUT" "$EVI"
 CK="$OUT/_ck_${TAG}.txt"
@@ -101,15 +121,16 @@ trap cleanup EXIT
 
 # ---------- dry-run ----------
 if [ "$DRY" = 1 ]; then
-  echo "[dry-run] tag=$TAG threads=$THREADS duration=${DUR}s think=${THINK}ms ramp=$RAMP warmup=$WARMUP build=$BUILD keep=$KEEP monitor=$MONITOR"
+  echo "[dry-run] tag=$TAG threads=$THREADS duration=${DUR}s think=${THINK}ms ramp=$RAMP warmup=$WARMUP build=$BUILD keep=$KEEP monitor=$MONITOR safepoint=$SAFEPOINT rows=$ROWS seed=$SEED maxPage=$MAXPAGE"
+  echo "[dry-run] 0) truncate performance_schema.events_statements_summary_by_digest（只留本轮 SQL 统计）"
   echo "[dry-run] 1) 停旧 8086 / jstat"
   [ "$BUILD" = 1 ] && echo "[dry-run] 2) mvn -q -o -DskipTests package (in $SRC, JAVA_HOME=jdk1.8.0_261)"
-  echo "[dry-run] 3) mysql < seed_perf.sql ; 校验 purchase_order=10008"
-  echo "[dry-run] 4) 起 8086 (DB_NAME=transport_perf, mapper=info, log -> $OUT/service_$TAG.log)"
-  echo "[dry-run] 5) 冒烟: POST /api/login code=200 ; GET /purchase/page total=10008"
-  [ "$MONITOR" = 1 ] && echo "[dry-run] 6) 监控: jstat -gcutil 5s, jstat -gc 30s, mysql(sha) loop 5s"
+  echo "[dry-run] 3) mysql < $SEED ; 校验 purchase_order=$EXPECT"
+  echo "[dry-run] 4) 起 8086 (DB_NAME=transport_perf, mapper=info, safepoint=$SAFEPOINT, log -> $OUT/service_$TAG.log)"
+  echo "[dry-run] 5) 冒烟: POST /api/login ; GET /purchase/page total=$EXPECT"
+  [ "$MONITOR" = 1 ] && echo "[dry-run] 6) 监控: jstat -gcutil 5s, jstat -gc 30s, mysql(sha) loop 5s, JMeter jstat -gcutil 5s"
   for t in $(echo "$THREADS" | tr ',' ' '); do
-    echo "[dry-run] 7) jmeter -n -t plan/S2_mixed.jmx -l out/${TAG}_${t}.jtl -e -o out/${TAG}_${t} -Jthreads=$t -Jramp=$RAMP -Jduration=$DUR -Jthink=$THINK"
+    echo "[dry-run] 7) jmeter -n -t plan/S2_mixed.jmx -l out/${TAG}_${t}.jtl -e -o out/${TAG}_${t} -Jthreads=$t -Jramp=$RAMP -Jduration=$DUR -Jthink=$THINK -JmaxPage=$MAXPAGE"
   done
   echo "[dry-run] 8) digest -> $EVI/digest_${TAG}.txt ; summarize.py --tag $TAG --threads $THREADS --warmup $WARMUP"
   echo "[dry-run] 9) cleanup (stop monitors; stop 8086=$([ "$KEEP" = 1 ] && echo no || echo yes))"
@@ -117,6 +138,12 @@ if [ "$DRY" = 1 ]; then
 fi
 
 # ---------- preflight ----------
+# 全局 JAVA_TOOL_OPTIONS 会污染 jmeter.bat 的 java -version 解析（perf01c 失败根因），统一清掉
+if [ -n "${JAVA_TOOL_OPTIONS:-}" ]; then
+  log "清除外部 JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS}（避免干扰 JMeter 启动）"
+fi
+unset JAVA_TOOL_OPTIONS
+
 [ -x "$JAVA" ] || die "java not found: $JAVA"
 [ -x "$JPS" ] || die "jps not found: $JPS"
 [ -x "$JSTAT" ] || die "jstat not found: $JSTAT"
@@ -124,7 +151,7 @@ fi
 [ -f "$JMETER" ] || die "jmeter.bat not found: $JMETER"
 [ -x "$PY" ] || die "python not found: $PY"
 [ -f "$PERF/plan/S2_mixed.jmx" ] || die "missing plan/S2_mixed.jmx"
-[ -f "$PERF/seed_perf.sql" ] || die "missing seed_perf.sql"
+[ -f "$PERF/$SEED" ] || die "missing $SEED"
 [ -f "$ROOT/01-接口自动化/config/config.py" ] || die "missing config.py (for DEMO_PASSWORD)"
 
 PW="$(grep -m1 '^spring.datasource.password=' "$SRC/config/application.properties" | cut -d= -f2- | tr -d '\r')"
@@ -133,6 +160,10 @@ export MYSQL_PWD="$PW"
   || die "MySQL 不可用：请先用管理员 PowerShell 执行 net start MySQL8（或手动起 mysqld）"
 
 # ---------- 1) stop old ----------
+# 先清 digest：否则本轮 digest 会叠上一轮累计（deep10x 曾与 scale10x 混在一起）
+log "清空 performance_schema digest（本轮 SQL 统计只算本轮）"
+"$MYSQL" -h127.0.0.1 -uroot -e "TRUNCATE TABLE performance_schema.events_statements_summary_by_digest" >/dev/null 2>&1 \
+  || log "WARN: digest 清空失败（本轮 digest 仍会累计上一轮）"
 log "停旧 8086 / jstat"
 stop_service
 sleep 2
@@ -145,17 +176,19 @@ if [ "$BUILD" = 1 ]; then
 fi
 
 # ---------- 3) seed ----------
-log "灌数 seed_perf.sql"
-if ! "$MYSQL" --default-character-set=utf8mb4 -h127.0.0.1 -uroot transport_perf < "$PERF/seed_perf.sql" > "$OUT/seed_${TAG}.txt" 2>&1; then
-  tail -5 "$OUT/seed_${TAG}.txt"; die "seed_perf.sql 失败"
+log "灌数 $SEED（rows=$ROWS，期望 $EXPECT）"
+if ! "$MYSQL" --default-character-set=utf8mb4 -h127.0.0.1 -uroot transport_perf < "$PERF/$SEED" > "$OUT/seed_${TAG}.txt" 2>&1; then
+  tail -5 "$OUT/seed_${TAG}.txt"; die "$SEED 失败"
 fi
 rows="$("$MYSQL" -N -B -h127.0.0.1 -uroot -e "SELECT COUNT(*) FROM transport_perf.purchase_order" 2>/dev/null)"
-[ "$rows" = "10008" ] || die "seed 后 purchase_order=$rows，期望 10008"
+[ "$rows" = "$EXPECT" ] || die "seed 后 purchase_order=$rows，期望 $EXPECT"
 log "seed OK: purchase_order=$rows"
 
 # ---------- 4) start 8086 ----------
-log "起 8086（transport_perf，mapper=info）"
-( cd "$SRC" && DB_NAME=transport_perf "$JAVA" -Dfile.encoding=UTF-8 \
+log "起 8086（transport_perf，mapper=info，safepoint=$SAFEPOINT）"
+SAFE_OPTS=""
+[ "$SAFEPOINT" = 1 ] && SAFE_OPTS="-XX:+PrintGCApplicationStoppedTime -XX:+PrintGCDateStamps"
+( cd "$SRC" && DB_NAME=transport_perf "$JAVA" -Dfile.encoding=UTF-8 $SAFE_OPTS \
     -jar target/coldchain-0.0.1-SNAPSHOT.jar --server.port=8086 \
     --logging.level.com.example.coldchain.mapper=info > "$OUT/service_${TAG}.log" 2>&1 & )
 SERVICE_STARTED=1
@@ -181,7 +214,7 @@ curl -s -m 5 -c "$CK" -H "Content-Type: application/json" \
   http://127.0.0.1:8086/api/login > "$OUT/_login_${TAG}.txt"
 grep -q '"code":200' "$OUT/_login_${TAG}.txt" || { cat "$OUT/_login_${TAG}.txt" | head -c 200; echo; die "登录冒烟失败"; }
 PAGE="$(curl -s -m 5 -b "$CK" 'http://127.0.0.1:8086/purchase/page?page=1&size=1')"
-echo "$PAGE" | tr -d ' ' | grep -q '"total":10008' || { echo "$PAGE" | head -c 200; echo; die "分页冒烟 total != 10008"; }
+echo "$PAGE" | tr -d ' ' | grep -q "\"total\":$EXPECT" || { echo "$PAGE" | head -c 200; echo; die "分页冒烟 total != $EXPECT"; }
 rm -f "$OUT/_login_${TAG}.txt"
 log "冒烟 OK"
 
@@ -211,16 +244,41 @@ fi
 # ---------- 7) JMeter ----------
 for t in $(echo "$THREADS" | tr ',' ' '); do
   rm -rf "$OUT/${TAG}_${t}" "$OUT/${TAG}_${t}.jtl" 2>/dev/null || true
-  log "JMeter threads=$t duration=${DUR}s think=${THINK}ms ramp=${RAMP}s"
+  rm -f "$OUT/jmeter_gcutil_${TAG}.log"
+  if [ "$MONITOR" = 1 ]; then
+    # 后台等 JMeter 进程起来后采它自己的 GC（只靠 jps 找 PID，不依赖环境变量）
+    (
+      jm_pid=""
+      for i in $(seq 1 60); do
+        jm_pid="$("$JPS" -l 2>/dev/null | awk '/ApacheJMeter|org\.apache\.jmeter/{print $1; exit}')"
+        [ -n "$jm_pid" ] && break
+        sleep 1
+      done
+      if [ -z "$jm_pid" ]; then
+        echo "JMeter PID not found" > "$OUT/jmeter_gcutil_${TAG}.log"
+        exit 0
+      fi
+      "$JSTAT" -gcutil "$jm_pid" 5000 > "$OUT/jmeter_gcutil_${TAG}.log" 2>&1 &
+    ) &
+  fi
+  log "JMeter threads=$t duration=${DUR}s think=${THINK}ms ramp=${RAMP}s maxPage=${MAXPAGE}"
   ( cd "$PERF" && "$JMETER" -n -t plan/S2_mixed.jmx \
       -l "out/${TAG}_${t}.jtl" -e -o "out/${TAG}_${t}" \
-      "-Jthreads=$t" "-Jramp=$RAMP" "-Jduration=$DUR" "-Jthink=$THINK" ) \
+      "-Jthreads=$t" "-Jramp=$RAMP" "-Jduration=$DUR" "-Jthink=$THINK" "-JmaxPage=$MAXPAGE" ) \
       > "$OUT/jmeter_${TAG}_${t}.out" 2>&1
   rc=$?
   echo "  rc=$rc $(grep -a 'summary =' "$OUT/jmeter_${TAG}_${t}.out" | tail -1)"
 done
 
-# ---------- 8) stop monitors + digest ----------
+# ---------- 8) monitor check + stop monitors + digest ----------
+if [ "$MONITOR" = 1 ]; then
+  log "监控文件校验"
+  for f in "jstat_${TAG}.log" "jstat_gc_${TAG}.log" "jmeter_gcutil_${TAG}.log"; do
+    n="$(wc -l < "$OUT/$f" 2>/dev/null || echo 0)"
+    log "  $f: $n 行"
+    [ "$n" -ge 2 ] || log "WARN: $f 只有 $n 行（该监控不可用于归因）"
+  done
+fi
 taskkill //IM jstat.exe //F >/dev/null 2>&1 || true
 MON_STARTED=0
 log "digest -> evidence/digest_${TAG}.txt"

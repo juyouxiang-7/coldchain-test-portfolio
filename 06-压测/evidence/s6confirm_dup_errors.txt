@@ -1,0 +1,4 @@
+# 2026-12-20 S6 确认/自动派车 5 线程 60s 运行期间服务日志（out/service_s6confirm.log 摘录）
+# 来源：GlobalExceptionHandler 捕获 DataIntegrityViolationException（报关单号唯一键碰撞）
+2026-12-20 16:32:24.435  WARN 2872 --- [nio-8086-exec-8] c.e.c.common.GlobalExceptionHandler      : 数据完整性约束拒绝: Duplicate entry 'CD20261220163224098' for key 'customs_declaration.uq_declaration_no'
+2026-12-20 16:32:30.482  WARN 2872 --- [io-8086-exec-10] c.e.c.common.GlobalExceptionHandler      : 数据完整性约束拒绝: Duplicate entry 'CD20261220163230452' for key 'customs_declaration.uq_declaration_no'

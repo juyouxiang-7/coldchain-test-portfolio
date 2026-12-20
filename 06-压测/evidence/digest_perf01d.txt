@@ -1,0 +1,9 @@
+sql_txt	calls	avg_ms	total_s	rows_examined
+SELECT `po` . * , `s` . `supplier_name` , `w` . `warehouse_name` FROM ( SELECT `po` . `id` FROM `purchase	78071	1.78	138.8	7806002
+SELECT * FROM `sys_user` ORDER BY `create_time` DESC	25934	0.39	10.1	1192550
+COMMIT	1888	3.02	5.7	0
+INSERT INTO `purchase_order` ( `order_no` , `supplier_id` , `warehouse_id` , `total_amount` , `currency` 	1	1040.71	1	73
+SELECT COUNT ( * ) FROM `purchase_order` `po`	250	2.04	0.5	0
+UPDATE `purchase_order` SET `order_status` = ? , `update_time` = NOW ( ) WHERE `id` = ? AND `order_status	1888	0.21	0.4	1888
+SELECT `id` , `order_no` , `supplier_id` , `warehouse_id` , `total_amount` , `currency` , `order_status` 	1888	0.11	0.2	1888
+DELETE FROM `purchase_order` WHERE `order_no` LIKE ?	3	70.05	0.2	10008
