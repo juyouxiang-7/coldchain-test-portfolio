@@ -71,6 +71,26 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # 2026-12-20 run 62：Maven Central（repo.maven.apache.org）对 GitHub 共享 runner 出口 IP
+      # 返回 429 Too Many Requests，pipeline.sh 的重试 3 次全部撞限流，[2/7] mvn test 直接失败。
+      # 改用 Google 托管的 Central 全量镜像（对 GitHub runner 稳定）；只写 CI 的 ~/.m2/settings.xml，
+      # 不动本机仓库。该镜像若偶发不可用，可换成 https://maven.aliyun.com/repository/public。
+      - name: 配置 Maven 镜像（规避 Central 429）
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+
       - name: 安装 Python
         uses: actions/setup-python@v5
         with:
@@ -122,6 +142,26 @@ jobs:
           java-version: "8"
           distribution: temurin
           cache: maven
+
+      # 2026-12-20 run 62：Maven Central（repo.maven.apache.org）对 GitHub 共享 runner 出口 IP
+      # 返回 429 Too Many Requests，pipeline.sh 的重试 3 次全部撞限流，[2/7] mvn test 直接失败。
+      # 改用 Google 托管的 Central 全量镜像（对 GitHub runner 稳定）；只写 CI 的 ~/.m2/settings.xml，
+      # 不动本机仓库。该镜像若偶发不可用，可换成 https://maven.aliyun.com/repository/public。
+      - name: 配置 Maven 镜像（规避 Central 429）
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
 
       - name: 安装 Python
         uses: actions/setup-python@v5
@@ -213,6 +253,26 @@ jobs:
           java-version: "8"
           distribution: temurin
           cache: maven
+
+      # 2026-12-20 run 62：Maven Central（repo.maven.apache.org）对 GitHub 共享 runner 出口 IP
+      # 返回 429 Too Many Requests，pipeline.sh 的重试 3 次全部撞限流，[2/7] mvn test 直接失败。
+      # 改用 Google 托管的 Central 全量镜像（对 GitHub runner 稳定）；只写 CI 的 ~/.m2/settings.xml，
+      # 不动本机仓库。该镜像若偶发不可用，可换成 https://maven.aliyun.com/repository/public。
+      - name: 配置 Maven 镜像（规避 Central 429）
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
 
       - name: 安装 Python
         uses: actions/setup-python@v5

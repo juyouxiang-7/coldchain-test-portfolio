@@ -13,10 +13,16 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     @Autowired
     private PurchaseOrderMapper purchaseOrderMapper;
 
-    /** PERF-03：分页 total 每次翻页都全表 count（10,008 行/次，占 DB 时间 86.8%）→ 按 (keyword,status) 做 5s TTL 缓存 */
+    /** PERF-03：分页 total 每次翻页都全表 count（10,008 行/次，占 DB 时间 86.8%）→ 按 (keyword,status) 做 5s TTL 缓存；
+     *  写采购单/明细时立即失效（见 CountCacheEvictInterceptor），保证新增后 total 不滞后。 */
     private static final long COUNT_CACHE_TTL_MS = 5000L;
-    private final java.util.concurrent.ConcurrentHashMap<String, long[]> countCache =
+    private static final java.util.concurrent.ConcurrentHashMap<String, long[]> countCache =
             new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 写操作后清空分页 total 缓存（供 CountCacheEvictInterceptor 调用） */
+    public static void clearCountCache() {
+        countCache.clear();
+    }
 
     @Override
     public List<PurchaseOrder> listAll() {

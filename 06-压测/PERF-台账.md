@@ -157,3 +157,14 @@
 | 实跑（80 并发 × 2 轮，新 jar 8086 + transport_perf） | 第 1 轮 80/80、task 80、decl 80、单号去重 80/80、0.60s（133 次/s）；第 2 轮 80/80、0.28s（284 次/s）；总计 160 单全部 code=200、落库一致、rc=0；清理 4 表各 160，DB 回到 10,008 |
 | 复现力 | 旧实现 k 个同秒并发撞号概率 ≈ 1-exp(-k(k-1)/2000)，k=80 约 96%/轮、2 轮 ≈99.8% |
 | 判定 | BUG-161 的两项可选遗留（409 可重试文案、接口层并发确认回归）均已补齐，不改 204 条 Excel 口径 |
+
+### 附 · CI 回归修复（TC-STAT-004 缓存写失效 + Central 429 镜像，2026-12-20）
+
+| 字段 | 内容 |
+|---|---|
+| 触发 | 用户反馈「CI 集成第二步就出错」→ 拉 GitHub Actions 日志查实：run 62 `[2/7] mvn test` 撞 `repo.maven.apache.org` **429**（重试 3 次全 429）；往前 run 54~61（`d457ec4` 起）稳定红在 `[6/7] 接口自动化` 的 **TC-STAT-004**（`taskCount=14` vs DB 17，203/204） |
+| 根因 | ① PERF-02/03 两处 5s 缓存写后不失效 → 建/删任务后 `/stat/all` 读旧快照，与 DB 交叉比对差 3；② CI 共享 runner 出口 IP 被 Maven Central 限流 429 |
+| 修复 | ① 新增 `common/CountCacheEvictInterceptor`（MyBatis `Executor.update` 插件）：5 个 mapper 写成功后清 `StatController.clearStatAllCache()` + `PurchaseOrderServiceImpl.clearCountCache()`，缓存字段改 static；白盒 `CountCacheEvictInterceptorTest` 2 例；② `ci.yml` 三个 job 加 Maven 镜像步骤（Google Central 镜像，仅 CI） |
+| 验证 | `mvn -o test` **89（88 过/1 跳/0 失败）**；本地 `ci/pipeline.sh --fresh --skip-ui` **7 步全过、接口 204/204**（修复前 203/204）；8085 已停；云端 429 待下次推送验证 |
+| 证据 | `evidence/ci_rerun_20261220.txt`；`results.md §24`；缺陷台账 BUG-162 |
+| 判定 | 性能缓存回归已闭环；CI 429 属外部限流，镜像兜底已落配置 |

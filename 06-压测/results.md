@@ -370,3 +370,15 @@ jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=
 - 接口层并发回归：新增 `01-接口自动化/testcases/test_confirm_concurrent.py`（脚本模式，lazy 连库、跑完按前缀 `CNF<时间戳>*` 清理）——资源自检（启用路线/温控覆盖 4.0℃ 闲置车辆≥2/在岗司机≥2 含中国籍≥2）→ 每轮造 80 张待确认已支付订单（含明细）→ 80 线程 Barrier 同时 `PUT /purchase/update {"orderStatus":1}` → 断言全 `code=200`、DB 80=80=80、`task_no`/`declaration_no` 去重 80/80。挂入 `run.py --suite confirm`（`--suite all` 同步执行）。
 - 实跑（新 jar 8086 + `transport_perf`，默认 80 并发 × 2 轮）：第 1 轮 80/80 成功、task 80、declaration 80、单号去重 80/80、0.60s（133 次/s）；第 2 轮 80/80、0.28s（284 次/s）；**2 轮 × 80 全部通过、rc=0**；清理 4 表各 160 条，DB 回到 10,008 行。复现力依据：旧实现 k 个同秒并发撞号概率 ≈ 1-exp(-k(k-1)/2000)，k=80 约 96%/轮、2 轮 ≈99.8%。
 - 收尾：8086 已停；`01-接口自动化` 204 条 Excel 口径不变（并发脚本为脚本模式，不计入 204）。
+
+## 24. CI 集成排错：缓存写失效（TC-STAT-004）+ Maven Central 429 镜像（2026-12-20）
+
+- 现象（GitHub Actions 公共 API 拉日志查实）：
+  - **run 54~61**（`d457ec4` 起，12-17 首次转红）：`[6/7] 接口自动化` 稳定红 1 条 **TC-STAT-004** —— `AssertionError: API 与 DB 不一致：$.data.taskCount = 14（API），DB = 17；select count(*) from transport_task where deleted = 0`，白名单外失败 203/204。最近一次全绿是 run 53（`e2d6dc5`）→ 与 PERF-02/03 缓存上线同批。
+  - **run 62**（`2252a74`）：更早的 `[2/7] 构建 + 单测 + 覆盖率` 就失败 —— `spring-boot-maven-plugin:2.7.18` 从 `repo.maven.apache.org` 取不到，`status code: 429 Too Many Requests`，脚本重试 3 次全 429（setup-java 缓存命中但本地仓库未含该插件 pom）；同刻 quality-gate job 绿。
+- 根因：PERF-02（`StatController` `/stat/all` 快照）与 PERF-03（`PurchaseOrderServiceImpl` 分页 total）两处 5s TTL 缓存**写后不失效**。用例先建/删任务再立即调 `/stat/all` 与 DB 交叉比对，读到旧快照 → 稳定差 3。属性能优化的行为副作用（此前只记录「最多滞后 5s」未落测试口径），非环境抖动。
+- 修复（缓存写失效）：新增 `03-源代码/.../common/CountCacheEvictInterceptor.java`（MyBatis `Executor.update` 插件）——`SysUserMapper` / `GoodsMapper` / `PurchaseOrderMapper` / `PurchaseOrderItemMapper` / `TransportTaskMapper` 任一写语句成功后，清 `StatController.clearStatAllCache()` 与 `PurchaseOrderServiceImpl.clearCountCache()`；两处缓存字段改 static；读路径的 5s 缓存与压测收益不变。新增白盒 `CountCacheEvictInterceptorTest` 2 例（映射清单/不相关 mapper）。
+- 修复（CI 429）：`.github/workflows/ci.yml` 三个 job 安装 JDK 后加一步写 `~/.m2/settings.xml`，把 `central` 镜像到 Google 托管的 Central 全量镜像（`https://maven-central.storage-download.googleapis.com/maven2/`，备选阿里云 `https://maven.aliyun.com/repository/public`）；只影响 CI，不动本机仓库。YAML 解析校验通过。
+- 本地验证：`mvn -o test` **89 个（88 通过 / 1 跳过 / 0 失败）**；`bash ci/pipeline.sh --fresh --skip-ui`（本地 transport_ci）**全 7 步通过、接口 204/204 全过**（修复前同链路 203/204），8085 已停。云端 429 需等下次推送后在 Actions 验证。
+- 证据：`evidence/ci_rerun_20261220.txt`（含 run 62 / run 54~61 日志摘录与本地复跑输出）；`03-源代码/ci/out/_local_rerun.log`（本地，忽略）。
+- 教训：性能优化引入的行为变更（TTL 滞后）必须同步进一致性用例口径，否则 CI 会以「稳定红 1 条」的形态暴露，且烧掉 8 次运行才被追到根因。

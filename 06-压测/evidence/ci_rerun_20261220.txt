@@ -1,0 +1,60 @@
+# CI 集成排错证据（2026-12-20）
+
+数据来源：GitHub Actions 公共 API 下载的本次及历史 run 日志（juyouxiang-7/coldchain-test-portfolio，仓库公开，日志经本机已存 git 凭据读取）。
+
+## 1) run 62（2252a74）失败：第 2 步 mvn 撞 Maven Central 429（外部限流）
+
+```
+[1/7] 环境自检
+  OK   Maven / Python / MySQL 客户端就位
+  OK   库口令已加载（来源：本地配置/环境变量，不回显）
+  OK   MySQL 连通 127.0.0.1:3306
+
+[2/7] 构建 + 单测 + 覆盖率
+  WARN mvn 第 1 次因网络/限流失败，20s 后重试（.../ci/out/mvn-test.log）
+         [ERROR] The following artifacts could not be resolved: org.springframework.boot:spring-boot-maven-plugin:pom:2.7.18 (absent):
+         Could not transfer artifact ... from/to central (https://repo.maven.apache.org/maven2): status code: 429, reason phrase: Too Many Requests (429)
+  WARN mvn 第 2 次因网络/限流失败，30s 后重试（.../ci/out/mvn-test.log）
+         [ERROR] 同上（429）
+  FAIL mvn test 失败（完整日志 ci/out/mvn-test.log）
+##[error]Process completed with exit code 1.
+```
+
+- 安装 JDK 8 步骤日志：`Cache hit for: setup-java-Linux-x64-maven-a975961af760b7459d44`，缓存命中但本地仓库缺 `spring-boot-maven-plugin:2.7.18` 的 pom，仍回源 Central，撞 429；重试 3 次全 429。
+- 质量门禁 job（同时刻）成功；只有 pipeline job 需要解析该插件。
+- 修复：`.github/workflows/ci.yml` 三个 job 在安装 JDK 后新增一步写 `~/.m2/settings.xml`，把 `central` 镜像到 Google 托管的 Central 全量镜像 `https://maven-central.storage-download.googleapis.com/maven2/`（备选阿里云 `https://maven.aliyun.com/repository/public`）；只影响 CI，不改本机仓库。YAML 解析校验通过。
+
+## 2) run 54~61：接口自动化稳定红 1 条 TC-STAT-004（PERF-02/03 缓存回归）
+
+```
+[2/7] 构建 + 单测 + 覆盖率   OK   单测：统计 85 个 ...
+[3/7] 重建隔离测试库 transport_ci   OK
+[4/7] 打包可执行 jar   OK
+[5/7] 启动服务（端口 8085 / 库 transport_ci）   OK
+[6/7] 接口自动化（全部批次，204 条）
+        FAILED testcases/test_cases.py::test_api[TC-STAT-004] - AssertionError: API 与 DB 不一致：$.data.taskCount = 14（API），DB = 17；SQL：select count(*) from transport_task where deleted = 0
+        白名单外失败： TC-STAT-004
+  FAIL 接口测试出现新失败（通过 203 / 失败 1 / 共 204），需排查 ci/out/api.log
+```
+
+- 首次转红：run 54（commit d457ec4，2026-12-17，PERF-02/03 缓存上线）；run 53（e2d6dc5）为最近一次全绿。
+- 根因：`/stat/all`（`StatController`）与分页 total（`PurchaseOrderServiceImpl.cachedCountQuery`）各加 5s TTL 缓存后，写操作未失效缓存。用例序列里先建任务再立即调 `/stat/all` 交叉比对 DB，读到旧快照 `taskCount=14`，DB 已 17。
+- 修复：新增 `common/CountCacheEvictInterceptor`（MyBatis `Executor.update` 插件）：`SysUserMapper` / `GoodsMapper` / `PurchaseOrderMapper` / `PurchaseOrderItemMapper` / `TransportTaskMapper` 任一写语句成功后，清空 `StatController` 统计快照与 `PurchaseOrderServiceImpl` 分页 total 缓存；读路径 5s 缓存与压测收益不变。两处缓存字段改 static 并暴露 `clear*` 静态方法。
+- 护栏：新增白盒 `CountCacheEvictInterceptorTest`（2 例，锁定 5 个映射命名空间匹配 / 不相关 mapper 不触发）。
+
+## 3) 本地复跑验证（同脚本 `ci/pipeline.sh --fresh --skip-ui`，transport_ci）
+
+```
+[1/7] 环境自检                             OK
+[2/7] 构建 + 单测 + 覆盖率                  OK   单测：统计 89 个，执行通过 88 个，失败 0，错误 0，跳过 1；覆盖率 11%
+[3/7] 重建隔离测试库 transport_ci           OK   建表完成 / 迁移 16 成功 1 失败（预期内）/ 结构探针通过
+[4/7] 打包可执行 jar                        OK   30M
+[5/7] 启动服务（端口 8085 / 库 transport_ci） OK  2s 就绪；登录探测通过（admin）
+[6/7] 接口自动化（全部批次，204 条）          OK   通过 204 / 失败 0 / 共 204 全过
+[7/7] UI 冒烟                              WARN 已跳过（--skip-ui）
+  流水线通过
+```
+
+- 本地 `mvn -o test`：89 个测试（含新增 2 例）0 失败 1 跳过。
+- 结论：TC-STAT-004 修复生效（204/204 全过）；CI 的 429 必须靠镜像配置在云端验证（本地无法复现云端出口 IP 限流）。
+- 本地复跑日志：`03-源代码/ci/out/_local_rerun.log`（ci/out 被 .gitignore 忽略）；8085 已停。

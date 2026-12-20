@@ -26,10 +26,18 @@ public class StatController {
     @Autowired
     private StatMapper statMapper;
 
-    /** PERF-02：/stat/all 为首页高频接口，统计允许秒级延迟；5s TTL 缓存把每次 4 条 count(*) 降到每 5s 一次 */
+    /** PERF-02：/stat/all 为首页高频接口，5s TTL 缓存把每次 4 条 count(*) 降到每 5s 一次。
+     *  CI 回归 TC-STAT-004：缓存必须在写操作后立即失效（见 CountCacheEvictInterceptor），
+     *  否则新增/删除任务后看板 taskCount 最长 5s 与 DB 不一致，跨接口一致性用例必红。 */
     private static final long STAT_ALL_CACHE_TTL_MS = 5000L;
-    private volatile Map<String, Object> statAllCache;
-    private volatile long statAllCacheAt;
+    private static volatile Map<String, Object> statAllCache;
+    private static volatile long statAllCacheAt;
+
+    /** 写操作后清空统计快照（供 CountCacheEvictInterceptor 调用） */
+    public static void clearStatAllCache() {
+        statAllCache = null;
+        statAllCacheAt = 0L;
+    }
 
     /**
      * 获取基础统计数据
