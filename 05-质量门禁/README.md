@@ -103,7 +103,7 @@ python 05-质量门禁/scan_deps.py --insecure --write-baseline 05-质量门禁/
 
 可直接修 12 个依赖：logback、snakeyaml、jackson、mysql-connector-j、tomcat-embed、spring-webmvc、spring-security-crypto 等，都是同 major 内的版本升级。需评审 4 个：`spring-boot`、`spring-web`、`spring-context`、`spring-expression` 的修复版本都落在 6.x —— Spring Boot 2.6 已 EOL，安全修复只在 3.x 提供。
 
-**硬编码凭证**：工作区 0 处；git 历史 24 处。
+**硬编码凭证**：工作区 0 处；git 历史 24 处（12-01 时点；同夜重写历史后为 0，见下文「复查（2026-12-20）」）。
 
 ## 第二轮（2026-12-01 晚）：依赖治理 + 口令收敛
 
@@ -206,6 +206,18 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 
 这一轮的价值不在多查出一个漏洞，而在让人能相信报告：看不出是不是本轮产出的报告，会把「没测」伪装成「测过且通过」。
 
+## 复查（2026-12-20）
+
+对外数字以本节为准；上面 12-01 的首扫与二轮是过程记录，保留不改。
+
+| 项 | 2026-12-20 复查结果 |
+|---|---|
+| 依赖 | 56 个（Maven 45 / PyPI 11） |
+| 漏洞命中 | 43 条：CRITICAL 2 / HIGH 14 / MEDIUM 18 / LOW 9；全部在基线（43 条），新增 0，结论通过 |
+| 基线变化 | 42 → 43：新披露 `GHSA-549f-4rpc-3rw9`（CVE-2026-59281，spring-web 5.3.31，GitHub review 2026-12-03，中危）登记入基线；reason：需服务端用 `Errors.getFieldErrors()/getFieldError()` 渲染字段错误到 HTML 才可触发，本项目全为 `@RestController` JSON + 静态前端，无调用路径；修复仅 7.0.9（5.3 线企业支持版 5.3.50），Java 8 目标不可达，随 Spring 3.x 迁移处理 |
+| 等级映射 | `scan_deps.py` 加 `MODERATE → MEDIUM` 归一；基线 17 条 UNKNOWN 同步改 MEDIUM（阈值仍是 ≥HIGH 才阻断，结论不变） |
+| 硬编码凭证 | 工作区 0 处；git 历史 **0 处**（`--history` 实测；24 处旧账 12-01 已重写清除） |
+
 ## 已知问题
 
 **扫描器不读二进制文件。** `scan_secrets.py` 只按文本匹配，xlsx/docx/pdf/jar 里的明文看不到。这类文件靠规范约束：数据表只允许 `__DEMO_PASSWORD__` 占位符，文档只允许写 `<演示口令>`。要覆盖二进制得另配 `strings | grep` 或专业工具。
@@ -214,7 +226,7 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 
 **Spring Boot 2.6 → 2.7.18 已升，剩 34 条要 3.x。** 2.7 是 Java 8 的最后一条线，再往上就是 Java 17 + `javax.*` → `jakarta.*` 全量迁移。已记入技术债，不是测试岗能单方面决定的。
 
-**未标注等级的漏洞只剩 1 条。** 第一轮 43 条 UNKNOWN 大部分随组件升级消失；剩下 1 条（spring-boot-autoconfigure）同样要 3.x 才修。扫描器如实标 UNKNOWN，不猜。
+**GHSA 的 `MODERATE` 曾整批掉成 UNKNOWN（2026-12-20 修）。** GHSA 等级词表是 LOW / MODERATE / HIGH / CRITICAL，没有 MEDIUM；`severity_of()` 原先把不认识的 `MODERATE` 落到 UNKNOWN，12-01 基线里 17 条「未标注」实为中危。现已加 `MODERATE → MEDIUM` 归一，基线同步（当前 43 条：CRITICAL 2 / HIGH 14 / MEDIUM 18 / LOW 9，UNKNOWN 0）。
 
 ## 在企业里对应什么
 

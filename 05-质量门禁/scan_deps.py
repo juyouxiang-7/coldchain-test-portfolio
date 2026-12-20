@@ -154,6 +154,10 @@ def severity_of(detail):
     """优先用数据源给的等级（GHSA 有 database_specific.severity），没有再退回 CVSS 向量。"""
     ds = detail.get("database_specific") or {}
     sev = (ds.get("severity") or "").upper()
+    # GHSA 的等级词表是 LOW / MODERATE / HIGH / CRITICAL，没有 MEDIUM；
+    # 不归一时所有 MODERATE 都会掉到 UNKNOWN（12-01 基线 17 条中危被误标 UNKNOWN）
+    if sev == "MODERATE":
+        sev = "MEDIUM"
     if sev in SEV_ORDER:
         return sev
     for s in detail.get("severity") or []:

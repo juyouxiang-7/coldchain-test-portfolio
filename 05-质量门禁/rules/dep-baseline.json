@@ -6,7 +6,7 @@
    "pkg": "ch.qos.logback:logback-core",
    "version": "1.2.13",
    "id": "GHSA-25qh-j22f-pwp8",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "minor",
    "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
@@ -38,7 +38,7 @@
    "pkg": "ch.qos.logback:logback-core",
    "version": "1.2.13",
    "id": "GHSA-pr98-23f8-jwxv",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "minor",
    "reason": "修复版本在 1.3.x，该线要求 slf4j 2.0，与 Boot 2.7 的 slf4j 1.7 不兼容；缓解：日志格式固定，不接受外部可控的格式化串"
   },
@@ -70,7 +70,7 @@
    "pkg": "org.springframework.boot:spring-boot-autoconfigure",
    "version": "2.7.18",
    "id": "GHSA-ggg2-9786-hwc8",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -86,7 +86,7 @@
    "pkg": "org.springframework:spring-context",
    "version": "5.3.31",
    "id": "GHSA-4gc7-5j7h-4qph",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -126,7 +126,7 @@
    "pkg": "org.springframework:spring-expression",
    "version": "5.3.31",
    "id": "GHSA-9cmq-m9j5-mvww",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "patch",
    "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
@@ -150,7 +150,7 @@
    "pkg": "org.springframework:spring-expression",
    "version": "5.3.31",
    "id": "GHSA-wxpp-56q6-5pcg",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -158,7 +158,7 @@
    "pkg": "org.springframework:spring-web",
    "version": "5.3.31",
    "id": "GHSA-2rmj-mq67-h97g",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "patch",
    "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
@@ -174,7 +174,7 @@
    "pkg": "org.springframework:spring-web",
    "version": "5.3.31",
    "id": "GHSA-4gc7-5j7h-4qph",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -214,7 +214,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-4773-3jfm-qmx3",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -230,7 +230,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-6p4f-wcwh-5vvm",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -238,7 +238,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-72pg-x5f8-j25j",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -246,7 +246,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-957g-f97v-vppc",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -254,7 +254,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-cjpg-rgq5-fr37",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -278,7 +278,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-h3qp-gqrc-q736",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -286,7 +286,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-mq64-j8f9-9gcj",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -302,7 +302,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-r936-gwx5-v52f",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "修复版本只在下一个大版本；本项目 Java 8 目标，升 3.x 需 Java 17 + javax→jakarta 全量改造，另立专项处理"
   },
@@ -310,7 +310,7 @@
    "pkg": "org.springframework:spring-webmvc",
    "version": "5.3.31",
    "id": "GHSA-w3c8-7r8f-9jp8",
-   "severity": "UNKNOWN",
+   "severity": "MEDIUM",
    "upgrade": "patch",
    "reason": "同 major 无可用修复版本（该发布线已停止维护）"
   },
@@ -337,6 +337,14 @@
    "severity": "HIGH",
    "upgrade": "major",
    "reason": "2.0 移除了 Spring Boot 2.7 用到的 Constructor/Yaml API，硬升会启动失败；缓解：不解析外部上传的 YAML，仅读本地配置文件"
+  },
+  {
+   "pkg": "org.springframework:spring-web",
+   "version": "5.3.31",
+   "id": "GHSA-549f-4rpc-3rw9",
+   "severity": "MEDIUM",
+   "upgrade": "major",
+   "reason": "仅当服务端用 Errors.getFieldErrors()/getFieldError() 渲染字段错误到 HTML 时可触发；本项目全部 @RestController 返回 JSON + 静态前端渲染，无此调用路径；开源修复仅 7.0.9（5.3 线只有企业支持版 5.3.50），Java 8 目标不可达，随 Spring 3.x 迁移处理"
   }
  ]
 }
