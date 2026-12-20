@@ -756,6 +756,10 @@
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 20px;border-top:1px solid var(--color-border-light)">
                         <div style="color:var(--color-muted);font-size:14px">
                             共 {{ pagination.total }} 条 · 第 {{ pagination.page }} / {{ pagination.pages || 1 }} 页
+                            <span v-if="pagination.maxPage && pagination.pages > pagination.maxPage"
+                                  style="color:var(--color-warning)">
+                                · 仅支持翻至第 {{ pagination.maxPage }} 页（前 {{ pagination.maxPage * pagination.size }} 条），更靠后的数据请用关键词或状态筛选
+                            </span>
                         </div>
                         <div style="display:flex;align-items:center;gap:10px">
                             <select class="form-input form-select" style="width:110px;padding:8px 12px"
@@ -767,7 +771,7 @@
                             <button class="btn btn-ghost btn-sm" :disabled="pagination.page <= 1"
                                     @click="goPage(pagination.page - 1)">上一页</button>
                             <button class="btn btn-ghost btn-sm"
-                                    :disabled="!pagination.pages || pagination.page >= pagination.pages"
+                                    :disabled="!pagination.pages || pagination.page >= pagination.pages || (pagination.maxPage && pagination.page >= pagination.maxPage)"
                                     @click="goPage(pagination.page + 1)">下一页</button>
                         </div>
                     </div>
@@ -952,7 +956,8 @@
             }[s] || '未知');
 
             // RQ-04 A：服务端分页状态（筛选 + 分页同一查询，先筛后分页语义正确）
-            const pagination = reactive({ page: 1, size: 20, total: 0, pages: 0 });
+            // 方案A：maxPage 由接口返回（depth limit），超过后下一页禁用并提示缩小筛选范围
+            const pagination = reactive({ page: 1, size: 20, total: 0, pages: 0, maxPage: 0 });
 
             const loadOrders = async () => {
                 try {
@@ -966,10 +971,15 @@
                         }
                     });
                     const data = (r.data && r.data.code === 200) ? r.data.data : null;
-                    if (!data) { showToast('加载失败', 'error'); return; }
+                    if (!data) {
+                        // 后端业务拒绝（如翻页深度超限 400）直接展示后端文案
+                        showToast((r.data && r.data.msg) || '加载失败', 'error');
+                        return;
+                    }
                     orders.value = data.list || [];
                     pagination.total = data.total || 0;
                     pagination.pages = data.pages || 0;
+                    pagination.maxPage = data.maxPage || 0;
                 } catch (e) {
                     showToast(errText(e, '加载'), 'error');
                 }
@@ -977,6 +987,7 @@
 
             const goPage = (p) => {
                 if (p < 1 || (pagination.pages && p > pagination.pages)) return;
+                if (pagination.maxPage && p > pagination.maxPage) return;
                 pagination.page = p;
                 loadOrders();
             };

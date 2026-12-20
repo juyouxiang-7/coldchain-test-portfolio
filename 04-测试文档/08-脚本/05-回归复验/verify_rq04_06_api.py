@@ -12,7 +12,7 @@
 覆盖契约（口径来自 RQ 裁决，不是照抄实现）：
   A. GET /purchase/page
      A1  未登录 401（读接口同样受会话保护）
-     A2  返回体五键齐全：total/page/size/pages/list
+     A2  返回体键齐全（含方案A 的 maxPage）：total/page/size/pages/maxPage/list
      A3  默认 page=1/size=20，list 条数 = min(size, total)
      A4  size<1 归一为 20（防御性归一，不报错、更不允许全量）
      A5  page<1 归一为 1
@@ -23,6 +23,10 @@
      A10 排序稳定：id 降序（最新在前）
      A11 保留端点 /purchase/list 仍返回全量（≥ total）
      A12 非数值 size 被拒绝（不静默当默认值）
+     A13 深度上限内边界允许：page=500,size=20 → 200 且 maxPage=500；size=200,page=50 → 200 且 maxPage=50
+     A14 超限拒绝：page=501,size=20 → 400 + 明确文案（含「第 500 页」「10000」）；size=200,page=51 → 400（50 页）
+         A14c page=Integer.MAX_VALUE 不被 int 溢出绕过 → 400（非 500/200）
+     A15 归一化先于上限判断：size=99999 先钳到 200，page=1 允许且 maxPage=50
   B. GET /audit/list
      B0  未登录不返回业务成功
      B1  admin 可访问，返回数组
@@ -185,8 +189,8 @@ def main():
 
     st, body = s.get('/purchase/page')
     d = body.get('data') or {}
-    check('A2 返回体五键齐全', st == 200 and body.get('code') == 200
-          and all(k in d for k in ('total', 'page', 'size', 'pages', 'list')),
+    check('A2 返回体键齐全', st == 200 and body.get('code') == 200
+          and all(k in d for k in ('total', 'page', 'size', 'pages', 'maxPage', 'list')),
           'keys=%s' % sorted(d.keys()))
 
     total, size0, list0 = d.get('total'), d.get('size'), d.get('list') or []
@@ -212,10 +216,15 @@ def main():
     check('A7 相邻页无交集', ids1 and ids2 and not (ids1 & ids2),
           'p1=%d p2=%d 交集=%d' % (len(ids1), len(ids2), len(ids1 & ids2)))
 
-    st, b6 = s.get('/purchase/page?page=%d&size=20' % (d.get('pages', 1) + 1))
-    check('A8 越界页 list 空 / total 不变',
-          b6['data'].get('total') == total and (b6['data'].get('list') or []) == [],
-          'total=%s len=%s' % (b6['data'].get('total'), len(b6['data'].get('list') or [])))
+    # 越界页（下一页，未超深度上限时）→ 空列表；若总页数已到上限档，越界由 A14 覆盖
+    next_page = d.get('pages', 1) + 1
+    if next_page * 20 <= 10000:
+        st, b6 = s.get('/purchase/page?page=%d&size=20' % next_page)
+        check('A8 越界页 list 空 / total 不变',
+              b6['data'].get('total') == total and (b6['data'].get('list') or []) == [],
+              'total=%s len=%s' % (b6['data'].get('total'), len(b6['data'].get('list') or [])))
+    else:
+        print('[SKIP] A8 总页数已远超深度上限，越界语义由 A14 覆盖')
 
     # 先筛后分页：countQuery 与 pageQuery 必须同 where
     cnt = (s.get('/purchase/page?keyword=%s' % ORDER_TAG)[1]['data']).get('total')
@@ -243,6 +252,41 @@ def main():
     st, b10 = s.get('/purchase/page?size=abc')
     check('A12 非数值 size 被拒绝（400，不静默降级为默认值）',
           b10.get('code') == 400, 'http=%s code=%s' % (st, b10.get('code')))
+
+    # ---- 方案A（PERF-03）：分页深度上限 page*size<=10000，超限 400 ----
+    st, p500 = s.get('/purchase/page?page=500&size=20')
+    d500 = p500.get('data') or {}
+    check('A13 上限内边界允许：page=500,size=20 → 200 且 maxPage=500',
+          p500.get('code') == 200 and d500.get('page') == 500 and d500.get('maxPage') == 500,
+          'code=%s page=%s maxPage=%s' % (p500.get('code'), d500.get('page'), d500.get('maxPage')))
+
+    st, p50 = s.get('/purchase/page?page=50&size=200')
+    d50 = p50.get('data') or {}
+    check('A13b size=200 时边界为 50 页：page=50 → 200 且 maxPage=50',
+          p50.get('code') == 200 and d50.get('maxPage') == 50,
+          'code=%s maxPage=%s' % (p50.get('code'), d50.get('maxPage')))
+
+    st, p501 = s.get('/purchase/page?page=501&size=20')
+    msg501 = p501.get('msg') or ''
+    check('A14 超限拒绝：page=501,size=20 → 400 + 文案（第 500 页 / 10000 / 筛查）',
+          p501.get('code') == 400 and '最多可翻至第 500 页' in msg501
+          and '10000' in msg501 and '筛选' in msg501,
+          'code=%s msg=%s' % (p501.get('code'), msg501))
+
+    st, p51 = s.get('/purchase/page?page=51&size=200')
+    check('A14b size=200 超限（page=51）→ 400 且文案上限为 50 页',
+          p51.get('code') == 400 and '最多可翻至第 50 页' in (p51.get('msg') or ''),
+          'code=%s msg=%s' % (p51.get('code'), p51.get('msg')))
+
+    st, pbig = s.get('/purchase/page?page=2147483647&size=20')
+    check('A14c 极大 page 不被 int 溢出绕过 → 400（非 200/500）',
+          pbig.get('code') == 400, 'code=%s msg=%s' % (pbig.get('code'), pbig.get('msg')))
+
+    st, pnorm = s.get('/purchase/page?page=1&size=99999')
+    dnorm = pnorm.get('data') or {}
+    check('A15 归一化先于上限判断：size=99999→200、page=1 → 200 且 maxPage=50',
+          pnorm.get('code') == 200 and dnorm.get('size') == 200 and dnorm.get('maxPage') == 50,
+          'code=%s size=%s maxPage=%s' % (pnorm.get('code'), dnorm.get('size'), dnorm.get('maxPage')))
 
     # ---------- B. /audit/list ----------
     print('\n[B] RQ-06① 审计时间范围')

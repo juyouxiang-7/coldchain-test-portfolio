@@ -382,3 +382,29 @@ jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=
 - 本地验证：`mvn -o test` **89 个（88 通过 / 1 跳过 / 0 失败）**；`bash ci/pipeline.sh --fresh --skip-ui`（本地 transport_ci）**全 7 步通过、接口 204/204 全过**（修复前同链路 203/204），8085 已停。云端 429 需等下次推送后在 Actions 验证。
 - 证据：`evidence/ci_rerun_20261220.txt`（含 run 62 / run 54~61 日志摘录与本地复跑输出）；`03-源代码/ci/out/_local_rerun.log`（本地，忽略）。
 - 教训：性能优化引入的行为变更（TTL 滞后）必须同步进一致性用例口径，否则 CI 会以「稳定红 1 条」的形态暴露，且烧掉 8 次运行才被追到根因。
+
+## 25. 方案A 落地：分页深度上限（2026-12-20 · page·size ≤ 10000，超限 400）
+
+- 代码（`03-源代码/.../service/impl/PurchaseOrderServiceImpl.java`）：
+  - 新增 `public static final int MAX_OFFSET = 10000`；`page()` 在归一化（`page>=1`、`size` 1~200）之后校验 `(long) p * s > MAX_OFFSET` → 抛 `IllegalArgumentException`（由 `GlobalExceptionHandler` 统一转业务 400），文案：`最多可翻至第 N 页（前 10000 条，当前每页 S 条），请用关键词或状态筛选缩小范围`，**校验在查库前**（`verifyNoInteractions` 证明不触发 count/page SQL）。
+  - 返回体新增 `maxPage`（`MAX_OFFSET / size`；size=20 → 500、size=200 → 50），契约仍兼容旧键 `{total,page,size,pages,list}`。
+  - 目的：10 万行下 page 1–500 档 6k TPS 保留为业务口径；page>500 不再可达，深翻页档（原 1.1k TPS、-82%）从「打穿容量」变为 400 拒绝。
+- 前端（`static/purchase.html`）：`pagination.maxPage` 取自接口；下一页在 `page >= maxPage` 时禁用；`pages > maxPage` 时页脚显示提示「仅支持翻至第 N 页（前 N*size 条），更靠后的数据请用关键词或状态筛选」；业务拒绝时 toast 直接展示后端 `msg`；`goPage` 双重守卫。
+- 用例/脚本：
+  - 白盒新增 `whitebox/PageDepthLimitTest.java` 4 例：500/20 边界允许（offset 9980、maxPage 500）、501/20 拒绝且不查库、size=200 时 50 允许/51 拒绝、归一化先于判断（size=99999→200）+ `Integer.MAX_VALUE` 溢出防护。
+  - `04-测试文档/08-脚本/05-回归复验/verify_rq04_06_api.py`：A2 键集加 `maxPage`；新增 A13/A13b 边界允许、A14/A14b 超限 400+文案、A14c 极大 page 溢出防护、A15 归一化顺序；A8 越界空列表在总页数超上限档时改为由 A14 覆盖。
+  - `02-UI自动化/script/test_21_rq04_paging.py` I3：越界页改为 `pages+1`（深度上限内仍空列表）；新增 501/20 业务 400 与「最多可翻至第 500 页」文案断言。
+  - `06-压测/retest.sh`：`--max-page > 500` 打 WARN（仅用于验证拒绝，非有效容量档）；头注释同步。
+- 验证（功能）：
+  - `mvn -o test`：**95（94 通过 / 1 跳过 / 0 失败）**（新增 4 例全过）；
+  - `bash ci/pipeline.sh --fresh --skip-ui`：**7 步全过、接口 204/204**、单测 94/1/0、jar 重建成功。
+- 复测（10 万行 page 1–500，`--rows 100000 --max-page 500`）：
+  - **首轮 pagecap 被背景写污染（作废）**：50 档 433.3 TPS / purchase p95 241ms、100 档 2507.9 TPS / p95 205ms。根因：`seed_perf_100k.sql` 的 status=0 行 `order_time` 为 90 天前，服务启动 1 分钟后 `OrderTimeoutScheduler` 逐单取消 **18,888 单**（UPDATE/COMMIT）；BUG-162 新增的 `CountCacheEvictInterceptor` 在每次写后 `clearCountCache()` → 压测期间分页 total 缓存持续失效，`SELECT COUNT(*) FROM purchase_order` 被调 **24,229 次 / avg 95.13ms / 2,304.9s**，连接池被打满（100 档 p95 仍 205ms）。此前 scale10x 未受影响是因为当时还没有写失效拦截器。
+  - **修复种子（`seed_perf_100k.sql`、`seed_perf.sql`）**：status=0 行写 `payment_status=1`（已支付待确认，调度器不再超时关单；读路径字段与查询筛选/排序无关）。复跑 `pagecap2` 服务日志 **0 次自动关闭**：
+    | 档位 | TPS | stat_all p95 | purchase_page p95 / p99 | user_list p95 | fail | 对比 scale10x（方案A前） |
+    |---|---|---|---|---|---|---|
+    | 50 线程 | **5100.9** | 2ms | **33 / 60ms** | 30ms | 0 | 6039.8 TPS、p95 25ms（-15.5%） |
+    | 100 线程 | **5072.4** | 2ms | **94 / 224ms** | 92ms | 0 | 6322.3 TPS、p95 54ms（-19.8%） |
+  - pagecap2 监控：GC 0.510%（GCT 3.369s/660s）、O% max 86.6%、物理读 Δ0、锁等待 Δ0、`Threads_connected` 恒 11；digest：分页 SQL 主查询占 DB 时间大头、`countQuery` 2,863 次 / 96.66ms / 276.7s（TTL 到期并发穿透，量级与 v2.4 记录的 2,777 次一致）；无调度器写。
+  - 判定：**本机当前状态（同轮 diag1 1 万行 50 档仅 3865 TPS、p95 42ms）下 page 1–500 仍保持 5.1k 档、p95 33/94ms、0 错；未回落到深翻页 1.1k 档**；较 scale10x 的 16–20% 降幅归因同机负载/状态（同日 scale10x 时 6.0–6.3k），非本次改动路径（有效请求多一次整数比较，400 路径不查库）。局限：100 档 p95 高于 scale10x，未重跑同刻 1 万行 300s 对照组；深翻拒绝路径未单独做吞吐压测（无需，白盒已证不查库）。
+  - 证据：`evidence/digest_pagecap2.txt`、`out/summary_pagecap2.txt`、`out/retest_pagecap2_console.log`、`out/service_pagecap2.log`、`out/jstat_pagecap2.log`、`out/mysql_pagecap2.log`（污染轮：`evidence/digest_pagecap.txt`、`out/summary_pagecap.txt`）；`out/diag1` 汇总 `out/summary_diag1.txt`。

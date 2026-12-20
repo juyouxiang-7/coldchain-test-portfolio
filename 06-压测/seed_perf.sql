@@ -17,10 +17,12 @@ DELETE FROM purchase_order      WHERE order_no LIKE 'S6C-%';
 
 -- 2) 灌 10,000 行：order_status 按 0~4 各 2,000 行；金额 1000~10000 随机；order_time 落在近 90 天
 INSERT INTO purchase_order
-  (order_no, supplier_id, warehouse_id, total_amount, currency, order_status, order_time, remark)
+  (order_no, supplier_id, warehouse_id, total_amount, currency, order_status, order_time, remark, payment_status)
 SELECT CONCAT('PERF-', LPAD(n, 8, '0')),
        s.id, w.id, ROUND(1000 + RAND()*9000, 2), 'CNY',
-       MOD(n, 5), DATE_SUB(NOW(), INTERVAL MOD(n, 90) DAY), 'PERF'
+       MOD(n, 5), DATE_SUB(NOW(), INTERVAL MOD(n, 90) DAY), 'PERF',
+       -- 2026-12-20：status=0 造数标 payment_status=1（已支付待确认），避免服务启动 1 分钟后调度器把 2 万条 status=0 逐单取消（18,888 次写→CountCacheEvictInterceptor 清空分页缓存→压测读数被背景写打穿）
+       CASE WHEN MOD(n, 5) = 0 THEN 1 ELSE 0 END
 FROM (
   SELECT a.N + b.N*10 + c.N*100 + d.N*1000 AS n
   FROM      (SELECT 0 N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) a

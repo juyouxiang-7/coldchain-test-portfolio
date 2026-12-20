@@ -6,7 +6,8 @@ RQ-04 A 落地后 purchase 页改为服务端分页（新端点 /purchase/page�
 本套件验证：
   I1 首页：每页 20 行 + 页码/总数正确
   I2 末页：翻到最后一页行数 = total - (pages-1)*size，下一页按钮禁用
-  I3 越界防护：末页点下一页无效（按钮禁用），API page 超界返回空列表（零报错）
+  I3 越界防护：末页点下一页无效（按钮禁用），API 越过末页返回空列表（零报错），
+     且方案A分页深度上限（前 10000 条，size=20 即 500 页）之外返回 400 + 明确文案
   I4 每页条数切换：20→50 行数变化 + 重置回第 1 页
 
 口径：断言与 /purchase/page 返回同源（DB 勾稽通过 API total 体现——total 由
@@ -118,11 +119,17 @@ def test_i2_last_page(bk_admin):
 
 
 def test_i3_out_of_range_safe(bk_admin):
-    """I3 越界防护：API 超界页码返回空列表且不报错"""
+    """I3 越界防护：API 越过末页（深度上限内）返回空列表；超深度上限 400 明确拒绝"""
     api = _api_page(page=1, size=20)
-    over = _api_page(page=api["pages"] + 999, size=20)
+    over = _api_page(page=api["pages"] + 1, size=20)
     assert over["list"] == [], "越界页码应返回空列表，实际 %d 条" % len(over["list"])
     assert over["total"] == api["total"], "越界查询不应影响 total"
+    # 方案A：page*size>10000 拒绝（size=20 → 第 501 页起 400，不查库）
+    s = requests.Session()
+    s.post(BASE + "/api/login", json={"username": "admin", "password": LOGIN_PASSWORD})
+    r = s.get(BASE + "/purchase/page", params={"page": 501, "size": 20}).json()
+    assert r.get("code") == 400, "超限页应返回业务 400，实际 %s" % r.get("code")
+    assert "最多可翻至第 500 页" in (r.get("msg") or ""), "超限文案不明确: %s" % r.get("msg")
     # UI 侧：末页后无法继续翻（按钮禁用），页面不出现异常
     page = BackendPurchase(bk_admin)
     page.open_url()

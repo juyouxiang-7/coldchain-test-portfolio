@@ -168,3 +168,17 @@
 | 验证 | `mvn -o test` **89（88 过/1 跳/0 失败）**；本地 `ci/pipeline.sh --fresh --skip-ui` **7 步全过、接口 204/204**（修复前 203/204）；8085 已停；云端 429 待下次推送验证 |
 | 证据 | `evidence/ci_rerun_20261220.txt`；`results.md §24`；缺陷台账 BUG-162 |
 | 判定 | 性能缓存回归已闭环；CI 429 属外部限流，镜像兜底已落配置 |
+
+### 附 · 方案A 分页深度上限落地与复测（2026-12-20，v2.8）
+
+| 字段 | 内容 |
+|---|---|
+| 动因 | §3.4 深翻页档（10 万行 page 1–5000）TPS 1121.3 / 1116.6（-82%）、purchase p95 103 / 216ms；DB 98% 在 offset 分页 SQL（O(offset) 设计限制，非缺陷）。方案A 从「建议」转为实施：把容量挡回 5–6k 档、深翻页不可达 |
+| 实现 | `PurchaseOrderServiceImpl.page`：归一化（page≥1、size 1~200）后 `(long)p*s > MAX_OFFSET(10000)` → `IllegalArgumentException`（GlobalExceptionHandler → 400 + 「最多可翻至第 N 页…请筛选」，校验在查库前）；返回体加 `maxPage=10000/s`（size=20→500、200→50） |
+| 前端 | `purchase.html`：下一页在 `page≥maxPage` 禁用；`pages>maxPage` 页脚提示「仅支持翻至第 N 页（前 N×size 条）」；业务拒绝 toast 显示后端 `msg`；`goPage` 双重守卫 |
+| 用例 | 白盒 `PageDepthLimitTest` 4 例（500/20 允许；501/20 拒绝且 verifyNoInteractions；size=200 时 50/51；归一化优先 + `Integer.MAX_VALUE` 溢出防护）；契约脚本 `verify_rq04_06_api.py` A2/A8/A13~A15；UI `test_21` I3 改 pages+1 并加 501/20 400 断言；`retest.sh --max-page>500` 打 WARN |
+| 功能验证 | `mvn -o test` **95（94 过/1 跳/0 失败）**；本地 `ci/pipeline.sh --fresh --skip-ui` **7 步全过、接口 204/204** |
+| 复测（干净，`pagecap2`） | 10 万行 page 1–500：**50 线程 5100.9 TPS / p95 33ms**，**100 线程 5072.4 TPS / p95 94ms**，fail 0；GC 0.510%、物理读 Δ0、锁 Δ0；较 scale10x 6039.8 / 6322.3 低 15.5% / 19.8%（同轮 diag1 1 万行 50 档仅 3865 TPS，宿主机状态差异；有效请求路径仅多一次整数比较）→ 维持 5k 档、未回落到 1.1k 档 |
+| 首轮污染（作废） | `pagecap`：50 / 100 档 433.3 / 2507.9 TPS。种子 status=0 行 90 天前 → 调度器取消 **18,888 单**；BUG-162 写失效拦截器反复清 count 缓存 → `COUNT(*)` 24,229 次 / 95.13ms / 2,304.9s；修复：两个 seed 的 status=0 行写 `payment_status=1`（不触发超时关单），pagecap2 日志 0 次自动关单 |
+| 证据 | `evidence/digest_pagecap2.txt`、`out/summary_pagecap2.txt`、`out/retest_pagecap2_console.log`、`out/service_pagecap2.log`、`out/jstat_pagecap2.log`、`out/mysql_pagecap2.log`；首轮 `evidence/digest_pagecap.txt`；`results.md §25`；报告 v2.8 §3.6 |
+| 判定 | 方案A 已实施并复测：深翻页（page>500 或 page×size>10000）400 拒绝且不查库；合法档 page 1–500 保持 5k 档、0 错；Keyset（方案B）仅保留提案 |

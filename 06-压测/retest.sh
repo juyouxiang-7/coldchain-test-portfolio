@@ -11,7 +11,8 @@
 #   --ramp 30          ramp-up 秒（默认 30）
 #   --warmup 120       读数预热秒（默认 120）
 #   --rows 10000       造数行数：10000（seed_perf.sql）或 100000（seed_perf_100k.sql，10 万放大档）
-#   --max-page 500     分页随机上限 page=1..maxPage（默认 500；深翻页用 5000，配 --rows 100000）
+#   --max-page 500     分页随机上限 page=1..maxPage（默认 500 = 方案A 深度上限：size=20 即前 10000 条）
+#                      方案A 落地（2026-12-20）后 page>maxPage 被接口 400 拒绝（不查库），>500 仅用于验证拒绝、非容量档
 #   --build            先停服务并 mvn -o package（默认不打包）
 #   --keep-service     跑完保留 8086 实例（默认停止）
 #   --no-monitor       不启 jstat / mysql 监控
@@ -95,6 +96,11 @@ SERVICE_STARTED=0
 
 log() { echo "[retest $(date +%H:%M:%S)] $*"; }
 die() { echo "[retest ERROR] $*" >&2; exit 1; }
+
+# 方案A（2026-12-20）：分页深度上限 = 前 10000 条（size=20 即 500 页），page>500 返回业务 400 且不查库
+if [ "$MAXPAGE" -gt 500 ]; then
+  echo "[retest WARN] --max-page $MAXPAGE > 500：方案A 限页后 page>500 已被接口 400 拒绝，本轮 TPS/延迟不代表有效容量"
+fi
 
 find_jar_pids() {
   "$JPS" -l 2>/dev/null | awk '/coldchain-0\.0\.1-SNAPSHOT\.jar/{print $1}'

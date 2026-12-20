@@ -24,6 +24,15 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         countCache.clear();
     }
 
+    /**
+     * PERF-03 方案A：分页深度上限（可服务的前 N 条）。
+     * 依据：10 万行、page=1~5000（平均 offset≈5 万）实测 TPS 从 6.0~6.3k 掉到 1.1k（-82%），
+     * DB 时间 98% 在 offset 分页 SQL（每请求扫描 ≈offset 个索引项）。上限 10000 条
+     * （size=20 即最多 500 页，正好是业务口径与基准档 page 1~500），超限直接 400 拒绝，
+     * 深翻页从「打穿容量」变成不可达；需要更后数据改用筛选条件缩小范围。
+     */
+    public static final int MAX_OFFSET = 10000;
+
     @Override
     public List<PurchaseOrder> listAll() {
         return purchaseOrderMapper.listAll();
@@ -34,6 +43,12 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         // 参数防御：page>=1、size 限定 1~200（防止全量拉取绕过分页）
         int p = page < 1 ? 1 : page;
         int s = size < 1 ? 20 : Math.min(size, 200);
+        // 方案A：page*size 超上限拒绝（归一后再判，long 防 p 极大时 int 溢出被绕）
+        int maxPage = MAX_OFFSET / s;
+        if ((long) p * s > MAX_OFFSET) {
+            throw new IllegalArgumentException("最多可翻至第 " + maxPage + " 页（前 " + MAX_OFFSET
+                    + " 条，当前每页 " + s + " 条），请用关键词或状态筛选缩小范围");
+        }
         int total = cachedCountQuery(keyword, status);
         java.util.List<com.example.coldchain.pojo.PurchaseOrder> list =
                 purchaseOrderMapper.pageQuery(keyword, status, (p - 1) * s, s);
@@ -42,6 +57,7 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         data.put("page", p);
         data.put("size", s);
         data.put("pages", (total + s - 1) / s);
+        data.put("maxPage", maxPage);
         data.put("list", list);
         return data;
     }
