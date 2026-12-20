@@ -351,3 +351,15 @@ jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=
 - 判定：**确认/派车链路可压、单线程基线可用**（同事务一致、p95 23ms）；**5 线程暴露并发缺陷（2/425 = 0.47%，撞报关单号唯一键）待修**；修复建议：declaration_no 改毫秒+3~4 位随机或冲突重试，409 文案可重试提示，补并发 confirm 用例（未改代码，待确认）。本场景未参与容量/拐点。
 - 收尾：跑完已 `seed_perf.sql` 恢复 10,008 行、`S6C-%` 清零；两 seed 脚本清理段都加了 `S6C-%`；`retest.sh` 已加跑前 `TRUNCATE performance_schema.events_statements_summary_by_digest`（v2.4）。
 - 证据：`evidence/S6_confirm_summary.txt`、`evidence/digest_s6confirm.txt`、`evidence/s6confirm_dup_errors.txt`；`out/S6_confirm.jtl`、`out/s6c_t1.jtl`、`out/s6c_probe.jtl`、`out/service_s6confirm.log`。
+
+## 22. BUG-161 修复复跑：确认/自动派车（2026-12-20 · 5 线程 × 60s 零错）
+
+- 修复（`03-源代码/.../AutoDispatchServiceImpl.java`）：新增 `public static String nextNo(String prefix)` = 前缀 + `yyyyMMddHHmmssSSS` 毫秒时间戳 + 4 位 `AtomicInteger` 循环序列（`Math.floorMod(seq++, 10000)`）；`task_no`（T）、`declaration_no`（CD）统一改走 `nextNo`，替换「秒级时间戳 + `ThreadLocalRandom`」「毫秒 + 2 位随机」。同进程内同毫秒并发生成必不重号（>10,000 次/毫秒才可能循环）。
+- 新增白盒回归 `03-源代码/src/test/java/com/example/coldchain/whitebox/OrderNoGeneratorTest.java`：格式断言（CD/T + 21 位数字）+ 8 线程 × 100 并发生成 CD/T 各 800 个无重复；`mvn -o -Dtest=OrderNoGeneratorTest test` → Tests run 2, Failures 0, Errors 0。
+- 重新打包 `mvn -q -o -DskipTests package`（jar 16:40）→ 起 8086 → `seed_perf_confirm.sql`（5,000 张 `S6C-%`，`purchase_order` 共 15,008 行）→ `TRUNCATE ...digest` → 同参数复跑 `S6_confirm.jmx`（5 线程 × 60s × think300 ramp10，`out/S6_confirm_fix.jtl`）。
+- 结果：842 样本 = 登录 5（p50 99/p95 626ms）+ `confirm_find_id` 419 全成（p50 13/p95 20/p99 23ms）+ `po_confirm` 418 全成（p50 24/**p95 33**/p99 45/max 156ms，avg 25.2），**Err 0（0.00%）**；14.0 req/s ≈ **7.0 次确认/s**（与修复前 7.1/s 持平，性能无变化）。
+- DB 核对：S6C `order_status=1` = **418**、`transport_task` 418、`customs_declaration` 418、`status=1 且 payment_status≠1` = 0；服务日志 `out/service_s6confirm2.log` Duplicate entry / Exception / ERROR 计数 **0** → 修复前 2/425（0.47%）撞号消失。
+- SQL 摘要（`evidence/digest_s6confirm_fix.txt`，跑前清表）：写入仍轻（insert task 0.27ms、update order 0.22ms、insert declaration 明细未进前 13）；大头 countQuery 418 次 / 7.81ms / 3.3s（左 join 扫 1250 万行，在 1 万行表上随数据量退化）、COMMIT 2,306 次 8.0s、**sys_audit_log 418 次 4.5ms / 1.9s**、明细查询 836 次 1.69ms / 1.4s、分页查 id 419 次 3.16ms / 1.3s。
+- 判定：**BUG-161 修复有效、确认/自动派车 5 线程 60s 零错基线可交付**（p95 33ms，14.0 req/s）；修复前基线失败率 0.47% 归因为单号生成缺陷，修后不再复现。仍单线程/低并发场景，不参与容量结论。
+- 收尾：跑完已 `seed_perf.sql` 恢复 10,008 行、`S6C-%` 清零；8086 已停。
+- 证据：`evidence/S6_confirm_fix_summary.txt`、`evidence/digest_s6confirm_fix.txt`；`out/S6_confirm_fix.jtl`、`out/service_s6confirm2.log`（本地）。

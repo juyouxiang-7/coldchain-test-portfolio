@@ -1,0 +1,19 @@
+S6 确认/自动派车 · BUG-161 修复后复跑（5 线程 × 60s × think300，ramp 10s）
+时间：2026-12-20 16:41
+被测：coldchain-0.0.1-SNAPSHOT.jar（含 nextNo 修复：前缀+毫秒+4 位 AtomicInteger 序列）
+造数：seed_perf_confirm.sql（5,000 张 S6C-* 待确认且 payment_status=1 带明细）；跑前 TRUNCATE digest
+
+summary = 842 in 00:01:00 = 14.0/s Avg: 20 Min: 10 Max: 626 Err: 0 (0.00%)
+
+label              n    ok  fail  p50  p95  p99  max  avg
+confirm_find_id  419   419    0   13   20   23   99   14.3
+po_confirm       418   418    0   24   33   45  156   25.2
+login              5     5    0   99  626  626  626  206.8
+
+span 59.6s  总 TPS 14.12（每单 2 请求：GET 查 id + PUT 确认）
+DB 核对：order_status=1 共 418；transport_task 418；customs_declaration 418；status=1 且 payment_status<>1 = 0
+服务日志 out/service_s6confirm2.log：Duplicate entry / Exception / ERROR 计数 = 0
+
+对照修复前（out/S6_confirm.jtl，同参数）：425 次确认 423 ok / 2 fail（0.47%），
+两单时报 409 + Duplicate entry for key customs_declaration.uq_declaration_no（同为秒级同秒+随机撞号）。
+修复后 60s 内 418 次确认 0 撞号。

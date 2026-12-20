@@ -135,3 +135,15 @@
 | 判定 / 下一步 | **确认/派车链路可压、单线程基线可用**；5 线程暴露**并发撞报关单号缺陷 2/425（0.47%）待修**（建议 declaration_no 毫秒+3~4 位随机 / 冲突重试 / DB 序列；409 文案可重试提示；补并发 confirm 用例）。本次未改代码 |
 | 遗留 / 收尾 | `retest.sh` 跑前已加 `TRUNCATE events_statements_summary_by_digest`（v2.4，解决 deep10x 累计）；两 seed 清理段已加 `S6C-%`；跑完已恢复 10,008 行、S6C 清零 |
 | 证据 | `evidence/S6_confirm_summary.txt`、`evidence/digest_s6confirm.txt`、`evidence/s6confirm_dup_errors.txt`；`out/S6_confirm.jtl`、`out/s6c_t1.jtl`、`out/s6c_probe.jtl`（本地）、`out/service_s6confirm.log` |
+
+### 附 · S6-confirm 修复后复跑（BUG-161 · 2026-12-20 16:41，5 线程 × 60s）
+
+| 字段 | 内容 |
+|---|---|
+| 修复 | `AutoDispatchServiceImpl.nextNo(prefix)` = 前缀 + 毫秒 `yyyyMMddHHmmssSSS` + 4 位 `AtomicInteger` 序列；`task_no`/`declaration_no` 统一改走它（替换秒级+随机 / 毫秒+2 位随机）；新增白盒 `OrderNoGeneratorTest`（2 例：格式 + 8×100 并发唯一）通过 |
+| 复跑 | 重新打包 jar → `seed_perf_confirm.sql`（5,000 张，总 15,008 行）→ 清 digest → `S6_confirm.jmx` 5 线程 × 60s × think300 ramp10（`out/S6_confirm_fix.jtl`） |
+| 结果 | **842 样本 Err 0**；`confirm_find_id` 419 p50 13/p95 20/p99 23ms；`po_confirm` 418 **p50 24 / p95 33 / p99 45 / max 156ms**，avg 25.2；14.0 req/s ≈ 7.0 确认/s（与修前 7.1 持平） |
+| DB / 日志 | S6C status=1 **418** = task 418 = declaration 418；`payment_status≠1` 0；服务日志 Duplicate/Exception/ERROR = 0 → 修复前 2/425（0.47%）撞号消失 |
+| SQL 摘要 | `digest_s6confirm_fix.txt`：写入轻（insert task 0.27ms、update order 0.22ms）；大头 countQuery 418×7.81ms=3.3s、COMMIT 2306×3.45ms=8.0s、sys_audit_log 418×4.5ms=1.9s、明细查 836×1.69ms=1.4s、分页查 id 419×3.16ms=1.3s |
+| 判定 | **BUG-161 已修复并复跑验收：0 错**；确认/派车链路 5 线程基线可交付；不参与容量结论 |
+| 证据 | `evidence/S6_confirm_fix_summary.txt`、`evidence/digest_s6confirm_fix.txt`；`out/S6_confirm_fix.jtl`、`out/service_s6confirm2.log`（本地） |

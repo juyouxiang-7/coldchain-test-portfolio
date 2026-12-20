@@ -26,7 +26,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 订单确认自动排运输任务：
@@ -40,6 +39,14 @@ public class AutoDispatchServiceImpl implements AutoDispatchService {
 
     private static final DateTimeFormatter TASK_NO_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
     private static final int DEFAULT_DURATION_HOURS = 24; // 路线无预计耗时时的兜底
+    /** 单号自增序列：与毫秒时间戳组合，保证同毫秒并发生成不撞号（BUG-161：秒级时间戳+随机数撞 uq_declaration_no） */
+    private static final java.util.concurrent.atomic.AtomicInteger NO_SEQ = new java.util.concurrent.atomic.AtomicInteger(0);
+
+    /** 生成业务单号：前缀 + 毫秒时间戳 + 4 位循环序列（同进程内并发不重复） */
+    public static String nextNo(String prefix) {
+        return prefix + LocalDateTime.now().format(TASK_NO_FMT)
+                + String.format("%04d", Math.floorMod(NO_SEQ.getAndIncrement(), 10000));
+    }
 
     @Autowired
     private PurchaseOrderService purchaseOrderService;
@@ -169,10 +176,9 @@ public class AutoDispatchServiceImpl implements AutoDispatchService {
             throw new IllegalStateException("无第二台闲置车辆担任入境段运输，请先在「车辆管理」中释放车辆");
         }
 
-        // 4. 生成任务：T + 毫秒时间戳 + 2 位随机（防并发碰撞，BUG-21 教训）
+        // 4. 生成任务：T + 毫秒时间戳 + 3 位循环序列（同毫秒并发不撞号，BUG-161）
         TransportTask task = new TransportTask();
-        task.setTaskNo("T" + LocalDateTime.now().format(TASK_NO_FMT)
-                + String.format("%02d", ThreadLocalRandom.current().nextInt(100)));
+        task.setTaskNo(nextNo("T"));
         task.setRouteId(route.getId());
         task.setVehicleId(vehicle.getId());
         task.setDriverId(driver.getId());
@@ -236,8 +242,7 @@ public class AutoDispatchServiceImpl implements AutoDispatchService {
         }
         com.example.coldchain.pojo.CustomsDeclaration declaration = new com.example.coldchain.pojo.CustomsDeclaration();
         declaration.setOrderNo(order.getOrderNo());
-        declaration.setDeclarationNo("CD" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
-                + String.format("%03d", ThreadLocalRandom.current().nextInt(1000)));
+        declaration.setDeclarationNo(nextNo("CD"));
         declaration.setCargoName(goods != null ? goods.getGoodsName() : "冷链货物");
         declaration.setOrigin(order.getSupplierName() != null ? order.getSupplierName() : "东南亚");
         declaration.setValue(order.getTotalAmount());
