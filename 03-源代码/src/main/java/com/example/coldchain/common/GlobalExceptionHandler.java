@@ -22,10 +22,16 @@ public class GlobalExceptionHandler {
      * BUG-95：数据完整性约束（外键 1451 / 唯一键 1062 等）单独映射为 409。
      * 原实现被 DataAccessException 兜底成 500「数据操作失败」，前端与运维无法区分
      * 「记录仍被引用（业务拒绝）」和「系统真故障」，删除类操作全部表现为“系统坏了”。
+     * BUG-161：唯一键冲突（Duplicate entry）多为并发重复写入/单号重复，提示用户可重试；
+     * 外键等其它完整性约束仍保留原文案（先处理关联数据）。
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public Result<Void> handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        log.warn("数据完整性约束拒绝: {}", e.getMostSpecificCause().getMessage());
+        String cause = e.getMostSpecificCause().getMessage();
+        log.warn("数据完整性约束拒绝: {}", cause);
+        if (cause != null && cause.contains("Duplicate entry")) {
+            return Result.fail(409, "数据已存在或正在被并发处理，本次操作未生效，请稍后重试");
+        }
         return Result.fail(409, "该记录被其他数据引用或违反数据约束，操作已取消（请先处理关联数据）");
     }
 

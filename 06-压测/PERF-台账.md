@@ -147,3 +147,13 @@
 | SQL 摘要 | `digest_s6confirm_fix.txt`：写入轻（insert task 0.27ms、update order 0.22ms）；大头 countQuery 418×7.81ms=3.3s、COMMIT 2306×3.45ms=8.0s、sys_audit_log 418×4.5ms=1.9s、明细查 836×1.69ms=1.4s、分页查 id 419×3.16ms=1.3s |
 | 判定 | **BUG-161 已修复并复跑验收：0 错**；确认/派车链路 5 线程基线可交付；不参与容量结论 |
 | 证据 | `evidence/S6_confirm_fix_summary.txt`、`evidence/digest_s6confirm_fix.txt`；`out/S6_confirm_fix.jtl`、`out/service_s6confirm2.log`（本地） |
+
+### 附 · BUG-161 配套收尾（409 文案 + 接口层并发回归，2026-12-20）
+
+| 字段 | 内容 |
+|---|---|
+| 409 文案 | `GlobalExceptionHandler.handleDataIntegrityViolation`：`Duplicate entry` → 「数据已存在或正在被并发处理，本次操作未生效，请稍后重试」；外键等保留原文案。白盒 `GlobalExceptionHandlerTest` 2 例 + `OrderNoGeneratorTest` 2 例 → 4/4 通过；Excel 204 条只断言 code=409 不受影响 |
+| 接口回归脚本 | `01-接口自动化/testcases/test_confirm_concurrent.py`（脚本模式；资源自检不满足则 [SKIP]；按 `CNF<时间戳>*` 清理）；挂 `run.py --suite confirm`（`--all` 同步） |
+| 实跑（80 并发 × 2 轮，新 jar 8086 + transport_perf） | 第 1 轮 80/80、task 80、decl 80、单号去重 80/80、0.60s（133 次/s）；第 2 轮 80/80、0.28s（284 次/s）；总计 160 单全部 code=200、落库一致、rc=0；清理 4 表各 160，DB 回到 10,008 |
+| 复现力 | 旧实现 k 个同秒并发撞号概率 ≈ 1-exp(-k(k-1)/2000)，k=80 约 96%/轮、2 轮 ≈99.8% |
+| 判定 | BUG-161 的两项可选遗留（409 可重试文案、接口层并发确认回归）均已补齐，不改 204 条 Excel 口径 |

@@ -1,0 +1,13 @@
+BUG-161 配套 · 接口层并发确认回归实跑（2026-12-20 16:50，新 jar 8086 + transport_perf）
+脚本：01-接口自动化/testcases/test_confirm_concurrent.py（挂 run.py --suite confirm）
+
+并发确认回归 BUG-161  并发=80/轮  轮数=2  基址=http://127.0.0.1:8086  库=transport_perf
+[PASS] 第 1 轮: 订单 80/80 确认成功, task 80, declaration 80, 单号去重 80/80, 耗时 0.60s (133 次确认/s)
+[PASS] 第 2 轮: 订单 80/80 确认成功, task 80, declaration 80, 单号去重 80/80, 耗时 0.28s (284 次确认/s)
+[PASS] 并发确认回归通过：2 轮 × 80 并发全部 code=200、落库一致、单号唯一（共 160 单）
+清理（前缀 CNF1220165009*）: {'customs_declaration': 160, 'transport_task': 160, 'purchase_order_item': 160, 'purchase_order': 160}
+rc=0
+
+清理后 DB 核对：purchase_order 10,008；CNF% 残留 0（task/declaration/item/order 均 0）。
+白盒：mvn -o -Dtest=GlobalExceptionHandlerTest,OrderNoGeneratorTest test → 4/4 通过
+（GlobalExceptionHandlerTest 2：Duplicate entry → 含「稍后重试」；外键 → 保留原文案）。

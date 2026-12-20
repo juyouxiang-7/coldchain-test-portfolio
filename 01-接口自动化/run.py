@@ -679,6 +679,10 @@ def main():
         st = run_script("test_behavior_confirm.py")
         results.append(st)
         rc |= 0 if st["rc"] == 0 else 1
+        # BUG-161 并发确认回归（脚本模式；环境/资源不满足时自行 [SKIP] 退出 0）
+        st = run_script("test_confirm_concurrent.py")
+        results.append(st)
+        rc |= 0 if st["rc"] == 0 else 1
     if args.cleanup or args.cleanup_dry:
         rc |= run_cleanup(dry=args.cleanup_dry and not args.cleanup)
 

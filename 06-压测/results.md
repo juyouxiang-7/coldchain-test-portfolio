@@ -363,3 +363,10 @@ jstat 观察项：O% 14.68→75.77、FGC 2→2、GCT 0.683s。查绝对量：OC=
 - 判定：**BUG-161 修复有效、确认/自动派车 5 线程 60s 零错基线可交付**（p95 33ms，14.0 req/s）；修复前基线失败率 0.47% 归因为单号生成缺陷，修后不再复现。仍单线程/低并发场景，不参与容量结论。
 - 收尾：跑完已 `seed_perf.sql` 恢复 10,008 行、`S6C-%` 清零；8086 已停。
 - 证据：`evidence/S6_confirm_fix_summary.txt`、`evidence/digest_s6confirm_fix.txt`；`out/S6_confirm_fix.jtl`、`out/service_s6confirm2.log`（本地）。
+
+## 23. BUG-161 配套收尾：409 文案可重试 + 接口层并发确认回归（2026-12-20）
+
+- 409 文案（`GlobalExceptionHandler.handleDataIntegrityViolation`）：`Duplicate entry` 类唯一键冲突单独返回「数据已存在或正在被并发处理，本次操作未生效，请稍后重试」；外键等其它完整性约束保留原文案「该记录被其他数据引用或违反数据约束…」。新增白盒 `GlobalExceptionHandlerTest` 2 例（Duplicate entry 含「稍后重试」；外键保留原文案）→ `mvn -o -Dtest=GlobalExceptionHandlerTest,OrderNoGeneratorTest test` **4/4 通过**；接口自动化 Excel 204 条只断言 `$.code=409`、不断言文案，不受影响。
+- 接口层并发回归：新增 `01-接口自动化/testcases/test_confirm_concurrent.py`（脚本模式，lazy 连库、跑完按前缀 `CNF<时间戳>*` 清理）——资源自检（启用路线/温控覆盖 4.0℃ 闲置车辆≥2/在岗司机≥2 含中国籍≥2）→ 每轮造 80 张待确认已支付订单（含明细）→ 80 线程 Barrier 同时 `PUT /purchase/update {"orderStatus":1}` → 断言全 `code=200`、DB 80=80=80、`task_no`/`declaration_no` 去重 80/80。挂入 `run.py --suite confirm`（`--suite all` 同步执行）。
+- 实跑（新 jar 8086 + `transport_perf`，默认 80 并发 × 2 轮）：第 1 轮 80/80 成功、task 80、declaration 80、单号去重 80/80、0.60s（133 次/s）；第 2 轮 80/80、0.28s（284 次/s）；**2 轮 × 80 全部通过、rc=0**；清理 4 表各 160 条，DB 回到 10,008 行。复现力依据：旧实现 k 个同秒并发撞号概率 ≈ 1-exp(-k(k-1)/2000)，k=80 约 96%/轮、2 轮 ≈99.8%。
+- 收尾：8086 已停；`01-接口自动化` 204 条 Excel 口径不变（并发脚本为脚本模式，不计入 204）。
