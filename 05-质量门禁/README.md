@@ -218,6 +218,11 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 | 等级映射 | `scan_deps.py` 加 `MODERATE → MEDIUM` 归一；基线 17 条 UNKNOWN 同步改 MEDIUM（阈值仍是 ≥HIGH 才阻断，结论不变） |
 | 硬编码凭证 | 工作区 0 处；git 历史 **0 处**（`--history` 实测；24 处旧账 12-01 已重写清除） |
 
+### 补记（2026-12-22）
+
+- **新披露阻断漏洞**：OSV 12-22 收录 `GHSA-hjgg-fgrg-v37h`（CRITICAL，Apache Tomcat RewriteValve 规则匹配不终止），命中 `tomcat-embed-core:9.0.121`，CI 502 门禁因此红。处置：`pom.xml` 的 `tomcat.version` 9.0.121 → **9.0.124**（同 9.0.x 补丁升级，修复版本）；重扫命中回到 **43 条 = 基线**，新增 0，通过。基线未动。
+- **修扫描器两处解析缺陷（会假通过）**：`scan_deps.py` 读 `target/deps.txt` 时 —— ① 本机 mvn 输出的 ANSI 颜色码导致行尾匹配失败；② Maven 3.9 在行尾追加 `-- module xxx [auto]`，原正则锚定 `$` 匹配不上。两处叠加时解析出 **Maven 0 个依赖**，只剩 PyPI 11 个，门禁显示「通过」但 Java 侧根本没查。已剥颜色码并把正则改为匹配到 scope 即可。`run-scan.sh` 导出依赖清单加 `-B` 禁色；退出码 1 且 stderr 空时改为提示「命中阻断项」而非「Python 进程没启动」（1 是合法退出码）。
+
 ## 已知问题
 
 **扫描器不读二进制文件。** `scan_secrets.py` 只按文本匹配，xlsx/docx/pdf/jar 里的明文看不到。这类文件靠规范约束：数据表只允许 `__DEMO_PASSWORD__` 占位符，文档只允许写 `<演示口令>`。要覆盖二进制得另配 `strings | grep` 或专业工具。

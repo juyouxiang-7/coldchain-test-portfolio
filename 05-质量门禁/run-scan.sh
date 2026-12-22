@@ -124,6 +124,10 @@ invoke_scan() {
       echo "------ stderr 最后 20 行（完整内容：05-质量门禁/out/${name}.err）------"
       tail -n 20 "$err"
       echo "------ stderr 结束 ------"
+    elif [ "$rc" -eq 1 ]; then
+      # 1 = 扫描正常跑完、只是命中阻断项（报告已生成），stderr 空是预期状态。
+      # 2026-12-22 修：之前这里一律打印「Python 进程根本没启动」，用它查 tomcat CVE 时误导成环境故障。
+      echo "[INFO] stderr 为空属正常：${name} 已跑完并生成报告，退出码 1 = 命中阻断项（明细见上方）"
     else
       echo "[ERR] stderr 是空的 —— 说明 Python 进程根本没启动，"
       echo "      不是脚本逻辑报错。按顺序查："
@@ -147,7 +151,7 @@ if [ "$SKIP_DEPS" -eq 0 ]; then
   if [ ! -f "$DEPS_TXT" ]; then
     echo "[1/3] 依赖清单不存在，尝试用 Maven 导出一份…"
     if [ -d "$ROOT/03-源代码" ] && command -v mvn >/dev/null 2>&1; then
-      ( cd "$ROOT/03-源代码" && mvn -q dependency:list -DoutputFile=target/deps.txt \
+      ( cd "$ROOT/03-源代码" && mvn -q -B dependency:list -DoutputFile=target/deps.txt \
           -DincludeScope=runtime ) || echo "[WARN] mvn 导出失败"
     else
       echo "[WARN] 没有 mvn，跳过 Java 依赖；Python 依赖仍会扫"

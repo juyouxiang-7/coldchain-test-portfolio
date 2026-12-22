@@ -68,9 +68,14 @@ def parse_maven_deps(path):
     pkgs = []
     if not path.exists():
         return pkgs
-    pat = re.compile(r"^\s+([\w.\-]+):([\w.\-]+):[\w\-]+:([\w.\-]+):(\w+)\s*$")
+    # 2026-12-22：Maven 3.9 在行尾追加 " -- module xxx [auto]"，不能锚定 $，匹配到 scope 即可
+    pat = re.compile(r"^\s+([\w.\-]+):([\w.\-]+):[\w\-]+:([\w.\-]+):(\w+)(?:\s|$)")
     seen = set()
-    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    # 2026-12-22 修：本机 mvn 带 ANSI 颜色码（\x1b[36m...），行尾不是空白而是转义序列，
+    # 正则匹配失败导致解析出 0 个 Maven 依赖、门禁假通过。这里先剥掉颜色码再逐行匹配。
+    text = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
+    for line in text.splitlines():
         m = pat.match(line)
         if not m:
             continue

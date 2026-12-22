@@ -28,7 +28,7 @@
              import 进来的 BOM 只读它自己的 properties，读不到这里的。
              所以这些值必须落到下面 <dependencyManagement> 的显式声明里，
              且必须排在 spring-boot-dependencies import 之前（Maven 取第一条匹配）。 -->
-        <tomcat.version>9.0.121</tomcat.version>
+        <tomcat.version>9.0.124</tomcat.version>
         <jackson.version>2.18.11</jackson.version>
         <logback.version>1.2.13</logback.version>
         <spring-security.version>5.7.11</spring-security.version>
