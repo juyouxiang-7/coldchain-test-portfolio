@@ -213,8 +213,9 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 | 项 | 2026-12-20 复查结果 |
 |---|---|
 | 依赖 | 56 个（Maven 45 / PyPI 11） |
-| 漏洞命中 | 43 条：CRITICAL 2 / HIGH 14 / MEDIUM 18 / LOW 9；全部在基线（43 条），新增 0，结论通过 |
+| 漏洞命中 | 46 条：CRITICAL 4 / HIGH 15 / MEDIUM 18 / LOW 9；全部在基线（46 条），新增 0，结论通过 |
 | 基线变化 | 42 → 43：新披露 `GHSA-549f-4rpc-3rw9`（CVE-2026-59281，spring-web 5.3.31，GitHub review 2026-12-03，中危）登记入基线；reason：需服务端用 `Errors.getFieldErrors()/getFieldError()` 渲染字段错误到 HTML 才可触发，本项目全为 `@RestController` JSON + 静态前端，无调用路径；修复仅 7.0.9（5.3 线企业支持版 5.3.50），Java 8 目标不可达，随 Spring 3.x 迁移处理 |
+| 基线变化（12-24） | 43 → 46：OSV 12-22/12-23 新收录 3 条（含 2 CRITICAL + 1 HIGH），全部为 Spring 5.3 / Boot 2.7 存量在途公告、Java 8 线无修复版本，经可达性分析均无触发路径后登记，明细见下方补记（2026-12-24） |
 | 等级映射 | `scan_deps.py` 加 `MODERATE → MEDIUM` 归一；基线 17 条 UNKNOWN 同步改 MEDIUM（阈值仍是 ≥HIGH 才阻断，结论不变） |
 | 硬编码凭证 | 工作区 0 处；git 历史 **0 处**（`--history` 实测；24 处旧账 12-01 已重写清除） |
 
@@ -222,6 +223,10 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 
 - **新披露阻断漏洞**：OSV 12-22 收录 `GHSA-hjgg-fgrg-v37h`（CRITICAL，Apache Tomcat RewriteValve 规则匹配不终止），命中 `tomcat-embed-core:9.0.121`，CI 502 门禁因此红。处置：`pom.xml` 的 `tomcat.version` 9.0.121 → **9.0.124**（同 9.0.x 补丁升级，修复版本）；重扫命中回到 **43 条 = 基线**，新增 0，通过。基线未动。
 - **修扫描器两处解析缺陷（会假通过）**：`scan_deps.py` 读 `target/deps.txt` 时 —— ① 本机 mvn 输出的 ANSI 颜色码导致行尾匹配失败；② Maven 3.9 在行尾追加 `-- module xxx [auto]`，原正则锚定 `$` 匹配不上。两处叠加时解析出 **Maven 0 个依赖**，只剩 PyPI 11 个，门禁显示「通过」但 Java 侧根本没查。已剥颜色码并把正则改为匹配到 scope 即可。`run-scan.sh` 导出依赖清单加 `-B` 禁色；退出码 1 且 stderr 空时改为提示「命中阻断项」而非「Python 进程没启动」（1 是合法退出码）。
+
+### 补记（2026-12-24）
+
+- **CI 门禁再次被新公告打红（非回归）**：12-23 22:37 UTC 的 quality-gate 命中 46 条 = 基线 43 + 新增 3，退出码 1。时间线：本地 12-22 21:52 CST 扫出 43 条=基线；OSV 随后更新 `GHSA-qrf8-rpgm-gx6r`（modified 12-22 23:00Z）、`GHSA-96vf-qc2m-7q49`（12-23 21:45Z）、`GHSA-cqhh-73qg-8434`（12-23 22:00Z），CI 在 22:37Z 开跑，全部落在窗口内。三条均为 Java 8 线（Boot 2.7.18 / Spring 5.3.31）无修复版本：qrf8 修复仅 Boot 4.0.10/4.1.3；96vf 与 cqhh 在 5.3 线 last_affected 5.3.39、修在 7.0.9。可达性：qrf8 需 SecurityFilterChain/授权匹配器（项目只有 spring-security-crypto）；96vf 需 POJO 表单/List 绑定（项目全为 `@RequestParam` 标量 + `@RequestBody` JSON）；cqhh 需函数式 RouterFunctions + SSE（全仓 0 处）。处置：3 条登记入 `rules/dep-baseline.json`（基线 43→46），不升级版本；根因是 Spring Boot 2.7 / Spring 5.3 已 EOL，OSV 每新增一条都会命中，后续同类失败属于预期，除非启动 Spring Boot 3.x + Java 17 迁移。
 
 ## 已知问题
 
@@ -231,7 +236,7 @@ xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。
 
 **Spring Boot 2.6 → 2.7.18 已升，剩 34 条要 3.x。** 2.7 是 Java 8 的最后一条线，再往上就是 Java 17 + `javax.*` → `jakarta.*` 全量迁移。已记入技术债，不是测试岗能单方面决定的。
 
-**GHSA 的 `MODERATE` 曾整批掉成 UNKNOWN（2026-12-20 修）。** GHSA 等级词表是 LOW / MODERATE / HIGH / CRITICAL，没有 MEDIUM；`severity_of()` 原先把不认识的 `MODERATE` 落到 UNKNOWN，12-01 基线里 17 条「未标注」实为中危。现已加 `MODERATE → MEDIUM` 归一，基线同步（当前 43 条：CRITICAL 2 / HIGH 14 / MEDIUM 18 / LOW 9，UNKNOWN 0）。
+**GHSA 的 `MODERATE` 曾整批掉成 UNKNOWN（2026-12-20 修）。** GHSA 等级词表是 LOW / MODERATE / HIGH / CRITICAL，没有 MEDIUM；`severity_of()` 原先把不认识的 `MODERATE` 落到 UNKNOWN，12-01 基线里 17 条「未标注」实为中危。现已加 `MODERATE → MEDIUM` 归一，基线同步（当前 46 条：CRITICAL 4 / HIGH 15 / MEDIUM 18 / LOW 9，UNKNOWN 0）。
 
 ## 在企业里对应什么
 

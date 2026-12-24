@@ -345,6 +345,30 @@
    "severity": "MEDIUM",
    "upgrade": "major",
    "reason": "仅当服务端用 Errors.getFieldErrors()/getFieldError() 渲染字段错误到 HTML 时可触发；本项目全部 @RestController 返回 JSON + 静态前端渲染，无此调用路径；开源修复仅 7.0.9（5.3 线只有企业支持版 5.3.50），Java 8 目标不可达，随 Spring 3.x 迁移处理"
+  },
+  {
+   "pkg": "org.springframework.boot:spring-boot-autoconfigure",
+   "version": "2.7.18",
+   "id": "GHSA-qrf8-rpgm-gx6r",
+   "severity": "CRITICAL",
+   "upgrade": "major",
+   "reason": "CVE-2026-59414，Spring Security 请求匹配器尾斜杠路径归一化绕过授权（OSV affected：spring-boot-security 4.x、actuator-autoconfigure 与 autoconfigure 至 2.7.18）。本项目只引 spring-security-crypto 做 BCrypt，无 starter-security、无 SecurityFilterChain 与授权匹配器，触发条件不存在；修复版本仅 4.0.10/4.1.3，Boot 2.7 已 EOL、Java 8 目标不可达，随 Spring Boot 3.x 迁移处理"
+  },
+  {
+   "pkg": "org.springframework:spring-beans",
+   "version": "5.3.31",
+   "id": "GHSA-96vf-qc2m-7q49",
+   "severity": "HIGH",
+   "upgrade": "major",
+   "reason": "CVE-2026-59282，DataBinder 数据绑定到 List 时无界增长导致 DoS。本项目控制器参数全部为 @RequestParam 标量或 @RequestBody JSON（Jackson），无 POJO 表单绑定、无 List 绑定入口；5.3 线至 5.3.39 均在受影响区间（last_affected 5.3.39），修复仅 7.0.9，Java 8 目标不可达，随 Spring 3.x 迁移处理"
+  },
+  {
+   "pkg": "org.springframework:spring-webmvc",
+   "version": "5.3.31",
+   "id": "GHSA-cqhh-73qg-8434",
+   "severity": "CRITICAL",
+   "upgrade": "major",
+   "reason": "CVE-2026-59313，函数式 Web 框架（RouterFunctions）下 SSE 流损坏。本项目为注解式 @RestController，全仓无 RouterFunctions / SseEmitter / ServerSentEvent（0 处）；5.3 线至 5.3.39 均受影响，修复仅 7.0.9，Java 8 目标不可达，随 Spring 3.x 迁移处理"
   }
  ]
 }
