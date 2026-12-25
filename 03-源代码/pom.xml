@@ -36,6 +36,10 @@
         <snakeyaml.version>1.33</snakeyaml.version>
         <log4j.version>2.25.5</log4j.version>
         <protobuf.version>3.25.5</protobuf.version>
+        <!-- Lombok：BOM 管理的 1.18.30 只认到 JDK 21；JDK 23 起注解处理默认关闭且旧版不认新 JDK
+             内部 API，编译会静默跳过 lombok（全项目 getter/setter 报 cannot find symbol，见 run 77）。
+             1.18.48 同时兼容 JDK 8 与当前 runner 自带的新版 JDK。 -->
+        <lombok.version>1.18.48</lombok.version>
     </properties>
     <dependencies>
         <dependency>
@@ -84,6 +88,14 @@
             <!-- 安全补丁覆盖项：必须排在下面的 BOM import 之前。
                  Maven 对同一 artifact 只取第一条 management 声明，
                  所以先写死版本，后面 import 的 spring-boot-dependencies 就不会再改写它。 -->
+
+            <!-- Lombok：覆盖 Boot 2.7.18 BOM 的 1.18.30（原因见 properties 注释）。
+                 放在 BOM import 之前，确保 dependencyManagement 第一条命中。 -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
 
             <!-- Tomcat：44 条 CVE 全部靠 9.0.x 的补丁版本修掉，仍是同一 major -->
             <dependency>
@@ -199,6 +211,18 @@
                          没有该默认值，漏配会让 Maven 打包的 jar 与 IDE 内运行行为不一致
                          （本地 javac -parameters 编译正常，jar 一部署就红）。 -->
                     <parameters>true</parameters>
+                    <!-- 显式声明 lombok 注解处理器路径：不能只靠 provided 依赖躺在 classpath 上。
+                         2026-12-25 run 77：CI 干净编译 161 个源文件，lombok jar 已下载但处理器一次没跑，
+                         全是 cannot find symbol（getOrderNo/setRemark...）。JDK 23 起 javac 默认不再
+                         隐式启用 classpath 上的注解处理器，必须显式给 -processorpath（或 -proc:full）
+                         才会运行；旧 maven-compiler-plugin 3.8.1 不会自动补这个参数。 -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <!-- JUnit5 需 surefire>=2.22；本项目未继承 spring-boot-starter-parent，

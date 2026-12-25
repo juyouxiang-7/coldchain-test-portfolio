@@ -65,23 +65,36 @@ jobs:
         uses: actions/checkout@v4
 
       # 2026-12-25：弃用 actions/setup-java —— distribution: temurin 每次运行都要访问
-      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403），
-      # 三个 job 全部挂在「安装 JDK 8」。ubuntu-latest 镜像已预装 Temurin 8（环境变量
-      # JAVA_HOME_8_X64），直接用现成的，零下载；仅镜像将来移除 JDK 8 时才回退下 Corretto 8。
-      - name: 启用 runner 预装 JDK 8（零下载）
+      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403）。
+      # 改用 runner 预装 JDK（JAVA_HOME_8_X64），但必须校验它真的是 1.8：
+      # run 77 全量编译 161 个源文件、200 处 lombok getter/setter 缺失、无任何 lombok 警告——
+      # 注解处理器整段没跑。JDK 23+ 默认关闭注解处理；若预装变量指向的不是 1.8 也会这样。
+      # 预装缺失或不是 1.8 才回退下载 Corretto 8；回退后仍不是 1.8 则本步直接失败。
+      - name: 准备 JDK 8（校验版本；缺失/不符才回退 Corretto 8）
         run: |
-          JDK8="$JAVA_HOME_8_X64"
-          if [ ! -x "$JDK8/bin/java" ]; then
-            echo "[WARN] 镜像未预装 JDK 8，回退下载 Corretto 8"
+          JDK8="${JAVA_HOME_8_X64:-}"
+          jdk8_ok() {
+            [ -n "$1" ] && [ -x "$1/bin/java" ] || return 1
+            # 先收全输出再匹配：pipefail 下 `java -version | grep -q` 会因 SIGPIPE(141) 误判
+            v="$("$1/bin/java" -version 2>&1 || true)"
+            case "$v" in *'"1.8.'*) return 0;; *) return 1;; esac
+          }
+          if ! jdk8_ok "$JDK8"; then
+            echo "[WARN] 预装 JDK 8 不可用或不是 1.8（JAVA_HOME_8_X64=${JDK8:-<空>}），回退下载 Corretto 8"
             curl -fsSL -o /tmp/jdk8.tgz \
               https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz
-            sudo mkdir -p /opt/jdk8
+            sudo rm -rf /opt/jdk8 && sudo mkdir -p /opt/jdk8
             sudo tar -xzf /tmp/jdk8.tgz -C /opt/jdk8 --strip-components=1
             JDK8=/opt/jdk8
           fi
+          VER="$("$JDK8/bin/java" -version 2>&1 | sed -n '1p' || true)"
+          case "$VER" in
+            *'"1.8.'*) ;;
+            *) echo "::error::JDK 8 仍不可用：$JDK8 → ${VER:-无输出}"; exit 1 ;;
+          esac
+          echo "JDK8=$JDK8 → $VER"
           echo "JAVA_HOME=$JDK8" >> "$GITHUB_ENV"
           echo "$JDK8/bin" >> "$GITHUB_PATH"
-          "$JDK8/bin/java" -version
 
       # 原来 setup-java 的 cache: maven 由这里接管（key 跟 pom.xml 走，key 变了才回源）
       - name: 缓存 Maven 本地仓库
@@ -158,23 +171,36 @@ jobs:
         uses: actions/checkout@v4
 
       # 2026-12-25：弃用 actions/setup-java —— distribution: temurin 每次运行都要访问
-      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403），
-      # 三个 job 全部挂在「安装 JDK 8」。ubuntu-latest 镜像已预装 Temurin 8（环境变量
-      # JAVA_HOME_8_X64），直接用现成的，零下载；仅镜像将来移除 JDK 8 时才回退下 Corretto 8。
-      - name: 启用 runner 预装 JDK 8（零下载）
+      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403）。
+      # 改用 runner 预装 JDK（JAVA_HOME_8_X64），但必须校验它真的是 1.8：
+      # run 77 全量编译 161 个源文件、200 处 lombok getter/setter 缺失、无任何 lombok 警告——
+      # 注解处理器整段没跑。JDK 23+ 默认关闭注解处理；若预装变量指向的不是 1.8 也会这样。
+      # 预装缺失或不是 1.8 才回退下载 Corretto 8；回退后仍不是 1.8 则本步直接失败。
+      - name: 准备 JDK 8（校验版本；缺失/不符才回退 Corretto 8）
         run: |
-          JDK8="$JAVA_HOME_8_X64"
-          if [ ! -x "$JDK8/bin/java" ]; then
-            echo "[WARN] 镜像未预装 JDK 8，回退下载 Corretto 8"
+          JDK8="${JAVA_HOME_8_X64:-}"
+          jdk8_ok() {
+            [ -n "$1" ] && [ -x "$1/bin/java" ] || return 1
+            # 先收全输出再匹配：pipefail 下 `java -version | grep -q` 会因 SIGPIPE(141) 误判
+            v="$("$1/bin/java" -version 2>&1 || true)"
+            case "$v" in *'"1.8.'*) return 0;; *) return 1;; esac
+          }
+          if ! jdk8_ok "$JDK8"; then
+            echo "[WARN] 预装 JDK 8 不可用或不是 1.8（JAVA_HOME_8_X64=${JDK8:-<空>}），回退下载 Corretto 8"
             curl -fsSL -o /tmp/jdk8.tgz \
               https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz
-            sudo mkdir -p /opt/jdk8
+            sudo rm -rf /opt/jdk8 && sudo mkdir -p /opt/jdk8
             sudo tar -xzf /tmp/jdk8.tgz -C /opt/jdk8 --strip-components=1
             JDK8=/opt/jdk8
           fi
+          VER="$("$JDK8/bin/java" -version 2>&1 | sed -n '1p' || true)"
+          case "$VER" in
+            *'"1.8.'*) ;;
+            *) echo "::error::JDK 8 仍不可用：$JDK8 → ${VER:-无输出}"; exit 1 ;;
+          esac
+          echo "JDK8=$JDK8 → $VER"
           echo "JAVA_HOME=$JDK8" >> "$GITHUB_ENV"
           echo "$JDK8/bin" >> "$GITHUB_PATH"
-          "$JDK8/bin/java" -version
 
       # 原来 setup-java 的 cache: maven 由这里接管（key 跟 pom.xml 走，key 变了才回源）
       - name: 缓存 Maven 本地仓库
@@ -290,23 +316,36 @@ jobs:
         uses: actions/checkout@v4
 
       # 2026-12-25：弃用 actions/setup-java —— distribution: temurin 每次运行都要访问
-      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403），
-      # 三个 job 全部挂在「安装 JDK 8」。ubuntu-latest 镜像已预装 Temurin 8（环境变量
-      # JAVA_HOME_8_X64），直接用现成的，零下载；仅镜像将来移除 JDK 8 时才回退下 Corretto 8。
-      - name: 启用 runner 预装 JDK 8（零下载）
+      # api.adoptium.net 解析 JDK 下载地址；12-24 Adoptium 因安全事件主动下线该 API（403）。
+      # 改用 runner 预装 JDK（JAVA_HOME_8_X64），但必须校验它真的是 1.8：
+      # run 77 全量编译 161 个源文件、200 处 lombok getter/setter 缺失、无任何 lombok 警告——
+      # 注解处理器整段没跑。JDK 23+ 默认关闭注解处理；若预装变量指向的不是 1.8 也会这样。
+      # 预装缺失或不是 1.8 才回退下载 Corretto 8；回退后仍不是 1.8 则本步直接失败。
+      - name: 准备 JDK 8（校验版本；缺失/不符才回退 Corretto 8）
         run: |
-          JDK8="$JAVA_HOME_8_X64"
-          if [ ! -x "$JDK8/bin/java" ]; then
-            echo "[WARN] 镜像未预装 JDK 8，回退下载 Corretto 8"
+          JDK8="${JAVA_HOME_8_X64:-}"
+          jdk8_ok() {
+            [ -n "$1" ] && [ -x "$1/bin/java" ] || return 1
+            # 先收全输出再匹配：pipefail 下 `java -version | grep -q` 会因 SIGPIPE(141) 误判
+            v="$("$1/bin/java" -version 2>&1 || true)"
+            case "$v" in *'"1.8.'*) return 0;; *) return 1;; esac
+          }
+          if ! jdk8_ok "$JDK8"; then
+            echo "[WARN] 预装 JDK 8 不可用或不是 1.8（JAVA_HOME_8_X64=${JDK8:-<空>}），回退下载 Corretto 8"
             curl -fsSL -o /tmp/jdk8.tgz \
               https://corretto.aws/downloads/latest/amazon-corretto-8-x64-linux-jdk.tar.gz
-            sudo mkdir -p /opt/jdk8
+            sudo rm -rf /opt/jdk8 && sudo mkdir -p /opt/jdk8
             sudo tar -xzf /tmp/jdk8.tgz -C /opt/jdk8 --strip-components=1
             JDK8=/opt/jdk8
           fi
+          VER="$("$JDK8/bin/java" -version 2>&1 | sed -n '1p' || true)"
+          case "$VER" in
+            *'"1.8.'*) ;;
+            *) echo "::error::JDK 8 仍不可用：$JDK8 → ${VER:-无输出}"; exit 1 ;;
+          esac
+          echo "JDK8=$JDK8 → $VER"
           echo "JAVA_HOME=$JDK8" >> "$GITHUB_ENV"
           echo "$JDK8/bin" >> "$GITHUB_PATH"
-          "$JDK8/bin/java" -version
 
       # 原来 setup-java 的 cache: maven 由这里接管（key 跟 pom.xml 走，key 变了才回源）
       - name: 缓存 Maven 本地仓库

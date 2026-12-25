@@ -133,6 +133,9 @@ have "$MVN"          || die "Maven 不存在: $MVN（用 MVN_HOME 覆盖）"
 have "$PY"           || die "Python 不存在: $PY"
 have "$MYSQL"        || die "mysql 客户端不存在: $MYSQL"
 ok "Maven / Python / MySQL 客户端就位"
+# 工具链版本随日志落盘（run 77 排查时 artifact 里查不到 CI 到底用的哪个 JDK）
+ok "java: $("$JAVA_BIN" -version 2>&1 | sed -n '1p')"
+ok "mvn:  $("$MVN" -v 2>/dev/null | sed -n '1p')"
 
 # 口令：优先环境变量，其次本地覆盖文件（绝不写死在脚本里）
 CONF="$ROOT/config/application.properties"
@@ -168,8 +171,11 @@ if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
 # 处理原则：只对「网络类」错误重试（429/5xx/连接超时/传输失败），
 #          编译错误、单测失败一律不重试——那些重跑还是红，重试只会拖时间。
 # 不换镜像源的理由见 .github/workflows/ci.yml 顶部注释。
-# 2026-12-25 补：重试前必须清 target/ 并保留每次失败日志（见 mvn_run 内注释）。
+# 2026-12-25：原先的宽模式 "429|50[0234] " 会把正常下载进度里的 "（429 kB at 1.2 MB/s）"
+# 当成限流（run 77 首条命中就是这个），把编译失败误判成网络抖动白等 20s + 多跑一轮。
+# 改为只认错误语义片段，且 429 必须带 status code/Too Many Requests 上下文。
 MVN_NET_OPTS="-Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120"
+MVN_NET_RE='Too Many Requests|status code: 429|Response code: 429|Could not transfer artifact|Could not resolve dependencies|Connection (timed out|reset)|Read timed out|UnknownHost|Temporary failure in name resolution|Failed to read artifact descriptor'
 
 mvn_run() {   # 用法：mvn_run <日志文件> <mvn 参数...>
   local log="$1"; shift
@@ -178,20 +184,20 @@ mvn_run() {   # 用法：mvn_run <日志文件> <mvn 参数...>
     "$MVN" -B $MVN_NET_OPTS "$@" > "$log" 2>&1
     rc=$?
     [ "$rc" -eq 0 ] && return 0
-    if ! grep -qE "429|Too Many Requests|50[0234] |Connection (timed out|reset)|UnknownHost|Could not transfer|Read timed out" "$log"; then
+    if ! grep -qE "$MVN_NET_RE" "$log"; then
       return "$rc"          # 非网络问题：直接交回调用方处理
     fi
     attempt=$((attempt + 1))
     [ "$attempt" -le "$max" ] || return "$rc"
-    # 重试会覆盖 $log，先把这次失败的完整日志另存（mvn-test.log → mvn-test.attempt1.log），
-    # 否则第一次失败的真实原因查不到（2026-12-25 run 75 即如此：只剩第 2 次的编译错误）
+    # 重试会覆盖 $log，先把这次失败的完整日志另存（mvn-test.log → mvn-test.attempt1.log）
     cp "$log" "${log%.log}.attempt$((attempt - 1)).log"
     warn "mvn 第 $((attempt - 1)) 次因网络/限流失败，$((attempt * 10))s 后重试（$log）"
-    # 打印首条命中行用宽模式（与上面判断同一套），否则 429/Could not transfer 之外的关键词命中时无输出
-    grep -m1 -E "429|Too Many Requests|50[0234] |Connection (timed out|reset)|UnknownHost|Could not transfer|Read timed out" "$log" | sed 's/^/         /' || true
+    # 用与上面同一套错误语义匹配打印首条命中行
+    grep -m1 -E "$MVN_NET_RE" "$log" | sed 's/^/         /' || true
     sleep $((attempt * 10))
-    # 重试前清掉半成品 target/：第一次中途失败留下的增量编译状态会让 lombok 生成的方法丢失
-    # （run 75：第 2 次只重编 CustomerApiController，PurchaseOrder 取到脏 .class，8 条 cannot find symbol）
+    # 重试前清掉半成品 target/：避免上一次中途失败留下不完整的输出目录
+    # （注意：run 75/77 的 lombok 报错不是增量编译脏 .class 导致，清 target 不解决该问题；
+    #   真正根因见 pom.xml 的 annotationProcessorPaths 注释）
     if [ -d "$ROOT/target" ]; then rm -rf "$ROOT/target"; fi
   done
   return "$rc"
