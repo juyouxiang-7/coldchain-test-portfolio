@@ -164,7 +164,7 @@ if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
 # ---- Maven 调用：网络类失败自动重试 -----------------------------------------
 # 2026-12-12 云端 pipeline 红：spring-boot-maven-plugin:2.7.18 从 Maven Central
 # 下载返回 429 Too Many Requests（共享 runner 出口 IP 被限流，属外部抖动，
-# 与代码无关）。setup-java 的 cache: maven 命中时不会回源，只有缓存未命中才触发。
+# 与代码无关）。CI 用 actions/cache 缓存 ~/.m2/repository，命中时不回源，只有未命中才触发。
 # 处理原则：只对「网络类」错误重试（429/5xx/连接超时/传输失败），
 #          编译错误、单测失败一律不重试——那些重跑还是红，重试只会拖时间。
 # 不换镜像源的理由见 .github/workflows/ci.yml 顶部注释。
