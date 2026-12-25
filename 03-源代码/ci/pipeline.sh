@@ -168,6 +168,7 @@ if command -v curl >/dev/null 2>&1; then CURL=curl; else die "缺少 curl"; fi
 # 处理原则：只对「网络类」错误重试（429/5xx/连接超时/传输失败），
 #          编译错误、单测失败一律不重试——那些重跑还是红，重试只会拖时间。
 # 不换镜像源的理由见 .github/workflows/ci.yml 顶部注释。
+# 2026-12-25 补：重试前必须清 target/ 并保留每次失败日志（见 mvn_run 内注释）。
 MVN_NET_OPTS="-Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120"
 
 mvn_run() {   # 用法：mvn_run <日志文件> <mvn 参数...>
@@ -182,9 +183,16 @@ mvn_run() {   # 用法：mvn_run <日志文件> <mvn 参数...>
     fi
     attempt=$((attempt + 1))
     [ "$attempt" -le "$max" ] || return "$rc"
+    # 重试会覆盖 $log，先把这次失败的完整日志另存（mvn-test.log → mvn-test.attempt1.log），
+    # 否则第一次失败的真实原因查不到（2026-12-25 run 75 即如此：只剩第 2 次的编译错误）
+    cp "$log" "${log%.log}.attempt$((attempt - 1)).log"
     warn "mvn 第 $((attempt - 1)) 次因网络/限流失败，$((attempt * 10))s 后重试（$log）"
-    grep -m1 -E "429|Too Many Requests|Could not transfer|Read timed out" "$log" | sed 's/^/         /'
+    # 打印首条命中行用宽模式（与上面判断同一套），否则 429/Could not transfer 之外的关键词命中时无输出
+    grep -m1 -E "429|Too Many Requests|50[0234] |Connection (timed out|reset)|UnknownHost|Could not transfer|Read timed out" "$log" | sed 's/^/         /' || true
     sleep $((attempt * 10))
+    # 重试前清掉半成品 target/：第一次中途失败留下的增量编译状态会让 lombok 生成的方法丢失
+    # （run 75：第 2 次只重编 CustomerApiController，PurchaseOrder 取到脏 .class，8 条 cannot find symbol）
+    if [ -d "$ROOT/target" ]; then rm -rf "$ROOT/target"; fi
   done
   return "$rc"
 }
