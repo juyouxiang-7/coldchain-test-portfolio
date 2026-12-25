@@ -192,6 +192,8 @@ cd /d D:\py_all_project\playwright-smoke
 
 ## 6. 历史：原 18 条冒烟选型（Selenium → Playwright 首批迁移映射）
 
+> 两套工具在这 18 条同源用例上的实测对比（耗时 292.25s → 29.05s，10.06×；代码量 -36%/-40%）见 [selenium-vs-playwright-comparison.md](selenium-vs-playwright-comparison.md)。
+
 | 原 # | Selenium 来源 | 对应 Playwright 用例 |
 |---:|---|---|
 | 1 | `test_01_bklogin.py::TestBkLogin::test_bk_login_success` | #1 `test_backend_login_success` |
@@ -213,4 +215,4 @@ cd /d D:\py_all_project\playwright-smoke
 | 17 | `test_15_permission.py::test_g6_forbidden_write_clear_message` | #7 `test_g6_forbidden_write_message` |
 | 18 | `test_15_permission.py::test_g5_expired_session_guides_relogin` | #8 `test_g5_expired_session_redirects_login` |
 
-后续批次（19–82）在首批基线之外补齐了：报关/任务非法流转拦截、温度越界→异常单→处置链路、货物/供应商软删与回收站、主链 E2E、H5 下单/司机/通关/供应商全角色，以及后台 11 个管理页与 H5 4 个页面。
+后续批次（19–102）在首批基线之外补齐了：报关/任务非法流转拦截、温度越界→异常单→处置链路、货物/供应商软删与回收站、主链 E2E、H5 下单/司机/通关/供应商全角色，以及后台 11 个管理页与 H5 4 个页面。
