@@ -130,7 +130,7 @@ public class DriverTaskController {
             return Result.fail(403, "无权查看该任务");
         }
 
-        // 温控区间取车辆值（上报用）
+        // 车辆用于兜底温控区间（任务未配置要求温度时）
         Vehicle vehicle = task.getVehicleId() != null ? vehicleService.getById(task.getVehicleId()) : null;
         // 站点列表取路线起终点（waypoints 存节点ID，此处不展开节点名）
         List<String> nodes = new ArrayList<>();
@@ -151,8 +151,17 @@ public class DriverTaskController {
         data.put("startPoint", task.getStartPoint());
         data.put("endPoint", task.getEndPoint());
         data.put("vehiclePlateNo", task.getVehiclePlateNo());
-        data.put("minTemp", vehicle != null ? vehicle.getTempMin() : null);
-        data.put("maxTemp", vehicle != null ? vehicle.getTempMax() : null);
+        // BUG-174：温控区间唯一事实源 = 任务要求温度 requireTemp ± 2°C（与 TemperatureServiceImpl.add 判定一致）；
+        // 原实现取车辆温区，H5 展示/越界预提醒与实际落库判定不一致（显示正常却判异常，或显示越界却落正常）
+        java.math.BigDecimal rangeMin = vehicle != null ? vehicle.getTempMin() : null;
+        java.math.BigDecimal rangeMax = vehicle != null ? vehicle.getTempMax() : null;
+        if (task.getRequireTemp() != null) {
+            java.math.BigDecimal tol = new java.math.BigDecimal("2");
+            rangeMin = task.getRequireTemp().subtract(tol);
+            rangeMax = task.getRequireTemp().add(tol);
+        }
+        data.put("minTemp", rangeMin);
+        data.put("maxTemp", rangeMax);
         data.put("planStartTime", task.getPlanStartTime());
         data.put("planEndTime", task.getPlanEndTime());
         data.put("actualStartTime", task.getActualStartTime());

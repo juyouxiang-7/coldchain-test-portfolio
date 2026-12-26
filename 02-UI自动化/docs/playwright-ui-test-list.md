@@ -1,21 +1,21 @@
-# Playwright UI 自动化用例清单（102 条）
+# Playwright UI 自动化用例清单（114 条）
 
 > 被测系统：冷链物流运输管理平台（Spring Boot 8084 / `transport_db`）
 > 运行工程：`D:\py_all_project\playwright-smoke`（独立目录，**不纳入本仓库**；本清单是仓库内唯一登记入口）
 > 技术栈：Python + Playwright(sync) + pytest + MySQL 探针（`utils/db.py`）
-> 最近一次全量：2026-12-26，**102 项 = 102 passed + 0 failed**（约 123s；11 条缺陷修复后 xfail 标记已移除）
-> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除。
+> 最近一次全量：2026-12-26，**114 项 = 114 passed + 0 failed**（111.71s；11 条缺陷修复 + 补充 12 条后全绿）
+> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174。
 
 ## 1. 覆盖总览
 
 | 分组 | 测试文件 | 条数 | 结果 | 覆盖范围 |
 |---|---|---:|---|---|
-| A. 登录与会话 / 权限 | `test_login.py`、`test_permission.py` | 8 | 8 passed | 后台登录退出、H5 客户/司机登录、只读角色前端禁用 + 后端 403、401 过期回登录 |
-| B. 交易主链与运营 | `test_paging.py`、`test_purchase.py`、`test_task_customs.py`、`test_temperature.py`、`test_exception.py`、`test_goods.py`、`test_supplier.py`、`test_trace.py`、`test_main_chain.py` | 20 | 20 passed | 分页、采购单、运输任务、报关流转（合法/非法）、温度越界告警、异常处置、货物与回收站、供应商、溯源时间线、C→B→通关→司机→签收全链 |
-| C. 基础档案与系统管理 | `test_warehouse.py`、`test_node.py`、`test_route.py`、`test_vehicle.py`、`test_driver.py`、`test_user_role.py`、`test_notice.py`、`test_audit.py`、`test_import.py`、`test_register.py` | 33 | 33 passed | 仓库/节点/路线/车辆/司机 CRUD 与引用约束、用户与角色、权限落库、通知已读与跳转、审计分页筛选、Excel 导入、注册校验 + 默认只读角色 |
-| D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 21 | 21 passed | 下单/支付/取消/收货、司机出发到达、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
+| A. 登录与会话 / 权限 | `test_login.py`、`test_permission.py` | 9 | 9 passed | 后台登录退出、H5 客户/司机/供应商/通关登录、只读角色前端禁用 + 后端 403、401 过期回登录 |
+| B. 交易主链与运营 | `test_paging.py`、`test_purchase.py`、`test_task_customs.py`、`test_temperature.py`、`test_exception.py`、`test_goods.py`、`test_supplier.py`、`test_trace.py`、`test_main_chain.py` | 26 | 26 passed | 分页（含越界安全）、采购单、运输任务、报关流转（合法/非法/四态筛选）、温度越界告警与统计卡（含时间范围）、异常处置/去重再告警/湿度独立展示、货物与回收站、供应商、溯源时间线、C→B→通关→司机→签收全链 |
+| C. 基础档案与系统管理 | `test_warehouse.py`、`test_node.py`、`test_route.py`、`test_vehicle.py`、`test_driver.py`、`test_user_role.py`、`test_notice.py`、`test_audit.py`、`test_import.py`、`test_register.py` | 35 | 35 passed | 仓库/节点/路线/车辆/司机 CRUD 与引用约束、用户与角色、权限落库、通知已读与跳转、审计分页筛选/时间范围边界/空态、Excel 导入、注册校验 + 默认只读角色 |
+| D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 24 | 24 passed | 下单/支付/取消/收货、司机出发/到达/温控上报（正常/越界/空温拦截）、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
 | E. 越权 / 幂等 / 边界 | `test_authz_matrix.py`、`test_idempotency.py`、`test_boundaries.py` | 20 | 20 passed | 匿名/司机/客户/供应商/通关专员/B端会话互不越界、跨客户订单归属、重复支付/取消/收货/出发/到达/温控/接单/报关推进、前端双击防重、温度闭区间端点、湿度 0/100、下单数量边界 |
-| **合计** | 32 个文件 | **102** | **102 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
+| **合计** | 32 个文件 | **114** | **114 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
 
 ## 2. 用例明细
 
@@ -146,7 +146,24 @@
 | 101 | `test_humidity_boundary_endpoints` | 湿度 0 与 100 均接受并落库；-1 与 101 返回 400 且不入库 | passed |
 | 102 | `test_order_quantity_boundaries` | 数量 0/-1「购买数量必须大于0」、1.5「必须为整数件数」、超库存 400 提示余量 3 且库存仍 3；正好 3 成功 → 库存 0、自动下架、金额 30、明细数量 3 | passed |
 
-## 3. 已修复产品缺陷（原 11 条 xfail，2026-12-26 修复并回归通过）
+### F. 2026-12-26 补充用例（12 条，对应原 Selenium 已覆盖但 Playwright 缺失的缺口）
+
+| # | 用例 | 验证点与断言 | 结果 |
+|---:|---|---|---|
+| 103 | `test_h5_driver.py::test_h5_driver_report_temperature_ok` | 司机出发后在 H5 上报正常温度 -18℃ + 湿度 85 → 无越界确认直接提示「温控上报成功」，DB 落库 `status=1`、温度/湿度值一致，未生成异常单（覆盖 BUG-174 回归面：UI 区间与判定同源） | passed |
+| 104 | `test_h5_driver.py::test_h5_driver_report_temperature_out_of_range_creates_exception` | H5 输入 30℃ → 页面即时提示「该温度越界，将自动生成异常单」→ 确认上报后 toast 含「温度越界」，DB `status=0`，自动生成「温度异常」未处理单 + 告警通知 | passed |
+| 105 | `test_h5_driver.py::test_h5_driver_report_temperature_invalid_blocked` | 不填温度直接点「上报温度」→ toast「请输入温度」，DB 温控记录数不变 | passed |
+| 106 | `test_temperature.py::test_temperature_stat_cards_match_db` | 造 2 正常 + 1 异常记录 → 温度页按任务号筛选后 `#statNormal/#statAbnormal` 与 DB `status` 分布精确对账（2/1） | passed |
+| 107 | `test_temperature.py::test_temperature_stat_range_switching` | 同一任务 1 条今日 + 1 条 5 天前正常记录：今日窗口只计今日条数，近 7 天/全部恢复 2 条，与 DB 同口径对账 | passed |
+| 108 | `test_exception.py::test_exception_dedup_then_realert_after_process` | 未处置时重复越界（不同分钟）去重仅 1 条异常；UI 处置已处理后再越界 → 生成第 2 条不同 id 未处理异常单，异常页徽标「未处理」 | passed |
+| 109 | `test_exception.py::test_exception_humidity_shown_separately` | 任务 A 仅温度越界 → 异常分析弹窗计数 (温度1/湿度0/双0)；任务 B 仅湿度 95%（牛奶标准 75~90 越界）→ (0/1/0)，两卡独立展示 | passed |
+| 110 | `test_audit.py::test_audit_time_range_inclusive_boundaries` | 造前日 23:59:59 / 昨日 00:00:00、12:00:00、23:59:59 / 今日 00:00:00 五条：查询 start=end=昨日 仅命中昨日 3 条（含头含尾），前后日边界记录被排除 | passed |
+| 111 | `test_audit.py::test_audit_empty_state` | 查不存在的操作人 → 接口 code=200、页面显示「暂无审计记录」空态且标题骨架仍在 | passed |
+| 112 | `test_paging.py::test_i3_out_of_range_safe` | API 越过末页返回空列表且 total 不变；`page=501` 返回业务 400「最多可翻至第 500 页」；UI 末页下一页按钮禁用且无「加载失败」 | passed |
+| 113 | `test_task_customs.py::test_customs_status_filter_consistent` | 四种状态（待报关/报关中/放行/报关受阻）各造一条种子，按标签筛选 + 报关单号关键字 → 种子可见且全部行徽标文本等于所选状态，无混态 | passed |
+| 114 | `test_login.py::test_h5_supplier_and_customs_login` | H5 供应商登录 → 跳 `m/supplier.html` 并加载「我的商品」；通关角色登录 → 跳 `m/customs.html` 并加载状态筛选条 | passed |
+
+## 3. 已修复产品缺陷（原 11 条 xfail，2026-12-26 修复并回归通过；另补充发现 1 条 BUG-174）
 
 | 台账编号 | 别名（原 xfail 原因） | 对应用例 | 根因摘要 | 影响 |
 |---|---|---|---|---|
@@ -161,8 +178,9 @@
 | BUG-171 | `BUG-C-CANCEL-STOCK` | #65 `test_h5_order_detail_cancel_restores_stock` | `/c/order/{id}/cancel` 只调 `cancelOrderCascade`，未回补 C 端下单预扣库存 | 取消成功但库存少 2，长期可售库存虚减/超卖口径错 |
 | BUG-172 | `BUG-C-RECEIVE-UI` | #66 `test_h5_confirm_receive_ui_feedback` | `orders.html` 用 `r.data.code===200` 判成功，但 `cApi` 已拆包 `{code,msg,data}`，应判 `r.code` | 后端已签收成功，前端却弹「确认收货失败」且卡片停在运输中 |
 | BUG-173 | `BUG-H5-ROLE-RESIDUAL` | #90 `test_switching_h5_role_does_not_keep_previous_identity` | `H5AuthController#login` 切换角色只写新 `loginXxx/h5Role`，不清旧角色 session 属性；`RoleInterceptor` 按 URI 前缀对应属性放行 | 同一会话切换账号后旧角色权限残留（先司机后客户，me 是 customer 仍可读司机任务），共享设备越权风险 |
+| BUG-174 | `BUG-H5-TEMP-RANGE` | #103 `test_h5_driver_report_temperature_ok` / #104 `test_h5_driver_report_temperature_out_of_range_creates_exception` | `DriverTaskController.taskDetail` 下发 `minTemp/maxTemp` 取车辆温区（`vehicle.tempMin/tempMax`），而 `TemperatureServiceImpl.add` 判定口径是任务 `requireTemp±2`（BUG-144 收口时漏改详情接口） | H5 司机端温控区间展示/越界预提醒与实际落库判定不一致：应判正常的温度被页面警告并二次确认、实际异常的温度却不预警 | **已修复（2026-12-26 回归通过）**：`taskDetail` 有要求温度时下发 `requireTemp±2`（无要求时退回车辆温区），与判定同源，重新打包重启 8084 后 114 条全量通过 |
 
-> 11 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节，编号 BUG-163~173）；2026-12-26 全部修复、复测 102 passed，用例 xfail 标记已移除。
+> 11 + 1 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节 BUG-163~173、2026-12-26 补充节 BUG-174）；2026-12-26 全部修复、复测 **114 passed**，用例 xfail 标记已移除。
 
 ## 4. 工程结构与页面对象
 
@@ -170,7 +188,7 @@
   - `base.py`(BackendPage) `auth.py`(LoginPage/IndexPage) `purchase.py` `customs.py` `task.py` `temperature.py` `exception.py` `goods.py` `supplier.py`(SupplierPage/RecyclePage) `trace.py` `warehouse.py` `node.py` `route.py` `vehicle.py` `driver.py` `user.py` `role.py` `audit.py` `import_page.py`(ImportPage) `register.py` `notice.py`。
 - `pages/api.py`：接口级会话对象 `ApiSession`（`requests.Session` 封装：B 端/H5 各角色/C 端登录退出，下单/支付/取消/收货、司机出发到达与温控上报、供应商接单、通关状态推进）；越权矩阵、幂等、边界用例全部经它调用接口，测试文件不直接 `import requests`。
 - `pages/h5.py`：H5 11 个 Page Object —— `H5LoginPage`、`H5IndexPage`、`H5DriverPage`、`H5OrdersPage`、`H5OrderDetailPage`、`H5SupplierPage`、`H5CustomsPage`、`H5RegisterStaffPage`、`H5StaffHomePage`、`H5TracePage`、`H5WarehousePage`。
-- `utils/db.py`：`q/q1/ex/wait_for` 直连 `transport_db` 做落库对质与等待；`utils/seed.py`：造数与清理（PW 前缀订单/报关/任务/通知/审计/仓库/节点等，`cleanup_*` 在 `finally` 中兜底）。
+- `utils/db.py`：`q/q1/ex/wait_for` 直连 `transport_db` 做落库对质与等待；`utils/seed.py`：造数与清理（PW 前缀订单/报关/任务/温控/异常/通知/审计/仓库/节点等，`cleanup_*` 在 `finally` 中兜底；2026-12-26 补 `insert_pw_audit_at` 与 `insert_pw_temperature(humidity=...)` 可选参数）。
 - `conftest.py`：`admin_page`、`viewer_page`、`anon_page`、`h5_page`、`h5_pages`（多角色独立 context）。
 - 约定：`tests/` 中不出现裸定位器，全部走 Page Object；测试数据统一 `PW` 前缀，跑完自查残留为 0，种子数据（`goods id=2` 库存、车辆 3/4 状态、`driver1` 账号、角色权限）不被改动。
 
@@ -186,9 +204,9 @@ cd /d D:\py_all_project\playwright-smoke
 ```
 
 - 前置：被测服务运行在 `http://localhost:8084`，MySQL `transport_db` 可连（`DB_PASSWORD` 来源与被测工程 `config/application.properties` 一致）。
-- 期望输出：`102 passed`（无 failed / xfailed）。
+- 期望输出：`114 passed`（无 failed / xfailed）。
 - 单文件调试：`.venv\Scripts\python.exe -m pytest tests/test_warehouse.py -q`。
-- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 102 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
+- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 114 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
 
 ## 6. 历史：原 18 条冒烟选型（Selenium → Playwright 首批迁移映射）
 
@@ -215,4 +233,4 @@ cd /d D:\py_all_project\playwright-smoke
 | 17 | `test_15_permission.py::test_g6_forbidden_write_clear_message` | #7 `test_g6_forbidden_write_message` |
 | 18 | `test_15_permission.py::test_g5_expired_session_guides_relogin` | #8 `test_g5_expired_session_redirects_login` |
 
-后续批次（19–102）在首批基线之外补齐了：报关/任务非法流转拦截、温度越界→异常单→处置链路、货物/供应商软删与回收站、主链 E2E、H5 下单/司机/通关/供应商全角色，以及后台 11 个管理页与 H5 4 个页面。
+后续批次（19–102）在首批基线之外补齐了：报关/任务非法流转拦截、温度越界→异常单→处置链路、货物/供应商软删与回收站、主链 E2E、H5 下单/司机/通关/供应商全角色，以及后台 11 个管理页与 H5 4 个页面。2026-12-26 补充批（103–114）补齐 Selenium 已有而 Playwright 缺失的 12 条：H5 司机温控上报（正常/越界/空值）、温度统计卡与时间范围、异常去重再告警与湿度异常独立展示、审计时间边界与空态、分页越界、报关状态四态筛选、H5 供应商/通关登录。
