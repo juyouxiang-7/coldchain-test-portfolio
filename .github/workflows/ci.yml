@@ -6,7 +6,7 @@ name: CI
 #   ui-nightly    → 全量 UI 162 条（Playwright，约 3.5 分钟），只由定时/手动触发
 #
 # 2026-12-26：UI 引擎由 Selenium（118 条 / 约 30 分钟）切换为 Playwright（162 条 / 约 3.5 分钟），
-# 用例与页面对象就在仓库 02-UI自动化/ 下，pipeline.sh 的 UI 步骤直接跑 pytest。
+# 用例与页面对象就在仓库 02-ui-automation/ 下，pipeline.sh 的 UI 步骤直接跑 pytest。
 # UI 全量仍单独放 ui-nightly（定时 + 手动定点复跑），不改 push 路径：
 # push 的 pipeline job 从零建库 + 起服务 + 接口 204 条已够重，UI 单独一个 job 失败定位更直接。
 
@@ -131,12 +131,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: "01-接口自动化/requirements.txt"
+          cache-dependency-path: "01-api-automation/requirements.txt"
 
       - name: 安装测试依赖
         run: |
           python -m pip install --upgrade pip
-          pip install -r "01-接口自动化/requirements.txt"
+          pip install -r "01-api-automation/requirements.txt"
 
       - name: 环境体检
         run: |
@@ -148,7 +148,7 @@ jobs:
 
       - name: 跑流水线（--fresh 从零建库，跳过 UI）
         run: |
-          cd "03-源代码"
+          cd "03-source-code"
           bash ci/pipeline.sh --fresh --skip-ui
 
       - name: 上传日志与覆盖率
@@ -157,8 +157,8 @@ jobs:
         with:
           name: ci-logs-${{ github.run_number }}
           path: |
-            03-源代码/ci/out/
-            03-源代码/target/site/jacoco/
+            03-source-code/ci/out/
+            03-source-code/target/site/jacoco/
           retention-days: 7
           if-no-files-found: warn
 
@@ -242,26 +242,26 @@ jobs:
       - name: 安装测试依赖
         run: |
           python -m pip install --upgrade pip
-          pip install -r "01-接口自动化/requirements.txt"
-          pip install -r "02-UI自动化/requirements.txt"
+          pip install -r "01-api-automation/requirements.txt"
+          pip install -r "02-ui-automation/requirements.txt"
 
       - name: 导出 Maven 依赖清单
         run: |
-          cd "03-源代码"
+          cd "03-source-code"
           mvn -q -B dependency:list -DoutputFile=target/deps.txt -DincludeScope=runtime
           wc -l target/deps.txt
 
       - name: 跑质量门禁
-        run: bash "05-质量门禁/run-scan.sh"
+        run: bash "05-quality-gate/run-scan.sh"
 
       # 历史扫描单独跑，不阻断：仓库历史里的残留凭证需要重写历史才能清掉，
       # 那是独立决策。这里只让它可见，防止"越积越多"没人察觉。
       - name: 扫描 git 历史残留凭证（仅记录，不阻断）
         continue-on-error: true
         run: |
-          python "05-质量门禁/scan_secrets.py" --history \
-            --report "05-质量门禁/out/secrets-history.md" \
-            --json "05-质量门禁/out/secrets-history.json" \
+          python "05-quality-gate/scan_secrets.py" --history \
+            --report "05-quality-gate/out/secrets-history.md" \
+            --json "05-quality-gate/out/secrets-history.json" \
             --fail-on NONE || true
 
       - name: 上传扫描报告
@@ -269,7 +269,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: quality-gate-${{ github.run_number }}
-          path: 05-质量门禁/out/
+          path: 05-quality-gate/out/
           retention-days: 14
           if-no-files-found: warn
 
@@ -383,14 +383,14 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: |
-            01-接口自动化/requirements.txt
-            02-UI自动化/requirements.txt
+            01-api-automation/requirements.txt
+            02-ui-automation/requirements.txt
 
       - name: 安装测试依赖
         run: |
           python -m pip install --upgrade pip
-          pip install -r "01-接口自动化/requirements.txt"
-          pip install -r "02-UI自动化/requirements.txt"
+          pip install -r "01-api-automation/requirements.txt"
+          pip install -r "02-ui-automation/requirements.txt"
 
       # 云端 runner 镜像不带中日韩字体，页面中文全部渲染成方块（豆腐块）。
       # 2026-12-12 夜间回归截图实测：筛选栏、任务卡片状态、底部 tab 中文全是 □，
@@ -412,7 +412,7 @@ jobs:
 
       - name: UI 回归（从零建库 → 起服务 → pytest）
         run: |
-          cd "03-源代码"
+          cd "03-source-code"
           if [ -n "${UI_CASE}" ]; then
             # 原样打印收到的值：手填参数出错时，日志第一屏就能看出问题，
             # 不用等 pytest 报 "wrong expression passed to '-k'"。
@@ -431,8 +431,8 @@ jobs:
         with:
           name: ui-nightly-${{ github.run_number }}
           path: |
-            03-源代码/ci/out/
-            02-UI自动化/reports/
+            03-source-code/ci/out/
+            02-ui-automation/reports/
           # UI 产物含 pytest-html 自包含报告 + JUnit XML + 运行摘要 + 失败截图/浏览器日志（reports/artifacts/）。
           # 7 天足够覆盖「当周发现问题 → 回看现场」，再长只是占列表、翻日志更难找。
           retention-days: 7

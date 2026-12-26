@@ -7,19 +7,19 @@
 
 | 目录 | 内容 |
 |---|---|
-| `01-接口自动化` | pytest 数据驱动接口测试，204 条用例（权限与会话 / 行为确认 / P0 场景 / 全量 API / 关系矩阵 / 温控回归六批），带 DB 断言探针 |
-| `02-UI自动化` | Playwright + pytest + 页面对象模式的 UI 自动化（162 条 / 52 文件），后台 12 页 + H5 客户/司机/供应商/通关/仓库，含角色权限矩阵；2026-12-26 替换原 Selenium 118 条工程 |
-| `03-源代码` | Spring Boot 2.7.18 + MyBatis + MySQL 8 被测系统，含 `ci/` 流水线与 `db/` 建库资产 |
-| `04-测试文档` | 测试计划 / 测试点评审 / 用例设计 / 执行记录 / BUG 闭环台账 / 测试报告 / 专项脚本 |
-| `05-质量门禁` | 依赖漏洞（OSV）+ 硬编码凭证扫描，基线棘轮式增量卡口，已接入 CI |
+| `01-api-automation` | pytest 数据驱动接口测试，204 条用例（权限与会话 / 行为确认 / P0 场景 / 全量 API / 关系矩阵 / 温控回归六批），带 DB 断言探针 |
+| `02-ui-automation` | Playwright + pytest + 页面对象模式的 UI 自动化（162 条 / 52 文件），后台 12 页 + H5 客户/司机/供应商/通关/仓库，含角色权限矩阵；2026-12-26 替换原 Selenium 118 条工程 |
+| `03-source-code` | Spring Boot 2.7.18 + MyBatis + MySQL 8 被测系统，含 `ci/` 流水线与 `db/` 建库资产 |
+| `04-test-docs` | 测试计划 / 测试点评审 / 用例设计 / 执行记录 / BUG 闭环台账 / 测试报告 / 专项脚本 |
+| `05-quality-gate` | 依赖漏洞（OSV）+ 硬编码凭证扫描，基线棘轮式增量卡口，已接入 CI |
 
 > 想快速判断这套资产的水平，按这个顺序看：
-> [测试计划](04-测试文档/01-测试计划/) → [用例设计](04-测试文档/03-测试用例/) → [缺陷台账](04-测试文档/05-BUG闭环/缺陷台账.md) → [测试报告](04-测试文档/06-测试报告/) → [CI 流水线](03-源代码/ci/pipeline.sh)
+> [测试计划](04-test-docs/01-测试计划/) → [用例设计](04-test-docs/03-测试用例/) → [缺陷台账](04-test-docs/05-BUG闭环/缺陷台账.md) → [测试报告](04-test-docs/06-测试报告/) → [CI 流水线](03-source-code/ci/pipeline.sh)
 
 ## 一条命令跑完检查
 
 ```bash
-cd 03-源代码
+cd 03-source-code
 bash ci/pipeline.sh              # 全流程（含 UI 冒烟）
 bash ci/pipeline.sh --skip-ui    # 跳过 UI
 bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建库
@@ -39,19 +39,19 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 | UI 冒烟 | 2 条通过 |
 | 覆盖率 | 指令 12.2% / 分支 6.3% / 行 16.1%（2026-12-20；单测覆盖纯逻辑层，Controller/Mapper 由接口与 UI 覆盖） |
 
-> 数字口径：157 为 11-30 结项口径快照（5 批；口径对照见 [04-测试文档/README.md](04-测试文档/README.md#数字口径)），接口层结项后扩到 204 条 / 6 批，本表取现状。
+> 数字口径：157 为 11-30 结项口径快照（5 批；口径对照见 [04-test-docs/README.md](04-test-docs/README.md#数字口径)），接口层结项后扩到 204 条 / 6 批，本表取现状。
 
-> **UI 自动化（2026-12-26 切换）**：原 Selenium 118 条 / 21 套件已撤下，仓库 `02-UI自动化/` 现为 **Playwright 162 条 / 52 文件**，全量 `162 passed / 0 failed`（约 3.5 分钟）。
+> **UI 自动化（2026-12-26 切换）**：原 Selenium 118 条 / 21 套件已撤下，仓库 `02-ui-automation/` 现为 **Playwright 162 条 / 52 文件**，全量 `162 passed / 0 failed`（约 3.5 分钟）。
 > **CI 分层跑**：push 的 `pipeline` job 走 `--skip-ui`（构建 + 单测 + 接口 204 条）；UI 全量走 `ui-nightly`（每天 02:00 UTC 定时，或手动 `workflow_dispatch` 填 `ui_case` 以 `pytest -k` 定点复跑）；本地 `pipeline.sh` 不带参数默认跑 `-m smoke`（登录 + 主链）。
-> 用例清单、实测对比与框架评估见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md)（切换前历史快照） / [playwright-framework-hardening-2026-12-26.md](02-UI自动化/docs/playwright-framework-hardening-2026-12-26.md)。
+> 用例清单、实测对比与框架评估见 [playwright-ui-test-list.md](02-ui-automation/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-ui-automation/docs/selenium-vs-playwright-comparison.md)（切换前历史快照） / [playwright-framework-hardening-2026-12-26.md](02-ui-automation/docs/playwright-framework-hardening-2026-12-26.md)。
 
 ## 质量门禁
 
 自动化测试管不到"依赖里有没有已知漏洞"和"仓库里有没有明文口令"，这两块单独一道关。
 
 ```bash
-bash 05-质量门禁/run-scan.sh              # 依赖漏洞 + 工作区凭证
-bash 05-质量门禁/run-scan.sh --history    # 加上 git 全历史（发版前/公开前必跑）
+bash 05-quality-gate/run-scan.sh              # 依赖漏洞 + 工作区凭证
+bash 05-quality-gate/run-scan.sh --history    # 加上 git 全历史（发版前/公开前必跑）
 ```
 
 | 项 | 结果 |
@@ -60,12 +60,12 @@ bash 05-质量门禁/run-scan.sh --history    # 加上 git 全历史（发版前
 | 硬编码凭证（工作区） | 0 处 |
 | 硬编码凭证（历史） | 0 处（2026-12-20 `--history` 实测；12-01 重写历史清除 24 处旧账） |
 
-门禁走**基线棘轮**：存量漏洞记在 `05-质量门禁/rules/dep-baseline.json`，只拦基线之外的新增。
-一次性清零不现实，一上来就全红等于没人会看。详见 [05-质量门禁/README.md](05-质量门禁/README.md)。
+门禁走**基线棘轮**：存量漏洞记在 `05-quality-gate/rules/dep-baseline.json`，只拦基线之外的新增。
+一次性清零不现实，一上来就全红等于没人会看。详见 [05-quality-gate/README.md](05-quality-gate/README.md)。
 
 ## 工程上的几个取舍
 
-**库口令一律不入库**。`03-源代码/config/` 与测试脚本的库口令全部走环境变量：
+**库口令一律不入库**。`03-source-code/config/` 与测试脚本的库口令全部走环境变量：
 Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里搜不到任何 MySQL 口令。
 
 （代码里能看到的 `123456` 是测试账号口令，属种子夹具常量——它随 `db/03-基线数据/seed_baseline.sql`
@@ -78,7 +78,7 @@ Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里
 白名单外出现新失败直接红灯中断——这样流水线才分得清「老毛病」和「新回归」。
 
 **缺陷台账 172 条**：编号 1~174，其中 87 跳号、122 撤销，有效 172 条，全部关闭（含结项后收口的 BUG-54、性能期 BUG-161/162、Playwright UI 补齐期 2026-12-25 登记、12-26 修复并回归的 BUG-163~173，以及补齐用例时新发现同日修复的 BUG-174；后两批不进 76 条结项口径）。
-详见 [`04-测试文档/05-BUG闭环/缺陷台账.md`](04-测试文档/05-BUG闭环/缺陷台账.md)。
+详见 [`04-test-docs/05-BUG闭环/缺陷台账.md`](04-test-docs/05-BUG闭环/缺陷台账.md)。
 
 ## 技术栈
 

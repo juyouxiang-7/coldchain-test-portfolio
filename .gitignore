@@ -25,7 +25,7 @@ Thumbs.db
 
 # 本地覆盖配置（含真实口令，禁止入库）
 config/application.properties
-03-源代码/config/
+03-source-code/config/
 
 # UI 失败截图属运行产物
 **/img/FAIL_*.png

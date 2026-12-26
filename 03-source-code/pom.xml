@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>coldchain</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>coldchain</name>
+    <description>跨境电商冷链物流系统</description>
+    <properties>
+        <java.version>1.8</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <spring-boot.version>2.7.18</spring-boot.version>
+        <!-- 版本选择说明（2026-12 依赖治理）：
+             2.6.x 已于 2022-12 EOL，官方不再为它发安全补丁，CVE 只能靠升版本消。
+             2.7.18 是最后一条支持 Java 8 的版本线，升级不需要改代码（仍是 javax.servlet）。
+             再上一档 3.x 要求 Java 17 + javax→jakarta 全局改包名，属于独立专项，
+             在 Java 8 目标下不做；相关的 spring-* 6.x-only 漏洞按"接受风险"登记在
+             05-quality-gate/rules/dep-baseline.json，并注明复审条件。 -->
+        <!-- 传递依赖的安全补丁版本（2026-12 依赖治理）
+             取值原则：取 OSV 给出的 fixed 版本里"同 major 最高"的那个；
+             跨 major 的（spring-core/spring-context 只修在 6.x）不在这里动。
+
+             注意：不能靠 <properties> 里的 tomcat.version 这类属性覆盖 ——
+             那种写法只在继承 spring-boot-starter-parent 时有效。
+             本项目为了自定义 compiler/surefire/jacoco 而没有继承 parent，
+             import 进来的 BOM 只读它自己的 properties，读不到这里的。
+             所以这些值必须落到下面 <dependencyManagement> 的显式声明里，
+             且必须排在 spring-boot-dependencies import 之前（Maven 取第一条匹配）。 -->
+        <tomcat.version>9.0.124</tomcat.version>
+        <jackson.version>2.18.11</jackson.version>
+        <logback.version>1.2.13</logback.version>
+        <spring-security.version>5.7.11</spring-security.version>
+        <mysql.version>8.2.0</mysql.version>
+        <snakeyaml.version>1.33</snakeyaml.version>
+        <log4j.version>2.25.5</log4j.version>
+        <protobuf.version>3.25.5</protobuf.version>
+        <!-- Lombok：BOM 管理的 1.18.30 只认到 JDK 21；JDK 23 起注解处理默认关闭且旧版不认新 JDK
+             内部 API，编译会静默跳过 lombok（全项目 getter/setter 报 cannot find symbol，见 run 77）。
+             1.18.48 同时兼容 JDK 8 与当前 runner 自带的新版 JDK。 -->
+        <lombok.version>1.18.48</lombok.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>2.2.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- 测试用内存库：解除单测对真实 MySQL 的依赖 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 安全补丁覆盖项：必须排在下面的 BOM import 之前。
+                 Maven 对同一 artifact 只取第一条 management 声明，
+                 所以先写死版本，后面 import 的 spring-boot-dependencies 就不会再改写它。 -->
+
+            <!-- Lombok：覆盖 Boot 2.7.18 BOM 的 1.18.30（原因见 properties 注释）。
+                 放在 BOM import 之前，确保 dependencyManagement 第一条命中。 -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
+
+            <!-- Tomcat：44 条 CVE 全部靠 9.0.x 的补丁版本修掉，仍是同一 major -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-el</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+
+            <!-- Jackson：2.13 → 2.18，仍属 2.x，API 兼容；2.18 是 OSV 里能修掉全部 14 条的最高版本 -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+
+            <!-- Logback：1.2.12 → 1.2.13，1.2 线最后一个补丁版本 -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-core</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+
+            <!-- Spring Security crypto：口令哈希用。
+                 注意：OSV 给这条的 fixed 是 5.7.16，但该版本从未发布（5.7 线 2023-11 已 EOL，
+                 最后一版是 5.7.11）。也就是说这条 CVE 在 5.7 线无解，只有升 6.x 才有修复版本，
+                 而 6.x 要求 Java 17。维持 BOM 的 5.7.11，风险登记在
+                 05-quality-gate/rules/dep-baseline.json，不在这里写一个不存在的版本。 -->
+
+            <!-- MySQL 驱动：8.0.33 → 8.2.0 -->
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.version}</version>
+            </dependency>
+
+            <!-- SnakeYAML：1.30 → 1.33（1.x 最后一个版本），修 CVE-2022-1471 系列 -->
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+
+            <!-- log4j：只用到 api + to-slf4j 这两个桥接件（真正的日报现在走 logback）。
+                 2.17.2 有编码相关漏洞，2.25.5 是该线最新补丁；两个 artifact 必须同版本。 -->
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-api</artifactId>
+                <version>${log4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-to-slf4j</artifactId>
+                <version>${log4j.version}</version>
+            </dependency>
+
+            <!-- protobuf：mysql-connector-j 8.2.0 带进来的传递依赖（X DevAPI 用，本项目走纯 JDBC）。
+                 不排除是因为排除后若被间接引用会 NoClassDefFoundError；顶到修复版本更稳。 -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+
+            <!-- 最后才是框架 BOM：上面没覆盖的组件仍按 Boot 2.7.18 的推荐版本走 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                    <encoding>UTF-8</encoding>
+                    <!-- 必须开启：Spring MVC 的 @PathVariable/@RequestParam 默认按参数名绑定，
+                         字节码不带 MethodParameters 时会抛 "Name for argument type not available"，
+                         表现为部分接口直接 400。本项目未继承 spring-boot-starter-parent，
+                         没有该默认值，漏配会让 Maven 打包的 jar 与 IDE 内运行行为不一致
+                         （本地 javac -parameters 编译正常，jar 一部署就红）。 -->
+                    <parameters>true</parameters>
+                    <!-- 显式声明 lombok 注解处理器路径：不能只靠 provided 依赖躺在 classpath 上。
+                         2026-12-25 run 77：CI 干净编译 161 个源文件，lombok jar 已下载但处理器一次没跑，
+                         全是 cannot find symbol（getOrderNo/setRemark...）。JDK 23 起 javac 默认不再
+                         隐式启用 classpath 上的注解处理器，必须显式给 -processorpath（或 -proc:full）
+                         才会运行；旧 maven-compiler-plugin 3.8.1 不会自动补这个参数。 -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <!-- JUnit5 需 surefire>=2.22；本项目未继承 spring-boot-starter-parent，
+                 Maven 默认 2.12.4 不识别 Jupiter 引擎，导致 Tests run:0。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.2</version>
+                <configuration>
+                    <!-- 把 jacoco prepare-agent 注入的 argLine 显式传给 fork 出来的 JVM。
+                         不写这一行时 surefire 不读该属性，agent 没挂上，jacoco 报
+                         "Skipping JaCoCo execution due to missing execution data file"。
+                         后半段解决中文路径：父子进程都跑 UTF-8，否则 fork 出来的 JVM
+                         仍按 GBK 解析 destfile，中文目录名变乱码、exec 文件写不出来。 -->
+                    <argLine>@{argLine} -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
+                <configuration>
+                    <mainClass>com.example.coldchain.ColdChainApplication</mainClass>
+                    <skip>false</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 覆盖率报告：mvn test 后输出 target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.8</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <!-- 数据文件放 ASCII 临时目录：本工程路径含中文，
+                                 agent 在 fork JVM 里按 GBK 解析 destfile 会写不出来，
+                                 表现为 "missing execution data file"（文件根本没落地）。 -->
+                            <destFile>${java.io.tmpdir}/coldchain-jacoco/jacoco.exec</destFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${java.io.tmpdir}/coldchain-jacoco/jacoco.exec</dataFile>
+                            <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
