@@ -1,21 +1,21 @@
-# Playwright UI 自动化用例清单（114 条）
+# Playwright UI 自动化用例清单（116 条）
 
 > 被测系统：冷链物流运输管理平台（Spring Boot 8084 / `transport_db`）
 > 运行工程：`D:\py_all_project\playwright-smoke`（独立目录，**不纳入本仓库**；本清单是仓库内唯一登记入口）
 > 技术栈：Python + Playwright(sync) + pytest + MySQL 探针（`utils/db.py`）
-> 最近一次全量：2026-12-26，**114 项 = 114 passed + 0 failed**（111.71s；11 条缺陷修复 + 补充 12 条后全绿）
-> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174。
+> 最近一次全量：2026-12-26，**116 项 = 116 passed + 0 failed**（113.23s；11 条缺陷修复 + 补充 14 条后全绿）
+> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174；随后再补 2 条行为用例（115~116：角色权限变更重新登录生效、未支付采购单确认被拒）。
 
 ## 1. 覆盖总览
 
 | 分组 | 测试文件 | 条数 | 结果 | 覆盖范围 |
 |---|---|---:|---|---|
-| A. 登录与会话 / 权限 | `test_login.py`、`test_permission.py` | 9 | 9 passed | 后台登录退出、H5 客户/司机/供应商/通关登录、只读角色前端禁用 + 后端 403、401 过期回登录 |
-| B. 交易主链与运营 | `test_paging.py`、`test_purchase.py`、`test_task_customs.py`、`test_temperature.py`、`test_exception.py`、`test_goods.py`、`test_supplier.py`、`test_trace.py`、`test_main_chain.py` | 26 | 26 passed | 分页（含越界安全）、采购单、运输任务、报关流转（合法/非法/四态筛选）、温度越界告警与统计卡（含时间范围）、异常处置/去重再告警/湿度独立展示、货物与回收站、供应商、溯源时间线、C→B→通关→司机→签收全链 |
+| A. 登录与会话 / 权限 | `test_login.py`、`test_permission.py` | 10 | 10 passed | 后台登录退出、H5 客户/司机/供应商/通关登录、只读角色前端禁用 + 后端 403、401 过期回登录、角色权限变更重新登录生效 |
+| B. 交易主链与运营 | `test_paging.py`、`test_purchase.py`、`test_task_customs.py`、`test_temperature.py`、`test_exception.py`、`test_goods.py`、`test_supplier.py`、`test_trace.py`、`test_main_chain.py` | 27 | 27 passed | 分页（含越界安全）、采购单（含未支付确认被拒）、运输任务、报关流转（合法/非法/四态筛选）、温度越界告警与统计卡（含时间范围）、异常处置/去重再告警/湿度独立展示、货物与回收站、供应商、溯源时间线、C→B→通关→司机→签收全链 |
 | C. 基础档案与系统管理 | `test_warehouse.py`、`test_node.py`、`test_route.py`、`test_vehicle.py`、`test_driver.py`、`test_user_role.py`、`test_notice.py`、`test_audit.py`、`test_import.py`、`test_register.py` | 35 | 35 passed | 仓库/节点/路线/车辆/司机 CRUD 与引用约束、用户与角色、权限落库、通知已读与跳转、审计分页筛选/时间范围边界/空态、Excel 导入、注册校验 + 默认只读角色 |
 | D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 24 | 24 passed | 下单/支付/取消/收货、司机出发/到达/温控上报（正常/越界/空温拦截）、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
 | E. 越权 / 幂等 / 边界 | `test_authz_matrix.py`、`test_idempotency.py`、`test_boundaries.py` | 20 | 20 passed | 匿名/司机/客户/供应商/通关专员/B端会话互不越界、跨客户订单归属、重复支付/取消/收货/出发/到达/温控/接单/报关推进、前端双击防重、温度闭区间端点、湿度 0/100、下单数量边界 |
-| **合计** | 32 个文件 | **114** | **114 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
+| **合计** | 32 个文件 | **116** | **116 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
 
 ## 2. 用例明细
 
@@ -146,7 +146,7 @@
 | 101 | `test_humidity_boundary_endpoints` | 湿度 0 与 100 均接受并落库；-1 与 101 返回 400 且不入库 | passed |
 | 102 | `test_order_quantity_boundaries` | 数量 0/-1「购买数量必须大于0」、1.5「必须为整数件数」、超库存 400 提示余量 3 且库存仍 3；正好 3 成功 → 库存 0、自动下架、金额 30、明细数量 3 | passed |
 
-### F. 2026-12-26 补充用例（12 条，对应原 Selenium 已覆盖但 Playwright 缺失的缺口）
+### F. 2026-12-26 补充用例（14 条：前 12 条对应原 Selenium 已覆盖但 Playwright 缺失的缺口，后 2 条为行为类补强）
 
 | # | 用例 | 验证点与断言 | 结果 |
 |---:|---|---|---|
@@ -162,6 +162,8 @@
 | 112 | `test_paging.py::test_i3_out_of_range_safe` | API 越过末页返回空列表且 total 不变；`page=501` 返回业务 400「最多可翻至第 500 页」；UI 末页下一页按钮禁用且无「加载失败」 | passed |
 | 113 | `test_task_customs.py::test_customs_status_filter_consistent` | 四种状态（待报关/报关中/放行/报关受阻）各造一条种子，按标签筛选 + 报关单号关键字 → 种子可见且全部行徽标文本等于所选状态，无混态 | passed |
 | 114 | `test_login.py::test_h5_supplier_and_customs_login` | H5 供应商登录 → 跳 `m/supplier.html` 并加载「我的商品」；通关角色登录 → 跳 `m/customs.html` 并加载状态筛选条 | passed |
+| 115 | `test_permission.py::test_g4_role_permission_change_effective_after_relogin` | 基线 viewer1 `/api/me` 无 biz:write、goods 写按钮禁用；admin 在角色页勾上 biz:write 保存 → DB 权限集 = 原集∪{biz:write}；viewer1 全新会话重新登录 → `/api/me` 含 biz:write、goods 写按钮可用；结束后恢复原权限集并校验 DB 一致 | passed |
+| 116 | `test_purchase.py::test_confirm_unpaid_order_rejected` | 新建待确认订单（未支付）→ 编辑弹窗改「已确认」保存 → 业务拒绝且 msg 含「尚未支付」，toast 含「尚未支付」，弹窗不关闭（取消后才关）；DB `order_status=0`、`payment_status=0`，列表状态仍「待确认」 | passed |
 
 ## 3. 已修复产品缺陷（原 11 条 xfail，2026-12-26 修复并回归通过；另补充发现 1 条 BUG-174）
 
@@ -178,9 +180,9 @@
 | BUG-171 | `BUG-C-CANCEL-STOCK` | #65 `test_h5_order_detail_cancel_restores_stock` | `/c/order/{id}/cancel` 只调 `cancelOrderCascade`，未回补 C 端下单预扣库存 | 取消成功但库存少 2，长期可售库存虚减/超卖口径错 |
 | BUG-172 | `BUG-C-RECEIVE-UI` | #66 `test_h5_confirm_receive_ui_feedback` | `orders.html` 用 `r.data.code===200` 判成功，但 `cApi` 已拆包 `{code,msg,data}`，应判 `r.code` | 后端已签收成功，前端却弹「确认收货失败」且卡片停在运输中 |
 | BUG-173 | `BUG-H5-ROLE-RESIDUAL` | #90 `test_switching_h5_role_does_not_keep_previous_identity` | `H5AuthController#login` 切换角色只写新 `loginXxx/h5Role`，不清旧角色 session 属性；`RoleInterceptor` 按 URI 前缀对应属性放行 | 同一会话切换账号后旧角色权限残留（先司机后客户，me 是 customer 仍可读司机任务），共享设备越权风险 |
-| BUG-174 | `BUG-H5-TEMP-RANGE` | #103 `test_h5_driver_report_temperature_ok` / #104 `test_h5_driver_report_temperature_out_of_range_creates_exception` | `DriverTaskController.taskDetail` 下发 `minTemp/maxTemp` 取车辆温区（`vehicle.tempMin/tempMax`），而 `TemperatureServiceImpl.add` 判定口径是任务 `requireTemp±2`（BUG-144 收口时漏改详情接口） | H5 司机端温控区间展示/越界预提醒与实际落库判定不一致：应判正常的温度被页面警告并二次确认、实际异常的温度却不预警 | **已修复（2026-12-26 回归通过）**：`taskDetail` 有要求温度时下发 `requireTemp±2`（无要求时退回车辆温区），与判定同源，重新打包重启 8084 后 114 条全量通过 |
+| BUG-174 | `BUG-H5-TEMP-RANGE` | #103 `test_h5_driver_report_temperature_ok` / #104 `test_h5_driver_report_temperature_out_of_range_creates_exception` | `DriverTaskController.taskDetail` 下发 `minTemp/maxTemp` 取车辆温区（`vehicle.tempMin/tempMax`），而 `TemperatureServiceImpl.add` 判定口径是任务 `requireTemp±2`（BUG-144 收口时漏改详情接口） | H5 司机端温控区间展示/越界预提醒与实际落库判定不一致：应判正常的温度被页面警告并二次确认、实际异常的温度却不预警 | **已修复（2026-12-26 回归通过）**：`taskDetail` 有要求温度时下发 `requireTemp±2`（无要求时退回车辆温区），与判定同源，重新打包重启 8084 后全量通过 |
 
-> 11 + 1 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节 BUG-163~173、2026-12-26 补充节 BUG-174）；2026-12-26 全部修复、复测 **114 passed**，用例 xfail 标记已移除。
+> 11 + 1 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节 BUG-163~173、2026-12-26 补充节 BUG-174）；2026-12-26 全部修复、复测 **116 passed**，用例 xfail 标记已移除。
 
 ## 4. 工程结构与页面对象
 
@@ -204,9 +206,9 @@ cd /d D:\py_all_project\playwright-smoke
 ```
 
 - 前置：被测服务运行在 `http://localhost:8084`，MySQL `transport_db` 可连（`DB_PASSWORD` 来源与被测工程 `config/application.properties` 一致）。
-- 期望输出：`114 passed`（无 failed / xfailed）。
+- 期望输出：`116 passed`（无 failed / xfailed）。
 - 单文件调试：`.venv\Scripts\python.exe -m pytest tests/test_warehouse.py -q`。
-- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 114 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
+- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 116 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
 
 ## 6. 历史：原 18 条冒烟选型（Selenium → Playwright 首批迁移映射）
 
