@@ -43,6 +43,8 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 
 > **UI 分层跑**：CI 每次只跑 2 条冒烟（约 40 秒，保提交反馈速度）；全量 **118 条 / 21 套件**走夜间定时任务（每天 02:00 UTC 触发），跑完即销毁容器。
 > 为什么不全量塞进 CI：118 条约 30 分钟，会让每次提交的反馈从 1 分钟变成半小时，人就不看了。
+>
+> 另有一套**独立工程**的 Playwright UI 自动化（102 条，2026-12-26 全量 `102 passed / 0 failed`，约 123s），不进本仓库，用例清单与实测对比见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md)。
 
 ## 质量门禁
 
@@ -76,10 +78,10 @@ Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里
 **已知失败要登记，不能靠放宽断言**。`ci/known-issues.txt` 里每条失败用例都写明根因与修法；
 白名单外出现新失败直接红灯中断——这样流水线才分得清「老毛病」和「新回归」。
 
-**缺陷台账 160 条**：编号 1~162，其中 87 跳号、122 撤销，有效 160 条，全部关闭（含结项后收口的 BUG-54 与性能期 BUG-161/162，后者不进 76 条结项口径）。
+**缺陷台账 171 条**：编号 1~173，其中 87 跳号、122 撤销，有效 171 条，全部关闭（含结项后收口的 BUG-54、性能期 BUG-161/162，以及 Playwright UI 补齐期 2026-12-25 登记、12-26 修复并回归的 BUG-163~173；后两批不进 76 条结项口径）。
 详见 [`04-测试文档/05-BUG闭环/缺陷台账.md`](04-测试文档/05-BUG闭环/缺陷台账.md)。
 
 ## 技术栈
 
 被测系统：Spring Boot 2.7.18 / MyBatis / MySQL 8 / 原生 HTML + JS（23 个页面用 Vue 3 CDN）
-测试：pytest + allure + pymysql / Selenium 4 + POM / JaCoCo / Maven 3.9 / GitHub Actions
+测试：pytest + allure + pymysql / Selenium 4 + POM / Playwright + pytest（独立工程） / JaCoCo / Maven 3.9 / GitHub Actions
