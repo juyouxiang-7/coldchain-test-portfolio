@@ -1,92 +1,272 @@
-import pytest
-import os
+"""全局夹具与失败现场留存。
 
-# 建 driver 的唯一入口（内部已完成代理环境变量清理，必须先于 selenium 导入执行）
-from driver_factory import make_driver
-
-from page.backend_index_page import BackendIndexPage
-from page.backend_login_page import BackendLoginPage
-import config
-from tools import Tools
+- 登录态：admin / viewer 在 session 级各登录一次，storage_state 存 `.auth/`，用例里按需开新 context 复用。
+- 页面夹具：admin_page / viewer_page / anon_page / h5_page / h5_pages / fresh_page。
+- 失败现场：失败用例自动把当前所有活跃页面截图 + 浏览器 console/pageerror/requestfailed 日志
+  写到 `reports/artifacts/<用例>/`，并内嵌进 pytest-html 报告（`reports/report.html`）。
+"""
+import base64
+import json
+import platform
+import re
 import time
+from pathlib import Path
 
-# 导入时显式创建目录，避免在 config 模块里产生副作用
-config.init_dir()
+import pytest
 
-# 失败现场落盘目录：放在 report 下面，随 artifact（02-UI自动化/report/）一起上传
-FAIL_DOM_PATH = os.path.join(config.REPORT_PATH, "faildom")
+from config import (ARTIFACTS_DIR, AUTH_DIR, BASE_URL, DRIVER_PASSWORD,
+                    DRIVER_USERNAME, LOGIN_PASSWORD, LOGIN_USERNAME,
+                    REPORTS_DIR, SUPPLIER_PASSWORD, SUPPLIER_USERNAME,
+                    VIEWER_PASSWORD, VIEWER_USERNAME)
+from pages.backend import LoginPage
 
-@pytest.fixture(scope="function")
-def get_driver():
-    """每个用例一个独立 Chrome，结束后自动关闭"""
-    driver = make_driver()
-    yield driver
-    driver.quit()
+_ACTIVE_PAGES = []  # 当前用例内仍存活的 (page, label, logs) 记录
+_SESSION_STARTED = time.time()
 
 
-@pytest.fixture(scope="function")
-def bk_login(get_driver):
-    """登录后台，返回登录页对象（已登录状态）"""
-    page = BackendLoginPage(get_driver)
-    page.open_url()
-    page.login(config.LOGIN_USERNAME, config.LOGIN_PASSWORD)
-    return page
+def _slug(nodeid: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", nodeid).strip("_")[:150]
 
-@pytest.fixture(scope="function")
-def bk_index(get_driver, bk_login):
-    """打开后台首页"""
-    page = BackendIndexPage(get_driver)
-    page.open_url()
-    return page
 
-@pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_runtest_makereport(item, call):
-    """用例失败时自动截图，并落盘失败瞬间的 DOM 与浏览器控制台。
+def _register_page(page, label: str) -> None:
+    """挂监听收集浏览器端日志（不改变页面行为），并登记到失败截图列表。"""
+    logs = []
 
-    为什么除了截图还要落 DOM（2026-12-12 补）：
-      夜间回归 c1~c9 连续三轮稳定 9 条 TimeoutException，message 全为空，
-      junit xml 的栈尾只有 selenium wait.py:121，看不到是哪个 page 方法、
-      在等什么条件超时 —— 每轮都只能靠猜。截图只能证明"页面画成什么样"，
-      证明不了"DOM 里到底有没有那个元素"，两者缺失时无法定因。
-      → 失败时必须同时存 page_source（真实 DOM）和 console（Vue/JS/接口报错）。
+    def _on_console(msg):
+        try:
+            logs.append(f"[console.{msg.type}] {msg.text}")
+        except Exception:
+            pass
+
+    def _on_pageerror(err):
+        try:
+            logs.append(f"[pageerror] {err}")
+        except Exception:
+            pass
+
+    def _on_requestfailed(req):
+        try:
+            logs.append(f"[requestfailed] {req.method} {req.url} :: {req.failure}")
+        except Exception:
+            pass
+
+    try:
+        page.on("console", _on_console)
+        page.on("pageerror", _on_pageerror)
+        page.on("requestfailed", _on_requestfailed)
+    except Exception:
+        pass
+    _ACTIVE_PAGES.append({"page": page, "label": label, "logs": logs})
+
+
+def _login_and_save(browser, username, password, file_name):
+    """session 级登录一次并落 storage_state；走 LoginPage 页面对象，不在夹具里写裸定位。"""
+    AUTH_DIR.mkdir(exist_ok=True)
+    ctx = browser.new_context(base_url=BASE_URL)
+    try:
+        page = ctx.new_page()
+        page.set_default_timeout(10000)
+        LoginPage(page).login(username, password)
+        ctx.storage_state(path=str(AUTH_DIR / file_name))
+    finally:
+        ctx.close()
+    return AUTH_DIR / file_name
+
+
+@pytest.fixture(scope="session")
+def admin_state(browser):
+    return _login_and_save(browser, LOGIN_USERNAME, LOGIN_PASSWORD, "admin.json")
+
+
+@pytest.fixture(scope="session")
+def viewer_state(browser):
+    return _login_and_save(browser, VIEWER_USERNAME, VIEWER_PASSWORD, "viewer.json")
+
+
+@pytest.fixture(scope="session")
+def driver_credentials():
+    return DRIVER_USERNAME, DRIVER_PASSWORD
+
+
+@pytest.fixture(scope="session")
+def supplier_credentials():
+    return SUPPLIER_USERNAME, SUPPLIER_PASSWORD
+
+
+def _new_page(browser, state_path=None, viewport=None, label="page"):
+    kwargs = {"base_url": BASE_URL}
+    if state_path:
+        kwargs["storage_state"] = json.loads(Path(state_path).read_text(encoding="utf-8"))
+    if viewport:
+        kwargs["viewport"] = viewport
+    ctx = browser.new_context(**kwargs)
+    page = ctx.new_page()
+    page.set_default_timeout(10000)
+    _register_page(page, label)
+    return ctx, page
+
+
+def _close_all(ctxs):
+    for ctx in ctxs:
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+@pytest.fixture
+def admin_page(browser, admin_state):
+    ctx, page = _new_page(browser, admin_state, label="admin")
+    yield page
+    _close_all([ctx])
+
+
+@pytest.fixture
+def viewer_page(browser, viewer_state):
+    ctx, page = _new_page(browser, viewer_state, label="viewer")
+    yield page
+    _close_all([ctx])
+
+
+@pytest.fixture
+def anon_page(browser):
+    ctx, page = _new_page(browser, label="anon")
+    yield page
+    _close_all([ctx])
+
+
+@pytest.fixture
+def h5_page(browser):
+    ctx, page = _new_page(browser, viewport={"width": 430, "height": 930}, label="h5")
+    yield page
+    _close_all([ctx])
+
+
+@pytest.fixture
+def h5_pages(browser):
+    """一条用例内需要多个 H5 角色会话时使用：每次调用开一个独立 context 的 430 宽页面。"""
+    ctxs = []
+
+    def _new():
+        ctx, page = _new_page(browser, viewport={"width": 430, "height": 930},
+                              label=f"h5-{len(ctxs) + 1}")
+        ctxs.append(ctx)
+        return page
+
+    yield _new
+    _close_all(ctxs)
+
+
+@pytest.fixture
+def fresh_page(browser):
+    """需要未登录/重新登录的全新浏览器会话时使用（替代用例里手写 browser.new_context）。
+
+    用法：`page = fresh_page()` 或 `page = fresh_page(state_path=admin_state)`；
+    用例结束由夹具统一 close，无需手写 try/finally 关 context。
     """
+    ctxs = []
+
+    def _open(state_path=None, viewport=None, label=None):
+        ctx, page = _new_page(browser, state_path=state_path, viewport=viewport,
+                              label=label or f"fresh-{len(ctxs) + 1}")
+        ctxs.append(ctx)
+        return page
+
+    yield _open
+    _close_all(ctxs)
+
+
+# ---------- pytest 钩子：失败现场 + 报告元数据 + 运行摘要 ----------
+
+def pytest_runtest_setup(item):
+    _ACTIVE_PAGES.clear()
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
-    # setup 也要抓：fixture 里建 driver / 造数一崩，用例根本进不到 call 阶段，
-    # 只判 call 的话这种情况一张图、一份 DOM 都不会留下（2026-12-12 实测踩到）。
-    if rep.when in ("setup", "call") and rep.failed:
-        driver = getattr(item, "funcargs", {}).get("get_driver")
-        if driver is not None:
-            stamp = int(time.time())
-            filename = f"FAIL_{item.name}_{stamp}"
+    if not rep.failed or rep.when not in ("setup", "call"):
+        return
+    if not _ACTIVE_PAGES:
+        return
+    try:
+        out_dir = ARTIFACTS_DIR / _slug(item.nodeid)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        meta_lines = [f"test: {item.nodeid}", f"when: {rep.when}"]
+        extras_list = []
+        for idx, rec in enumerate(_ACTIVE_PAGES, 1):
+            page = rec["page"]
+            label = rec["label"]
             try:
-                Tools.takeScreenshot(driver, filename)
-            except Exception as e:
-                print(f"失败截图异常：{e}")
+                if not page.is_closed():
+                    shot = out_dir / f"{label}-{idx}.png"
+                    page.screenshot(path=str(shot), full_page=True)
+                    b64 = base64.b64encode(shot.read_bytes()).decode("ascii")
+                    try:
+                        from pytest_html import extras
+                        extras_list.append(extras.png(b64, name=f"截图 {label}#{idx}"))
+                    except Exception:
+                        pass
+                    meta_lines.append(f"url({label}#{idx}): {page.url}")
+            except Exception as exc:  # 截图失败不能掩盖原始失败
+                meta_lines.append(f"screenshot-error({label}#{idx}): {exc}")
+            logs = rec["logs"]
+            if logs:
+                try:
+                    log_file = out_dir / f"{label}-{idx}.log"
+                    content = "\n".join(logs)
+                    log_file.write_text(content, encoding="utf-8")
+                    try:
+                        from pytest_html import extras
+                        extras_list.append(extras.text(content, name=f"浏览器日志 {label}#{idx}"))
+                    except Exception:
+                        pass
+                except Exception:
+                    pass
+        try:
+            (out_dir / "meta.txt").write_text("\n".join(meta_lines) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+        if extras_list:
+            rep.extras = list(getattr(rep, "extras", []) or []) + extras_list
+    except Exception:
+        pass
 
-            # DOM 快照：用来验证定位器到底匹配到什么、目标元素是否真的渲染出来
-            try:
-                os.makedirs(FAIL_DOM_PATH, exist_ok=True)
-                with open(os.path.join(FAIL_DOM_PATH, f"{filename}.html"),
-                          "w", encoding="utf-8") as f:
-                    f.write(driver.page_source)
-            except Exception as e:
-                print(f"失败 DOM 落盘异常：{e}")
 
-            # 浏览器控制台：Vue 运行时异常、接口 4xx/5xx、JS 报错都在这里
-            try:
-                logs = driver.get_log("browser")
-                with open(os.path.join(FAIL_DOM_PATH, f"{filename}.log"),
-                          "w", encoding="utf-8") as f:
-                    f.write("\n".join(f"[{x['level']}] {x['message']}" for x in logs)
-                            or "（无控制台输出）")
-            except Exception as e:
-                print(f"控制台日志落盘异常：{e}")
+def pytest_configure(config):
+    # pytest-html 报告头元数据（pytest-metadata 提供 _metadata 字典）
+    try:
+        metadata = getattr(config, "_metadata", None)
+        if isinstance(metadata, dict):
+            metadata["被测服务"] = BASE_URL
+            metadata["浏览器"] = "chromium (Playwright)"
+            metadata["Python"] = platform.python_version()
+            metadata["平台"] = platform.platform()
+            metadata["运行时间"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception:
+        pass
 
-# ================= H5（m/ 目录）移动端基建（P1 批次 2026-11-21） =================
-@pytest.fixture(scope="function")
-def m_driver(get_driver):
-    """H5 移动端视口（430px 一档）：复用同一 Chrome，仅改窗口尺寸"""
-    driver = get_driver
-    driver.set_window_size(430, 930)
-    return driver
+
+def pytest_sessionfinish(session, exitstatus):
+    # 仅 controller 进程写汇总；xdist worker 不写，避免并发覆盖
+    if hasattr(session.config, "workerinput"):
+        return
+    try:
+        reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+        stats = getattr(reporter, "stats", {}) or {}
+        counts = {k: len(stats.get(k, [])) for k in
+                  ("passed", "failed", "error", "skipped", "xfailed", "xpassed", "rerun")}
+        summary = {
+            "exitstatus": int(exitstatus),
+            "startedAt": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(_SESSION_STARTED)),
+            "durationSeconds": round(time.time() - _SESSION_STARTED, 2),
+            "baseUrl": BASE_URL,
+            "workers": getattr(session.config.option, "numprocesses", 0) or 1,
+            **counts,
+        }
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        (REPORTS_DIR / "run-summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass

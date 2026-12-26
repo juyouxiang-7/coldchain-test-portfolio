@@ -10,9 +10,9 @@
 #   · SQL 资产只读，库名通过 sed 生成临时副本替换，原始脚本一字不改
 #
 # 用法：
-#   bash ci/pipeline.sh                # 全流程（含 UI 冒烟，约 12 分钟）
+#   bash ci/pipeline.sh                # 全流程（含 Playwright UI 冒烟）
 #   bash ci/pipeline.sh --skip-ui      # 跳过 UI，约 5 分钟
-#   bash ci/pipeline.sh --ui-all       # UI 跑全量 118 条（约 30 分钟，夜间回归用）
+#   bash ci/pipeline.sh --ui-all       # UI 跑全量 162 条（约 3.5 分钟，夜间回归用）
 #   PORT=8090 DB_NAME=ci_test bash ci/pipeline.sh
 #
 # 产物：ci/out/{mvn-test.log, app.log, surefire 汇总, jacoco 报告路径}
@@ -63,7 +63,7 @@ for a in "$@"; do
     --skip-ui) WITH_UI=0 ;;
     --ui-all)  UI_SCOPE=all ;;
     # 定点复跑：只跑名称匹配的用例（pytest -k），用于「云端只红 1~2 条」时
-    # 手动触发验证修复，不必等 30 分钟全量。例：--ui-case=test_c1_task_filter
+    # 手动触发验证修复，不必等全量。例：--ui-case=test_backend_login_success
     --ui-case=*) UI_SCOPE=case; UI_CASE="${a#--ui-case=}" ;;
     --fresh)   DB_INIT=fresh ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
@@ -110,13 +110,13 @@ if [ "$UI_SCOPE" = "case" ]; then
   UI_CASE="${UI_CASE#ui_case:}"; UI_CASE="${UI_CASE#ui_case=}"
   UI_CASE="$(printf '%s' "$UI_CASE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
   if [ -z "$UI_CASE" ]; then
-    die "--ui-case 为空。只填用例名，例：--ui-case=test_c1_task_filter"
+    die "--ui-case 为空。只填用例名，例：--ui-case=test_backend_login_success"
   fi
   # -k 表达式合法字符：用例名（字母数字下划线点）、空格、括号
   UI_CASE_BAD="$(printf '%s' "$UI_CASE" | tr -d 'A-Za-z0-9_. ()')"
   if [ -n "$UI_CASE_BAD" ]; then
     die "--ui-case 非法：收到 '${UI_CASE_RAW}'，其中 '${UI_CASE_BAD}' 不是 -k 允许的字符。
-           只填用例名，例：test_c1_task_filter 或 'test_c1_task_filter or test_c3_depart'"
+           只填用例名，例：test_backend_login_success 或 'test_backend_login_success or test_a1_task_flow'"
   fi
   if [ "$UI_CASE" != "$UI_CASE_RAW" ]; then
     warn "已自动纠正 --ui-case：'${UI_CASE_RAW}' → '${UI_CASE}'"
@@ -478,34 +478,42 @@ else
 fi
 
 # =============================================================================
-step "UI 冒烟"
+step "UI 回归（Playwright）"
 # =============================================================================
 if [ "$WITH_UI" -eq 0 ]; then
   warn "已跳过（--skip-ui）"
 else
   cd "$COLL/02-UI自动化" || die "进不了 UI 工程"
-  # 默认只跑后台登录+首页这一类：它是「服务起得来、页面渲染得出来」的最小证据，
-  # 约 40s 可完成。--ui-all 跑全量 118 条（约 30 分钟），用于夜间回归。
-  # 两者都加 --report 只在 all 模式：冒烟不需要全套报告，避免每次提交都产几十兆产物。
-  # DB_* 必须显式传入：UI 侧读 os.getenv("DB_NAME", "transport_db")，
-  # 本地开发库恰好叫 transport_db，不传也能连；云端建的是隔离库，
+  # Playwright 用例：162 条 / 52 文件（2026-12-26 替换原 Selenium 118 条工程）。
+  # 默认 -m smoke（登录 + 主链）：服务起得来、页面渲染得出来的最小证据；
+  # --ui-all 全量（约 3.5 分钟）；--ui-case 走 pytest -k 定点复跑。
+  # 解释器：本地优先工程内 .venv（playwright 装在那里）；CI 由 setup-python 全局安装，回退 $PY。
+  if [ -x ".venv/Scripts/python.exe" ]; then
+    UI_PY=".venv/Scripts/python.exe"
+  elif [ -x ".venv/bin/python" ]; then
+    UI_PY=".venv/bin/python"
+  else
+    UI_PY="$PY"
+  fi
+  # DB_* 必须显式传入：工程读 os.getenv("DB_NAME", "transport_db")，
+  # 本地恰好有 transport_db，不传也能连；云端建的是隔离库，
   # 不传就会连到一个不存在的库，所有 DB 勾稽类用例整片阵亡。
+  mkdir -p reports
   if [ "$UI_SCOPE" = "all" ]; then
-    BASE_URL="http://localhost:$PORT/" \
-    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
-      "$PY" run.py --headless --report \
+    env BASE_URL="http://localhost:$PORT" \
+      DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$UI_PY" -m pytest tests \
       > "$OUT/ui.log" 2>&1
   elif [ "$UI_SCOPE" = "case" ]; then
-    # 定点复跑：报告照出（要拿 faildom 和截图），只是范围收窄到 -k 匹配的用例
-    BASE_URL="http://localhost:$PORT/" \
-    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
-      "$PY" run.py --headless --report --case "$UI_CASE" \
+    # 定点复跑：范围收窄到 -k 匹配的用例
+    env BASE_URL="http://localhost:$PORT" \
+      DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$UI_PY" -m pytest tests -k "$UI_CASE" \
       > "$OUT/ui.log" 2>&1
   else
-    BASE_URL="http://localhost:$PORT/" \
-    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
-      "$PY" run.py --headless \
-      --case "test_01_bklogin" \
+    env BASE_URL="http://localhost:$PORT" \
+      DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+      "$UI_PY" -m pytest tests -m smoke \
       > "$OUT/ui.log" 2>&1
   fi
   UI_RC=$?
@@ -516,13 +524,19 @@ else
   # 被误读成「用例本身挂了」。这里单独给人话，并把日志尾巴打出来。
   if grep -qE "no tests ran|collected 0 items" "$OUT/ui.log"; then
     tail -10 "$OUT/ui.log" | sed 's/^/         /'
-    die "UI 没有执行任何用例（--case '${UI_CASE:-全量}' 未匹配到用例）：检查用例名拼写或 -k 表达式"
+    die "UI 没有执行任何用例（--ui-case '${UI_CASE:-全量}' 未匹配到用例）：检查用例名拼写或 -k 表达式"
   fi
   if [ $UI_RC -ne 0 ]; then
     tail -25 "$OUT/ui.log" | sed 's/^/         /'
     die "UI 执行失败：${UI_LINE:-见日志}"
   fi
-  ok "冒烟：${UI_LINE:-通过}"
+  # 跑完巡检 PW 前缀残留（只读）：有残留说明清理逻辑漏了，必须拦下
+  if ! env DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" DB_USER="$DB_USER" DB_NAME="$DB_NAME" \
+       "$UI_PY" scripts/check_residue.py >> "$OUT/ui.log" 2>&1; then
+    tail -15 "$OUT/ui.log" | sed 's/^/         /'
+    die "UI 跑完存在 PW 前缀残留数据（详见 ci/out/ui.log）"
+  fi
+  ok "UI：${UI_LINE:-通过}"
 fi
 
 # =============================================================================

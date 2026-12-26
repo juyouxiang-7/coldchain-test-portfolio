@@ -8,7 +8,7 @@
 | 目录 | 内容 |
 |---|---|
 | `01-接口自动化` | pytest 数据驱动接口测试，204 条用例（权限与会话 / 行为确认 / P0 场景 / 全量 API / 关系矩阵 / 温控回归六批），带 DB 断言探针 |
-| `02-UI自动化` | Selenium + POM 的 UI 自动化，后台 12 页 + 司机/供应商 H5 端，含角色权限矩阵用例 |
+| `02-UI自动化` | Playwright + pytest + 页面对象模式的 UI 自动化（162 条 / 52 文件），后台 12 页 + H5 客户/司机/供应商/通关/仓库，含角色权限矩阵；2026-12-26 替换原 Selenium 118 条工程 |
 | `03-源代码` | Spring Boot 2.7.18 + MyBatis + MySQL 8 被测系统，含 `ci/` 流水线与 `db/` 建库资产 |
 | `04-测试文档` | 测试计划 / 测试点评审 / 用例设计 / 执行记录 / BUG 闭环台账 / 测试报告 / 专项脚本 |
 | `05-质量门禁` | 依赖漏洞（OSV）+ 硬编码凭证扫描，基线棘轮式增量卡口，已接入 CI |
@@ -20,7 +20,7 @@
 
 ```bash
 cd 03-源代码
-bash ci/pipeline.sh              # 全流程（含 UI 冒烟），约 60s
+bash ci/pipeline.sh              # 全流程（含 UI 冒烟）
 bash ci/pipeline.sh --skip-ui    # 跳过 UI
 bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建库
 ```
@@ -41,10 +41,9 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 
 > 数字口径：157 为 11-30 结项口径快照（5 批；口径对照见 [04-测试文档/README.md](04-测试文档/README.md#数字口径)），接口层结项后扩到 204 条 / 6 批，本表取现状。
 
-> **UI 分层跑**：CI 每次只跑 2 条冒烟（约 40 秒，保提交反馈速度）；全量 **118 条 / 21 套件**走夜间定时任务（每天 02:00 UTC 触发），跑完即销毁容器。
-> 为什么不全量塞进 CI：118 条约 30 分钟，会让每次提交的反馈从 1 分钟变成半小时，人就不看了。
->
-> 另有一套**独立工程**的 Playwright UI 自动化（162 条，2026-12-26 框架加固后全量 `162 passed / 0 failed`，205.58s），不进本仓库，用例清单、实测对比与框架评估见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md) / [playwright-framework-hardening-2026-12-26.md](02-UI自动化/docs/playwright-framework-hardening-2026-12-26.md)。
+> **UI 自动化（2026-12-26 切换）**：原 Selenium 118 条 / 21 套件已撤下，仓库 `02-UI自动化/` 现为 **Playwright 162 条 / 52 文件**，全量 `162 passed / 0 failed`（约 3.5 分钟）。
+> **CI 分层跑**：push 的 `pipeline` job 走 `--skip-ui`（构建 + 单测 + 接口 204 条）；UI 全量走 `ui-nightly`（每天 02:00 UTC 定时，或手动 `workflow_dispatch` 填 `ui_case` 以 `pytest -k` 定点复跑）；本地 `pipeline.sh` 不带参数默认跑 `-m smoke`（登录 + 主链）。
+> 用例清单、实测对比与框架评估见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md)（切换前历史快照） / [playwright-framework-hardening-2026-12-26.md](02-UI自动化/docs/playwright-framework-hardening-2026-12-26.md)。
 
 ## 质量门禁
 
@@ -84,4 +83,4 @@ Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里
 ## 技术栈
 
 被测系统：Spring Boot 2.7.18 / MyBatis / MySQL 8 / 原生 HTML + JS（23 个页面用 Vue 3 CDN）
-测试：pytest + allure + pymysql / Selenium 4 + POM / Playwright + pytest（独立工程） / JaCoCo / Maven 3.9 / GitHub Actions
+测试：pytest + playwright + pymysql / Selenium 4 + POM（2026-12-26 已撤下，历史归档） / JaCoCo / Maven 3.9 / GitHub Actions

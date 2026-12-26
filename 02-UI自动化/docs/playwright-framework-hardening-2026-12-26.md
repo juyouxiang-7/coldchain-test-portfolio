@@ -1,6 +1,6 @@
 # Playwright 自动化框架评估与加固（2026-12-26）
 
-> 工程：`D:\py_all_project\playwright-smoke`（独立目录，不纳入本仓库）
+> 工程：`02-UI自动化/`（2026-12-26 由 `D:\py_all_project\playwright-smoke` 迁入仓库，替换原 Selenium 工程；CI 接入 `ci.yml` 的 `ui-nightly`）
 > 范围：盘点框架缺口 → 按优先级补齐 → 全量回归验证；目标是在不破坏既有用例的前提下提升完整性、稳定性与可维护性。
 > 结论：**162 passed / 0 failed**（顺序全量 205.58s），数据残留 0；既有 161 条全部保留通过，新增 1 条全 UI 端到端用例。
 
@@ -37,12 +37,12 @@
 
 8. **报告体系**：`pytest.ini` 增加 `--junitxml=reports/junit.xml`、`--strict-markers`、标记定义（`smoke/e2e/ui/api/slow`）；`conftest.py` 注入 pytest-html 环境元数据，并写 `reports/run-summary.json`（通过/失败/跳过/重试数、耗时、worker 数）。
 9. **并行能力**：引入 `pytest-xdist`，默认保持顺序；实测见下节。结论：**子集可并行、全量不建议默认并行**（共享单库与全局统计口径存在竞态）。
-10. **CI 支持**：`scripts/ci_run.sh`（预检 → pytest → 残留巡检 → `reports/run.log`，透传 pytest 参数）；`.github/workflows/playwright-ui.yml` 模板（安装依赖/Chromium → 预检 → 全量 → 残留 → 上传 reports）。工作流假定被测服务与 MySQL 已由外部提供。
+10. **CI 支持**：`scripts/ci_run.sh`（预检 → pytest → 残留巡检 → `reports/run.log`，透传 pytest 参数）。当日本工程位于仓库外时仅产出过独立 workflow 模板；2026-12-26 迁入仓库后由既有 `.github/workflows/ci.yml` 的 `ui-nightly` 与 `03-源代码/ci/pipeline.sh` 接管（独立模板已废弃）。
 11. **E2E 补齐**：新增 `tests/test_e2e_purchase_reject_refund.py::test_purchase_reject_refund_ui_chain`（C 端 H5 下单+支付 → 后台确认 → 供应商 H5 拒单 → 退款/取消/任务作废/库存归还），并给主链、异常闭环、新用例打 `@pytest.mark.e2e`，登录冒烟与主链打 `@pytest.mark.smoke`。
 
 ## 三、文件改动清单
 
-- 新增：`README.md`、`.env.example`、`.gitignore`、`scripts/preflight.py`、`scripts/check_residue.py`、`scripts/ci_run.sh`、`.github/workflows/playwright-ui.yml`、`tests/test_e2e_purchase_reject_refund.py`
+- 新增：`README.md`、`.env.example`、`.gitignore`、`scripts/preflight.py`、`scripts/check_residue.py`、`scripts/ci_run.sh`、`tests/test_e2e_purchase_reject_refund.py`
 - 修改：`config.py`（.env/报告目录）、`conftest.py`（失败现场/元数据/摘要/新夹具/登录走 PO）、`pytest.ini`（重试/超时/标记/junit/输出目录）、`requirements.txt`（锁定 xdist/rerunfailures/timeout/execnet）、42 个测试文件去重 import、`test_permission.py`/`test_perm_dispatcher.py`/`test_main_chain.py`/`test_login.py`/`test_exception.py`（夹具/标记）、`utils/queries.py`（+1 查询）
 
 ## 四、验证结果
@@ -62,6 +62,6 @@
 
 1. **并行**：共享 MySQL 下全局统计类断言天然不适合并发；如后续要全量并行，需要按库隔离（每 worker 独立库/独立服务）或把全局统计类用例归入串行组，本轮未做。
 2. **trace/video**：自定义 context 的失败现场目前是截图 + 浏览器日志；pytest-playwright 的 tracing 仅覆盖其默认 `page` 夹具。需要时可在 `_new_page` 加 `ctx.tracing.start` 并在失败时落盘（会增大产物体积）。
-3. **CI 工作流**：模板只负责测试侧；Spring Boot 与 MySQL 服务的拉起需由外部部署步骤或 job service 提供。
+3. **CI 接入**：2026-12-26 已迁入仓库并替换 Selenium 接入 `ci.yml` 的 `ui-nightly`（`pipeline.sh --fresh --ui-all` / `--ui-case`）；`pipeline` job 仍 `--skip-ui`，UI 全量约 3.5 分钟，后续如需每次提交都跑 UI 可去掉该参数。
 4. **凭证**：`config.py` 仍保留本地开发默认口令以保证现网命令零改动；正式 CI 应通过 Secrets / `.env` 覆盖，并考虑移除默认值。
 5. **低价值观察项**：此前 4 条未自动化观察项不在本轮范围。

@@ -27,5 +27,13 @@
 01-接口自动化/testcases/test_h5_multirole.py|PWD-LITERAL|H5 角色固定测试账号口令 + 负向用例故意写错的口令
 01-接口自动化/utils/convert_cases.py|PWD-LITERAL|用例数据生成模板的占位口令（%(pwd)s / batchuser 前缀）
 01-接口自动化/utils/gen_batch_e.py|PWD-LITERAL|批量造数模板的占位口令
-02-UI自动化/script/h5_helper.py|PWD-LITERAL|UI 造数账号固定口令（UISEED 前缀，finally 里 cleanup）
+# 2026-12-26：Selenium 工程（含 script/h5_helper.py）已撤下；以下为 Playwright 用例临时账号的固定口令，
+# 账号均 PW 前缀、运行时创建、finally 里 cleanup_* 删除，换环境即失效。
+02-UI自动化/utils/seed.py|PWD-LITERAL|PW 前缀临时客户/账号的造数口令（register_customer），用例 finally 调 cleanup_* 删除
+02-UI自动化/tests/test_audit_security.py|PWD-LITERAL|审计脱敏用例临时用户（pwaudit_ 前缀）口令，finally 删除
+02-UI自动化/tests/test_concurrency_fk.py|PWD-LITERAL|外键拒绝用例临时用户（PW 前缀）口令，未落库/ finally 清理
+02-UI自动化/tests/test_guards_disposal.py|PWD-LITERAL|越权守卫用例临时管理员（pwadm 前缀）口令，finally 删除
+02-UI自动化/tests/test_h5_register.py|PWD-LITERAL|H5 司机开通用例临时账号（pwdrv 前缀）口令，finally 清理
+02-UI自动化/tests/test_perm_dispatcher.py|PWD-LITERAL|dispatcher 越权被拒用例临时用户（pwdeny 前缀）口令，预期不落库
+02-UI自动化/tests/test_relations_guards.py|PWD-LITERAL|关联校验用例临时用户（pwfk 前缀）口令，finally 删除
 04-测试文档/08-脚本/*|PWD-LITERAL|历史专项脚本的一次性造数夹具，非环境凭证

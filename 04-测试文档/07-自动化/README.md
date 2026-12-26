@@ -1,15 +1,15 @@
 # 自动化工程
 
-两套 pytest 工程，各带一个 `run.py` 入口。管的是**能稳定断言**的那部分，管不了的交给 [08-脚本](../08-脚本/) 的探针与手工清单。
+两套 pytest 工程：接口工程带 `run.py` 入口（Excel 驱动），UI 工程是 Playwright + pytest（直接 `pytest` 运行）。管的是**能稳定断言**的那部分，管不了的交给 [08-脚本](../08-脚本/) 的探针与手工清单。
 
-代码在仓库根：`01-接口自动化/` 与 `02-UI自动化/`。
+代码在仓库根：`01-接口自动化/` 与 `02-UI自动化/`（2026-12-26 起 UI 为 Playwright 工程，原 Selenium 118 条已撤下，历史文档保留在 `02-UI自动化/docs/`）。
 
 | 工程 | 用例 | 手段 | 耗时 |
 |---|---|---|---|
 | [01-接口自动化](../../01-接口自动化/) | 结项 157 → 现 204 | requests + Excel 驱动 + pymysql 双层断言 | 约 22 秒（6 批分进程） |
-| [02-UI自动化](../../02-UI自动化/) | 118 条 / 21 套件 | Selenium + 页面对象模式 | 约 30 分钟 |
+| [02-UI自动化](../../02-UI自动化/) | 162 条 / 52 文件 | Playwright + pytest + 页面对象模式 | 约 3.5 分钟（顺序全量） |
 
-执行报告在各自 `report/` 下，按时间戳命名，取最新一份。
+接口工程产物在 `01-接口自动化/report/`（按时间戳）；UI 工程产物在 `02-UI自动化/reports/`（运行产物不入库，CI 以 artifact 上传）。
 
 ## 环境变量
 
@@ -25,7 +25,7 @@ Windows 下：`$env:DB_PASSWORD='...'`（PowerShell）、`set DB_PASSWORD=...`�
 
 CI 不用手动设：`03-源代码/ci/pipeline.sh` 未取到 `DB_PASSWORD` 时从 `03-源代码/config/application.properties` 读，云端由 `.github/workflows/ci.yml` 从 Secrets 注入。
 
-UI 工程另有 `LOGIN_PASSWORD`（默认取 `ADMIN_PASSWORD`）。`MYSQL_BIN` 只被 `02-UI自动化/script/manual_*.py` 四个手工脚本使用，用于调 mysql 客户端，未设时回落到脚本内写死的安装路径。
+UI 工程另有 `LOGIN_PASSWORD`（默认值见 `02-UI自动化/config.py`，CI 由 `Secrets.ADMIN_PASSWORD` 注入）、`DRIVER_*`/`SUPPLIER_*`（与 `db/03-基线数据/seed_test_accounts.sql` 一致）；配置也可走 `02-UI自动化/.env`。原 Selenium 的 `MYSQL_BIN` 手工脚本已随工程撤下。
 
 ## 接口工程
 
@@ -47,22 +47,26 @@ python 01-接口自动化/run.py --sheets                           # 只列批�
 
 ## UI 工程
 
-`page/` 元素定位与页面动作，`script/` 用例与断言，`base/` driver 生命周期与公共基建，`script/h5_helper.py` 是 H5 三端共享基建（含 DB 勾稽与造数清理）。
+`pages/` 页面对象（`pages/backend/*.py` 后台页 + `pages/h5.py` H5 页 + `pages/api.py` `ApiSession`），`tests/` 用例（52 文件 / 162 条），`utils/queries.py` 只读查询 / `utils/seed.py` 造数清理（`PW` 前缀）/ `utils/db.py` 底层连接分层；`tests/` 不写 SQL、不裸定位、不直接 `import requests`。
 
 ```bash
-python 02-UI自动化/run.py --check                # 预检：chromedriver、服务、依赖
-python 02-UI自动化/run.py --headless             # 全量，约 30 分钟
-python 02-UI自动化/run.py --case test_08         # 单套件
-python 02-UI自动化/run.py --headless --md        # 额外出 Markdown 报告
+cd 02-UI自动化
+python scripts/preflight.py                      # 预检：服务 200 / DB 表数 / admin 登录
+python -m pytest tests                           # 全量 162 条，约 3.5 分钟
+python -m pytest tests -m smoke                  # 冒烟：登录 + 主链（pipeline.sh 默认）
+python -m pytest tests -k test_backend_login_success   # 定点复跑
+python -m pytest tests -m e2e                    # 跨角色端到端
+python scripts/check_residue.py                  # PW 残留巡检（23 列，应为 0）
+bash scripts/ci_run.sh                           # 预检 → 全量 → 残留
 ```
 
-顺序：跑用例 → 汇总 → 出报告 → 清测试数据 → 打总结果。造数统一 `UISEED-` 前缀，`finally` 清理，跑完回基线。
+环境变量：`BASE_URL`（默认 `http://localhost:8084`）、`DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME`、`LOGIN_*`，支持 `.env`（见 `.env.example`）。默认 `--reruns 1 --timeout=300`；失败自动截图 + 采集浏览器日志落 `reports/artifacts/`，并产出 `reports/report.html`（自包含）、`reports/junit.xml`、`reports/run-summary.json`。
 
-## 产物与历史现场
+CI：`.github/workflows/ci.yml` 的 `ui-nightly` 调 `03-源代码/ci/pipeline.sh --fresh --ui-all`（全量）/ `--ui-case=<用例名>`（定点）；push 的 `pipeline` job 走 `--skip-ui`。用例清单见 [playwright-ui-test-list.md](../../02-UI自动化/docs/playwright-ui-test-list.md)。
 
-`02-UI自动化/img/` 是 91 张历史失败截图，每个失败过的用例只留最早一张（首次失败现场），重复失败不入库。记录的是「修复前长什么样」，不代表现状。
+## 历史现场（已撤下）
 
-两套 `report/` 只入库可核对证据：Markdown 报告、JUnit XML、`summary.json`。`allure-report/` 是 7M 静态站、属运行产物，被 `.gitignore` 排除，需要时本地 `allure generate allure-results` 重建。执行日志附件已剔除——里面含完整请求体，会把测试账号口令带进仓库。
+原 Selenium 118 条 / 21 套件工程（`run.py`、`page/`、`script/`、`img/` 91 张历史失败截图）已于 2026-12-26 撤下，由 Playwright 162 条替换；相关记录保留在 `02-UI自动化/docs/`（`test-summary-UI-2026-11-22.md`、`selenium-vs-playwright-comparison.md` 等）与 git 历史。接口工程的 `report/` 只入库可核对证据（Markdown 报告、JUnit XML、`summary.json`）。
 
 ## 与 08-脚本 的分工
 

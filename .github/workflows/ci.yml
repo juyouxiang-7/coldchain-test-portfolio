@@ -3,11 +3,12 @@ name: CI
 # 三条线：
 #   pipeline      → 构建 → 单测+覆盖率 → 从零建库 → 打包 → 起服务 → 接口全量 204 条
 #   quality-gate  → 依赖漏洞（OSV）+ 硬编码凭证，与 pipeline 并行
-#   ui-nightly    → 每天凌晨全量 UI 118 条（约 30 分钟），只由定时/手动触发
+#   ui-nightly    → 全量 UI 162 条（Playwright，约 3.5 分钟），只由定时/手动触发
 #
-# UI 全量不挂在 push 上：一次 30 分钟，每次提交都等不起。
-# 冒烟已由 pipeline job 覆盖（--skip-ui 之外另有本地 pipeline.sh 默认跑 2 条），
-# 云端只留夜间全量这一条线，失败当天就能看到。
+# 2026-12-26：UI 引擎由 Selenium（118 条 / 约 30 分钟）切换为 Playwright（162 条 / 约 3.5 分钟），
+# 用例与页面对象就在仓库 02-UI自动化/ 下，pipeline.sh 的 UI 步骤直接跑 pytest。
+# UI 全量仍单独放 ui-nightly（定时 + 手动定点复跑），不改 push 路径：
+# push 的 pipeline job 从零建库 + 起服务 + 接口 204 条已够重，UI 单独一个 job 失败定位更直接。
 
 on:
   push:
@@ -16,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       # 定点复跑：只红 1~2 条时手动触发，5 分钟内拿结果，不用等 30 分钟全量。
-      # 留空 = 全量 118 条（与夜间定时同一条路径）。
+      # 留空 = 全量 162 条（与夜间定时同一条路径）。
       ui_case:
-        description: "只填用例名，例：test_c1_task_filter（不要写 ui_case= ；多个用 a or b ；留空=全量118条）"
+        description: "只填用例名，例：test_backend_login_success（不要写 ui_case= ；多个用 or ；留空=全量162条）"
         required: false
         default: ""
   schedule:
@@ -277,14 +278,15 @@ jobs:
   # ---------------------------------------------------------------------------
   # 库策略：专用临时库 transport_ui_nightly + job 内 mysql 容器。
   # job 结束容器销毁，库随之消失，不用写任何清理逻辑，也不会污染开发库。
-  # （另一种做法是跑完调 run.py --cleanup 删造数，但清理逻辑本身出错会误删，
-  #   不如直接销毁一个一次性库来得干净。）
+  # （另一种做法是跑完调清理函数删造数，但清理逻辑本身出错会误删，
+  #   不如直接销毁一个一次性库来得干净。Playwright 用例造数自带 PW 前缀且 finally 清理，
+  #   pipeline.sh 跑完还会巡检残留，双保险。）
   # ===========================================================================
   ui-nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    name: 夜间全量 UI 回归（118 条）
+    name: 夜间全量 UI 回归（Playwright 162 条）
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
 
     services:
       mysql:
@@ -309,7 +311,6 @@ jobs:
       DB_PASSWORD: ${{ secrets.DB_PASSWORD || 'ci_only_pw' }}
       # UI 用例的登录口令；与 db/03-基线数据/seed_baseline.sql 的演示口令一致
       LOGIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || 'admin123' }}
-      HEADLESS: "true"
 
     steps:
       - name: 检出代码
@@ -393,7 +394,7 @@ jobs:
 
       # 云端 runner 镜像不带中日韩字体，页面中文全部渲染成方块（豆腐块）。
       # 2026-12-12 夜间回归截图实测：筛选栏、任务卡片状态、底部 tab 中文全是 □，
-      # 失败截图与 allure 报告都不可读，依赖文字渲染的视觉断言同样失真。
+      # 失败截图与 pytest-html 报告都不可读，依赖文字渲染的视觉断言同样失真。
       # 只加在 ui-nightly：pipeline 跑 --skip-ui，quality-gate 不启动浏览器。
       - name: 安装中文字体
         run: |
@@ -402,20 +403,12 @@ jobs:
           fc-cache -f
           fc-list :lang=zh | head -3
 
-      - name: 检查浏览器
+      # 浏览器与系统依赖：原 Selenium 用 runner 预装 Chrome；Playwright 自带 Chromium 与驱动。
+      # 这步同时 apt 安装 Chromium 运行库（libnss3 等），云端首次约 1~2 分钟。
+      - name: 安装 Playwright Chromium
         run: |
-          google-chrome --version || echo "[WARN] 未预装 Chrome，Selenium Manager 会自行解析驱动"
-          python -c "import selenium; print('selenium', selenium.__version__)"
-
-      # allure 只影响 HTML 报告，装不上不该阻断用例执行
-      - name: 安装 allure（失败不影响用例）
-        continue-on-error: true
-        run: |
-          curl -sSL -o /tmp/allure.tgz \
-            https://github.com/allure-framework/allure2/releases/download/2.29.0/allure-2.29.0.tgz
-          sudo tar -xzf /tmp/allure.tgz -C /opt
-          sudo ln -sf /opt/allure-2.29.0/bin/allure /usr/local/bin/allure
-          allure --version
+          python -m playwright install --with-deps chromium
+          python -c "import playwright; print('playwright', playwright.__version__)"
 
       - name: UI 回归（从零建库 → 起服务 → pytest）
         run: |
@@ -426,7 +419,7 @@ jobs:
             echo "[定点复跑] 收到 ui_case = '${UI_CASE}'"
             bash ci/pipeline.sh --fresh --ui-case="${UI_CASE}"
           else
-            echo "[全量] ui_case 为空，跑 118 条"
+            echo "[全量] ui_case 为空，跑 162 条"
             bash ci/pipeline.sh --fresh --ui-all
           fi
         env:
@@ -439,9 +432,8 @@ jobs:
           name: ui-nightly-${{ github.run_number }}
           path: |
             03-源代码/ci/out/
-            02-UI自动化/report/
-            02-UI自动化/img/
-          # UI 产物含 allure 报告 + 失败截图，是三个 artifact 里体积最大的一份。
+            02-UI自动化/reports/
+          # UI 产物含 pytest-html 自包含报告 + JUnit XML + 运行摘要 + 失败截图/浏览器日志（reports/artifacts/）。
           # 7 天足够覆盖「当周发现问题 → 回看现场」，再长只是占列表、翻日志更难找。
           retention-days: 7
           if-no-files-found: warn

@@ -1,7 +1,7 @@
 # Playwright UI 自动化用例清单（162 条）
 
 > 被测系统：冷链物流运输管理平台（Spring Boot 8084 / `transport_db`）
-> 运行工程：`D:\py_all_project\playwright-smoke`（独立目录，**不纳入本仓库**；本清单是仓库内唯一登记入口）
+> 运行工程：仓库 `02-UI自动化/`（2026-12-26 由 Selenium 118 条工程撤下后迁入；CI 由 `.github/workflows/ci.yml` 的 `ui-nightly` 驱动）
 > 技术栈：Python + Playwright(sync) + pytest + MySQL 探针（`utils/db.py`）
 > 最近一次全量：2026-12-26（框架加固后），**162 项 = 162 passed + 0 failed**（205.58s；11 条缺陷修复 + 四轮补充 59 条 + 全 UI 拒单退款 E2E 1 条后全绿）
 > 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174；随后再补 2 条行为用例（115~116：角色权限变更重新登录生效、未支付采购单确认被拒）；同日再把 `08-脚本` 已执行但未进清单的 14 条结论转成自动化用例（117~130：状态机矩阵、D/E 类守卫、并发唯一性与外键矩阵、门禁/车辆联动/商品引用拦截）；同日三轮补充 26 条（131~156：金额口径/审计脱敏与显式错误/关联默认值与 409 守卫/订单号与异常描述与分页参数契约/拒单退款与超时关单/首页看板与溯源导出/司机↔车辆双向绑定矩阵/H5 异常上报与消息中心/订单运输跟踪与轨迹去重/供应商结算汇总/温度页低温与湿度 UI/司机端湿度全链）；同日四轮抽查补漏 5 条（157~161：对照 `08-脚本` 与手工探针剩余结论，补 dispatcher1 权限矩阵、被引用删除文案与计数、报关单订单号校验、DB 层 5 个物理外键、出发自动登记首条温控与报关兜底）。
@@ -225,7 +225,7 @@
 
 ### I. 2026-12-26 四轮抽查补漏：脚本剩余结论（5 条：157~161）
 
-> 来源：对照 `04-测试文档/08-脚本`（probe_r3 / probe_d_class_guard / verify_bug90_99 / verify_r9_affected）与 `02-UI自动化/script`（manual_perm_recheck）尚未进清单的结论，逐条转成自动化用例。
+> 来源：对照 `04-测试文档/08-脚本`（probe_r3 / probe_d_class_guard / verify_bug90_99 / verify_r9_affected）与 `02-UI自动化/script`（manual_perm_recheck，已随 Selenium 工程于 2026-12-26 撤下）尚未进清单的结论，逐条转成自动化用例。
 
 | # | 用例 | 验证点与断言 | 结果 |
 |---:|---|---|---|
@@ -273,17 +273,17 @@
 ## 5. 运行方式
 
 ```bash
-cd /d D:\py_all_project\playwright-smoke
-:: 首次 / 换机：装依赖（版本已锁定在 requirements.txt）
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m playwright install chromium
-# DB_PASSWORD 可通过环境变量传入，或放在 playwright-smoke/.db_password
-.venv\Scripts\python.exe -m pytest tests -q
+cd 02-UI自动化   # 仓库根下
+# 首次 / 换机：装依赖（版本已锁定在 requirements.txt）
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+# DB_PASSWORD 可通过环境变量传入，或放在 02-UI自动化/.db_password
+python -m pytest tests -q
 ```
 
 - 前置：被测服务运行在 `http://localhost:8084`，MySQL `transport_db` 可连（`DB_PASSWORD` 来源与被测工程 `config/application.properties` 一致；也支持 `.env` / `.db_password`）。可先跑 `python scripts/preflight.py` 自检服务、数据库、管理员登录。
 - 期望输出：`162 passed`（无 failed / xfailed）。
-- 单文件调试：`.venv\Scripts\python.exe -m pytest tests/test_warehouse.py -q`。
+- 单文件调试：`python -m pytest tests/test_warehouse.py -q`。
 - 标记：`-m smoke` 只跑登录 + 主链；`-m e2e` 跑跨角色端到端（`test_main_chain`、`test_exception_process_via_ui`、`test_purchase_reject_refund_ui_chain`）。
 - **稳定性默认值**：`--reruns 1 --reruns-delay 1`（失败重试 1 次）、`--timeout=300`（单测硬超时）；如需看真实失败可加 `--reruns 0`。
 - **报告与取证**：`reports/report.html`（自包含，含环境元数据、失败截图与浏览器日志）、`reports/junit.xml`、`reports/run-summary.json`（计数/耗时/重试/worker）；失败页面截图与日志在 `reports/artifacts/<用例>/`，pytest-playwright 产物在 `reports/playwright-artifacts/`；`scripts/ci_run.sh` 额外写 `reports/run.log`。
