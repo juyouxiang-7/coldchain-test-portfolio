@@ -20,4 +20,11 @@ public interface OrderCompensationService {
      * @return 归还的商品件数；-1 表示并发下未命中（订单状态已变化）
      */
     int expireUnpaidWithStockRestore(Long orderId);
+
+    /**
+     * BUG-171：C 端客户取消订单 + 归还预扣库存的原子编排。
+     * 取消状态更新与库存归还同一事务，避免“取消成功但库存未回补”的半状态。
+     * @return 被作废的关联任务数
+     */
+    int cancelOrderWithStockRestore(Long orderId);
 }

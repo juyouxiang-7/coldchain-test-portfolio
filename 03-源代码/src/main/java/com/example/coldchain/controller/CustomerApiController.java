@@ -14,6 +14,7 @@ import com.example.coldchain.service.CendOrderService;
 import com.example.coldchain.service.CustomerService;
 import com.example.coldchain.service.GoodsService;
 import com.example.coldchain.service.OrderAmountService;
+import com.example.coldchain.service.OrderCompensationService;
 import com.example.coldchain.service.PurchaseOrderItemService;
 import com.example.coldchain.service.PurchaseOrderService;
 import com.example.coldchain.service.TemperatureService;
@@ -67,6 +68,9 @@ public class CustomerApiController {
 
     @Autowired
     private AutoDispatchService autoDispatchService;
+
+    @Autowired
+    private OrderCompensationService orderCompensationService;
 
     @Autowired
     private TemperatureService temperatureService;
@@ -148,7 +152,14 @@ public class CustomerApiController {
         loginAttemptService.clear(lockKey); // F-07：登录成功清零计数
         // BUG-153：轮换会话 ID，防会话固定
         request.changeSessionId();
+        // BUG-168/173：清空其余 H5 身份属性并写入 h5Role，客户账号才能通过 /m/auth/me 识别为已登录客户
+        session.removeAttribute("loginDriver");
+        session.removeAttribute("loginSupplier");
+        session.removeAttribute("loginStaff");
+        session.removeAttribute("loginCustomer");
+        session.removeAttribute("h5Role");
         session.setAttribute("loginCustomer", customer.getId());
+        session.setAttribute("h5Role", "customer");
 
         Map<String, Object> data = new HashMap<>();
         data.put("id", customer.getId());
@@ -160,6 +171,7 @@ public class CustomerApiController {
     @PostMapping("/logout")
     public Result<Void> logout(HttpSession session) {
         session.removeAttribute("loginCustomer");
+        session.removeAttribute("h5Role");
         return Result.ok("已退出登录", null);
     }
 
@@ -422,7 +434,8 @@ public class CustomerApiController {
             return Result.fail(400, "当前状态不可取消（仅待确认、已确认订单支持取消）");
         }
         try {
-            int n = autoDispatchService.cancelOrderCascade(id);
+            // BUG-171：C 端下单已预扣库存，取消必须同步回补（与 B 端拒单/超时关单同一补偿口径）
+            int n = orderCompensationService.cancelOrderWithStockRestore(id);
             Map<String, Object> data = new HashMap<>();
             data.put("cancelledTasks", n);
             return Result.ok("订单已取消" + (n > 0 ? "，" + n + "个关联运输任务已同步取消" : ""), data);

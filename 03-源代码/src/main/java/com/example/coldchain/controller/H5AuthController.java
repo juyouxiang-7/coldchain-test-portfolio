@@ -90,6 +90,7 @@ public class H5AuthController {
                 }
                 userId = c.getId();
                 displayName = c.getNickname() != null ? c.getNickname() : c.getUsername();
+                clearH5Roles(session);
                 session.setAttribute("loginCustomer", c.getId());
                 break;
             }
@@ -104,6 +105,7 @@ public class H5AuthController {
                 }
                 userId = d.getId();
                 displayName = d.getDriverName();
+                clearH5Roles(session);
                 session.setAttribute("loginDriver", d.getId());
                 break;
             }
@@ -118,6 +120,7 @@ public class H5AuthController {
                 }
                 userId = s.getId();
                 displayName = s.getSupplierName();
+                clearH5Roles(session);
                 session.setAttribute("loginSupplier", s.getId());
                 break;
             }
@@ -130,6 +133,7 @@ public class H5AuthController {
                 }
                 userId = u.getId();
                 displayName = u.getRealName() != null ? u.getRealName() : u.getUsername();
+                clearH5Roles(session);
                 session.setAttribute("loginStaff", u.getId());
                 break;
             }
@@ -151,12 +155,17 @@ public class H5AuthController {
 
     @PostMapping("/logout")
     public Result<Void> logout(HttpSession session) {
+        clearH5Roles(session);
+        return Result.ok("已退出登录", null);
+    }
+
+    /** 切换 H5 角色/重新登录时清空全部旧身份属性，防止旧角色权限残留 */
+    private void clearH5Roles(HttpSession session) {
         session.removeAttribute("loginCustomer");
         session.removeAttribute("loginDriver");
         session.removeAttribute("loginSupplier");
         session.removeAttribute("loginStaff");
         session.removeAttribute("h5Role");
-        return Result.ok("已退出登录", null);
     }
 
     /** 当前登录身份（供 H5 页面初始化用） */

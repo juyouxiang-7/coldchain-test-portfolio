@@ -183,7 +183,7 @@ createApp({
     }
 
     function onFile(e) {
-      errors.value = []; success.value = [];
+      errors.value = []; success.value = '';
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();

@@ -136,11 +136,11 @@ createApp({
       receiving.value = true;
       try {
         const r = await cApi.post('/c/order/' + detail.value.order.id + '/receive');
-        if (r.data && r.data.code === 200) {
+        if (r && r.code === 200) {
           alert('确认收货成功');
           location.reload();
         } else {
-          alert((r.data && r.data.msg) || '确认收货失败');
+          alert((r && r.msg) || '确认收货失败');
         }
       } catch (e) {
         alert('确认收货失败，请重试');

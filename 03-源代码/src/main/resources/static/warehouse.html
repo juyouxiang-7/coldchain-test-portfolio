@@ -777,6 +777,7 @@
                             class="form-input" v-model="form.remark" rows="2" placeholder="可选备注"></textarea></div>
                 </div>
             </div>
+            <div v-if="saveError" style="padding:0 24px 12px;color:var(--color-danger);font-size:14px">{{ saveError }}</div>
             <div style="padding:16px 24px 24px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #e8e8e8">
                 <button class="btn btn-secondary" @click="closeModal">取消</button>
                 <button class="btn btn-primary" @click="saveWarehouse" :disabled="saving">{{ saving ? '保存中...' : '保存'
@@ -797,6 +798,7 @@
             const modalVisible = ref(false);
             const modalType = ref('create');
             const saving = ref(false);
+            const saveError = ref('');
             const form = reactive({
                 id: null,
                 warehouseName: '',
@@ -862,10 +864,12 @@
                     status: 1,
                     remark: ''
                 });
+                saveError.value = '';
                 modalVisible.value = true;
             };
             const closeModal = () => {
                 modalVisible.value = false;
+                saveError.value = '';
             };
 
             const saveWarehouse = async () => {
@@ -883,15 +887,19 @@
                         status: form.status,
                         remark: form.remark
                     };
-                    if (modalType.value === 'create') await axios.post('/warehouse/add', data);
-                    else {
-                        data.id = form.id;
-                        await axios.put('/warehouse/update', data);
+                    if (modalType.value !== 'create') data.id = form.id;
+                    const res = modalType.value === 'create'
+                        ? await axios.post('/warehouse/add', data)
+                        : await axios.put('/warehouse/update', data);
+                    if (res.data && res.data.code === 200) {
+                        closeModal();
+                        loadWarehouses();
+                    } else {
+                        saveError.value = (res.data && res.data.msg) || '保存失败';
                     }
-                    closeModal();
-                    loadWarehouses();
                 } catch (e) {
                     console.error('保存失败', e);
+                    saveError.value = (e && e.response && e.response.data && e.response.data.msg) || '保存失败，请重试';
                 } finally {
                     saving.value = false;
                 }
@@ -934,6 +942,7 @@
                 modalVisible,
                 modalType,
                 saving,
+                saveError,
                 form,
                 applyFilters,
                 resetFilters,

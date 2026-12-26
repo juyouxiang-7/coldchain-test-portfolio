@@ -907,8 +907,13 @@
     function deleteVehicle(id) {
         fetch(`${API}/vehicle/get/${id}`, {credentials: 'include'})
             .then(r => r.json())
-            .then(v => {
-                showDeleteConfirmModal(v);
+            .then(res => {
+                // BUG-166 修复：/vehicle/get 返回 {code,msg,data} 包装，必须取 data 再传弹窗
+                if (!res || res.code !== 200 || !res.data) {
+                    showToast((res && res.msg) || '获取车辆信息失败', 'error');
+                    return;
+                }
+                showDeleteConfirmModal(res.data);
             }).catch(() => showToast('获取车辆信息失败', 'error'));
     }
 

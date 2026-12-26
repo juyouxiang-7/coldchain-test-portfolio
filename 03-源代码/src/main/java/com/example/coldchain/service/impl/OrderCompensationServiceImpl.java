@@ -75,6 +75,20 @@ public class OrderCompensationServiceImpl implements OrderCompensationService {
         return restored;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelOrderWithStockRestore(Long orderId) {
+        int cancelledTasks = autoDispatchService.cancelOrderCascade(orderId);
+        PurchaseOrder order = purchaseOrderService.getById(orderId);
+        if (order == null) {
+            throw new IllegalStateException("订单读取失败：" + orderId);
+        }
+        int restored = restoreStock(order);
+        log.info("[客户取消] 订单 {} 已取消，{} 个关联任务作废，归还 {} 件库存",
+                order.getOrderNo(), cancelledTasks, restored);
+        return cancelledTasks;
+    }
+
     /** 按明细件数归还库存；返回归还件数 */
     private int restoreStock(PurchaseOrder order) {
         // R4/BUG-103：只有 C 端下单会预扣库存（CendOrderServiceImpl 原子扣减）；

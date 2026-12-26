@@ -3,8 +3,8 @@
 > 被测系统：冷链物流运输管理平台（Spring Boot 8084 / `transport_db`）
 > 运行工程：`D:\py_all_project\playwright-smoke`（独立目录，**不纳入本仓库**；本清单是仓库内唯一登记入口）
 > 技术栈：Python + Playwright(sync) + pytest + MySQL 探针（`utils/db.py`）
-> 最近一次全量：2026-12-25，**102 项 = 91 passed + 11 xfailed + 0 failed**（约 136s）
-> 口径：`passed` = 主链路与断言全绿；`xfailed(strict=True)` = 已确认的产品缺陷，用例保留并跳过，修复后自动 XPASS 报警。
+> 最近一次全量：2026-12-26，**102 项 = 102 passed + 0 failed**（约 123s；11 条缺陷修复后 xfail 标记已移除）
+> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除。
 
 ## 1. 覆盖总览
 
@@ -12,10 +12,10 @@
 |---|---|---:|---|---|
 | A. 登录与会话 / 权限 | `test_login.py`、`test_permission.py` | 8 | 8 passed | 后台登录退出、H5 客户/司机登录、只读角色前端禁用 + 后端 403、401 过期回登录 |
 | B. 交易主链与运营 | `test_paging.py`、`test_purchase.py`、`test_task_customs.py`、`test_temperature.py`、`test_exception.py`、`test_goods.py`、`test_supplier.py`、`test_trace.py`、`test_main_chain.py` | 20 | 20 passed | 分页、采购单、运输任务、报关流转（合法/非法）、温度越界告警、异常处置、货物与回收站、供应商、溯源时间线、C→B→通关→司机→签收全链 |
-| C. 基础档案与系统管理 | `test_warehouse.py`、`test_node.py`、`test_route.py`、`test_vehicle.py`、`test_driver.py`、`test_user_role.py`、`test_notice.py`、`test_audit.py`、`test_import.py`、`test_register.py` | 33 | 31 passed + 2 xfailed | 仓库/节点/路线/车辆/司机 CRUD 与引用约束、用户与角色、权限落库、通知已读与跳转、审计分页筛选、Excel 导入、注册校验 + 默认只读角色 |
-| D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 21 | 13 passed + 8 xfailed | 下单/支付/取消/收货、司机出发到达、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
-| E. 越权 / 幂等 / 边界 | `test_authz_matrix.py`、`test_idempotency.py`、`test_boundaries.py` | 20 | 19 passed + 1 xfailed | 匿名/司机/客户/供应商/通关专员/B端会话互不越界、跨客户订单归属、重复支付/取消/收货/出发/到达/温控/接单/报关推进、前端双击防重、温度闭区间端点、湿度 0/100、下单数量边界 |
-| **合计** | 32 个文件 | **102** | **91 passed + 11 xfailed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
+| C. 基础档案与系统管理 | `test_warehouse.py`、`test_node.py`、`test_route.py`、`test_vehicle.py`、`test_driver.py`、`test_user_role.py`、`test_notice.py`、`test_audit.py`、`test_import.py`、`test_register.py` | 33 | 33 passed | 仓库/节点/路线/车辆/司机 CRUD 与引用约束、用户与角色、权限落库、通知已读与跳转、审计分页筛选、Excel 导入、注册校验 + 默认只读角色 |
+| D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 21 | 21 passed | 下单/支付/取消/收货、司机出发到达、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
+| E. 越权 / 幂等 / 边界 | `test_authz_matrix.py`、`test_idempotency.py`、`test_boundaries.py` | 20 | 20 passed | 匿名/司机/客户/供应商/通关专员/B端会话互不越界、跨客户订单归属、重复支付/取消/收货/出发/到达/温控/接单/报关推进、前端双击防重、温度闭区间端点、湿度 0/100、下单数量边界 |
+| **合计** | 32 个文件 | **102** | **102 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
 
 ## 2. 用例明细
 
@@ -64,16 +64,16 @@
 | 29 | `test_warehouse.py::test_warehouse_create_search_edit_delete` | 新增仓库(口岸仓/2~8℃/管理员) → 落库字段全对 → 搜索/状态筛选 → 编辑地址 → 删除 | passed |
 | 30 | `test_warehouse.py::test_warehouse_delete_referenced_blocked` | 被订单/路线引用的仓库删除 → 拒绝且 msg 含「引用」，数据仍在 | passed |
 | 31 | `test_warehouse.py::test_warehouse_duplicate_name_rejected` | 重名新增 → 后端拒绝(含「已存在」)，DB 仍仅 1 条（数据安全） | passed |
-| 32 | `test_warehouse.py::test_warehouse_duplicate_keeps_modal_with_feedback` | 重名时弹窗不得关闭、需有失败反馈 | ⚠️ xfail `BUG-WHAREHOUSE-DUP-SILENT` |
+| 32 | `test_warehouse.py::test_warehouse_duplicate_keeps_modal_with_feedback` | 重名时弹窗不得关闭、需有失败反馈 | passed（原 xfail `BUG-WHAREHOUSE-DUP-SILENT`，2026-12-26 修复） |
 | 33 | `test_node.py::test_node_create_search_edit_delete` | 新增节点(中转/排序/备注) → 落库 → 编辑名称/位置 → 删除 | passed |
-| 34 | `test_node.py::test_node_contact_persisted` | 填写的联系人/联系电话必须落库 | ⚠️ xfail `BUG-NODE-CONTACT` |
-| 35 | `test_node.py::test_node_search_and_filter_work` | 节点页关键字搜索与类型筛选生效 | ⚠️ xfail `BUG-NODE-SEARCH` |
+| 34 | `test_node.py::test_node_contact_persisted` | 填写的联系人/联系电话必须落库 | passed（原 xfail `BUG-NODE-CONTACT`，2026-12-26 修复） |
+| 35 | `test_node.py::test_node_search_and_filter_work` | 节点页关键字搜索与类型筛选生效 | passed（原 xfail `BUG-NODE-SEARCH`，2026-12-26 修复） |
 | 36 | `test_node.py::test_node_duplicate_code_rejected` | 重复节点编码 → 后端拒绝(含「已存在」)，DB 无新增 | passed |
 | 37 | `test_node.py::test_node_delete_referenced_blocked` | 被路线引用的节点删除 → 拒绝且 msg 含「引用」 | passed |
 | 38 | `test_route.py::test_route_create_relation_edit_delete` | 新增路线(起终点/距离 1200/时长 1800/途经点/维护中) → 落库 → 关联任务弹窗 → 编辑名称/距离/状态 → 删除 | passed |
 | 39 | `test_route.py::test_route_required_fields_and_duplicate_name` | 空表单保存 → toast「请填写必填字段」；同名路线 → 拒绝且不新增 | passed |
 | 40 | `test_vehicle.py::test_vehicle_create_search_edit_delete` | 新增车辆(冷藏车/载重 8.5/-20~5℃) → 落库 → 搜索/状态筛选 → 编辑车型与状态(维修中=2) | passed |
-| 41 | `test_vehicle.py::test_vehicle_delete_via_ui` | 车辆页删除按钮可用，删除后 DB 无记录 | ⚠️ xfail `BUG-VEHICLE-DELETE` |
+| 41 | `test_vehicle.py::test_vehicle_delete_via_ui` | 车辆页删除按钮可用，删除后 DB 无记录 | passed（原 xfail `BUG-VEHICLE-DELETE`，2026-12-26 修复） |
 | 42 | `test_vehicle.py::test_vehicle_duplicate_plate_rejected` | 重复车牌 → 拒绝且 DB 仅 1 条 | passed |
 | 43 | `test_vehicle.py::test_vehicle_bind_and_unbind_driver` | 绑定司机 → `vehicle.driver_id` 与 `driver.vehicle_plate` 双向同步；解绑两侧同时清空 | passed |
 | 44 | `test_driver.py::test_driver_create_search_edit_delete` | 新增司机(默认中国/active/年龄驾龄落库) → 关键字搜索与重置 → 驾驶证弹层信息 → 编辑姓名/休息中 → 删除 | passed |
@@ -90,7 +90,7 @@
 | 55 | `test_audit.py::test_audit_filter_and_pagination` | 造 25 条审计 → 操作人筛选 20 行/第 1/2 页，翻页 5 行，切换 50 条/页 25 行 1 页 | passed |
 | 56 | `test_audit.py::test_audit_endpoint_filter` | 同操作人 3 条 `/pw/alpha` + 2 条 `/pw/beta` → 端点模糊筛选只出 alpha 3 条 | passed |
 | 57 | `test_import.py::test_import_template_download_and_goods_success` | 下载模板名 `goods_导入模板.xlsx`；上传合法 1 行 → 「共入库 1 条」，商品字段/供应商/价格/状态落库 | passed |
-| 58 | `test_import.py::test_import_file_selection_shows_preview_not_fake_success` | 仅选择文件未提交：不得出现成功横幅，应显示解析预览 | ⚠️ xfail `BUG-IMPORT-PREVIEW` |
+| 58 | `test_import.py::test_import_file_selection_shows_preview_not_fake_success` | 仅选择文件未提交：不得出现成功横幅，应显示解析预览 | passed（原 xfail `BUG-IMPORT-PREVIEW`，2026-12-26 修复） |
 | 59 | `test_import.py::test_import_invalid_batch_rolls_back_all` | 合法行+重复编号行整批提交 → 「校验失败」，`errors[0].row=2` 且原因含「已存在」，合法行也未入库 | passed |
 | 60 | `test_register.py::test_register_page_frontend_validation` | 弱密码/两次不一致/必填空 → 三处 alert 文案精确匹配，DB 无用户 | passed |
 | 61 | `test_register.py::test_register_page_success_creates_viewer` | 注册成功 → 回登录页；DB `role_id=3`(只读查看员)、`status=1` | passed |
@@ -102,18 +102,18 @@
 | 62 | `test_h5_order.py::test_h5_submit_order_ok` | H5 提交订单 → 落库且 `total_amount = 单价 × 5`；结束后回补库存并清理客户 | passed |
 | 63 | `test_h5_order.py::test_h5_order_list_filter_and_search` | 新单在「全部」可见且状态「待确认」；搜索保留，切「已签收」被过滤，切回「全部」可见 | passed |
 | 64 | `test_h5_order.py::test_h5_order_detail_cancel_sets_cancelled` | 下单扣 2 库存；订单详情取消 → DB `order_status=4`(已取消) | passed |
-| 65 | `test_h5_order.py::test_h5_order_detail_cancel_restores_stock` | 取消订单后应回补预扣库存 | ⚠️ xfail `BUG-C-CANCEL-STOCK` |
-| 66 | `test_h5_order.py::test_h5_confirm_receive_ui_feedback` | 确认收货前端提示应与真实结果一致（成功 → 「确认收货成功」，卡片「已签收」） | ⚠️ xfail `BUG-C-RECEIVE-UI` |
+| 65 | `test_h5_order.py::test_h5_order_detail_cancel_restores_stock` | 取消订单后应回补预扣库存 | passed（原 xfail `BUG-C-CANCEL-STOCK`，2026-12-26 修复） |
+| 66 | `test_h5_order.py::test_h5_confirm_receive_ui_feedback` | 确认收货前端提示应与真实结果一致（成功 → 「确认收货成功」，卡片「已签收」） | passed（原 xfail `BUG-C-RECEIVE-UI`，2026-12-26 修复） |
 | 67 | `test_h5_driver.py::test_h5_driver_depart_and_arrive` | 司机端出发 → 任务 1(运输中)；到达 → 任务 2(已完成) | passed |
 | 68 | `test_h5_customs.py::test_h5_customs_filter_and_advance_to_release` | 状态筛选(待报关/放行)正确；开始报关→1，放行→2 且卡片回显「放行」 | passed |
-| 69 | `test_h5_customs.py::test_h5_customs_reject_to_rejected` | 驳回 → 状态 3(报关受阻) 且原因落库 | ⚠️ xfail `BUG-H5CUS-REJECT` |
-| 70 | `test_h5_customs.py::test_h5_customs_reopen_to_pending` | 报关受阻「重新发起」→ 状态回 0，清空驳回原因 | ⚠️ xfail `BUG-H5CUS-REOPEN` |
+| 69 | `test_h5_customs.py::test_h5_customs_reject_to_rejected` | 驳回 → 状态 3(报关受阻) 且原因落库 | passed（原 xfail `BUG-H5CUS-REJECT`，2026-12-26 修复） |
+| 70 | `test_h5_customs.py::test_h5_customs_reopen_to_pending` | 报关受阻「重新发起」→ 状态回 0，清空驳回原因 | passed（原 xfail `BUG-H5CUS-REOPEN`，2026-12-26 修复） |
 | 71 | `test_h5_supplier.py::test_supplier_goods_edit_and_toggle` | 供应商改价 19.9/补货 35 落库 → 下架 `status=0`「已下架」→ 上架 `status=1`「上架中」 | passed |
 | 72 | `test_h5_supplier.py::test_supplier_accept_order` | 接单 → `supplier_confirm_time` 落库、`supplier_confirm_by=supplier#1`，订单状态不变 | passed |
 | 73 | `test_h5_supplier.py::test_supplier_reject_order` | 拒单 → 订单 `order_status=4`，拒单原因写入 `remark` | passed |
 | 74 | `test_h5_register.py::test_h5_register_driver_account_then_login` | admin 在 H5 开通司机账号(id=2) → 「开通成功，去登录」→ 跳 `m/login.html`；密码非明文；新账号可登司机端且显示「李国栋」 | passed |
 | 75 | `test_h5_register.py::test_h5_register_guards_unauthenticated_and_opened` | 无管理端登录态 → 「未登录管理端」不落库；已开通的 driver1 重复开通 → 「该司机已开通账号」且不覆盖 `driver1` | passed |
-| 76 | `test_h5_staff_home.py::test_h5_staff_home_customer_sees_identity_without_redirect` | 客户进工作台应显示「客户 · 姓名」且不被踢走，可退出 | ⚠️ xfail `BUG-H5-CUSTOMER-H5ROLE` |
+| 76 | `test_h5_staff_home.py::test_h5_staff_home_customer_sees_identity_without_redirect` | 客户进工作台应显示「客户 · 姓名」且不被踢走，可退出 | passed（原 xfail `BUG-H5-CUSTOMER-H5ROLE`，2026-12-26 修复） |
 | 77 | `test_h5_staff_home.py::test_h5_staff_home_customs_auto_redirect_and_stay` | 通关专员进入 → 显示身份 + 即将跳转；点「留在此页」3.2s 后仍停留；再次进入自动跳 `m/customs.html` | passed |
 | 78 | `test_h5_staff_home.py::test_h5_staff_home_driver_redirects_to_driver_home` | 司机进入工作台 → 自动跳 `m/driver.html` | passed |
 | 79 | `test_h5_trace.py::test_h5_trace_timeline_for_own_task` | 自有任务 2 条温控记录 → 时间线 2 个节点、顺序与站名正确、异常节点 1 个 | passed |
@@ -132,7 +132,7 @@
 | 87 | `test_customs_staff_scope_is_customs_and_warehouse_only` | 通关专员：报关单 200、仓库看板 200；司机/供应商接口 403；后台 `/api/me` 401（未建 B 端 loginUser） | passed |
 | 88 | `test_backend_admin_session_cannot_access_h5_endpoints` | B 端管理员：后台商品 200；四个 H5 角色接口一律 401（B 端/H5 双轨隔离） | passed |
 | 89 | `test_h5_logout_revokes_all_role_access` | 司机退出后：任务接口 401、`/m/auth/me` 401 | passed |
-| 90 | `test_switching_h5_role_does_not_keep_previous_identity` | 同会话先登司机再登客户：me 已返回 customer，仍可读 `/m/driver/tasks` → 旧身份未清除 | ⚠️ xfail `BUG-H5-ROLE-RESIDUAL` |
+| 90 | `test_switching_h5_role_does_not_keep_previous_identity` | 同会话先登司机再登客户：me 已返回 customer，仍可读 `/m/driver/tasks` → 旧身份未清除 | passed（原 xfail `BUG-H5-ROLE-RESIDUAL`，2026-12-26 修复） |
 | 91 | `test_customer_cannot_operate_another_customers_order` | 客户 B 对客户 A 的订单支付/取消/收货均 403「无权操作该订单」，订单状态与支付状态未被改动 | passed |
 | 92 | `test_idempotency.py::test_pay_twice_second_rejected_and_state_unchanged` | 重复支付 400「请勿重复支付」，`payment_status=1` 与首次 `pay_time` 不变 | passed |
 | 93 | `test_cancel_twice_second_rejected_and_state_unchanged` | 重复取消 400「不可取消」，`order_status=4` 不变 | passed |
@@ -146,9 +146,9 @@
 | 101 | `test_humidity_boundary_endpoints` | 湿度 0 与 100 均接受并落库；-1 与 101 返回 400 且不入库 | passed |
 | 102 | `test_order_quantity_boundaries` | 数量 0/-1「购买数量必须大于0」、1.5「必须为整数件数」、超库存 400 提示余量 3 且库存仍 3；正好 3 成功 → 库存 0、自动下架、金额 30、明细数量 3 | passed |
 
-## 3. 已登记产品缺陷（11 条 xfail，修复后自动 XPASS）
+## 3. 已修复产品缺陷（原 11 条 xfail，2026-12-26 修复并回归通过）
 
-| 台账编号 | 别名（xfail reason） | 对应用例 | 根因摘要 | 影响 |
+| 台账编号 | 别名（原 xfail 原因） | 对应用例 | 根因摘要 | 影响 |
 |---|---|---|---|---|
 | BUG-163 | `BUG-NODE-CONTACT` | #34 `test_node_contact_persisted` | `LogisticsNodeMapper.xml` 的 resultMap/insert/update 均未映射 `contact_person/contact_phone` | 节点联系人、电话永远不落库，列表恒显示 `-` |
 | BUG-164 | `BUG-NODE-SEARCH` | #35 `test_node_search_and_filter_work` | `node.html` 查询按钮 onclick 绑定不存在的 `loadVehicleList()`，输入框/下拉无 keyup/change 监听 | 节点页关键字搜索与类型筛选完全无反应 |
@@ -162,7 +162,7 @@
 | BUG-172 | `BUG-C-RECEIVE-UI` | #66 `test_h5_confirm_receive_ui_feedback` | `orders.html` 用 `r.data.code===200` 判成功，但 `cApi` 已拆包 `{code,msg,data}`，应判 `r.code` | 后端已签收成功，前端却弹「确认收货失败」且卡片停在运输中 |
 | BUG-173 | `BUG-H5-ROLE-RESIDUAL` | #90 `test_switching_h5_role_does_not_keep_previous_identity` | `H5AuthController#login` 切换角色只写新 `loginXxx/h5Role`，不清旧角色 session 属性；`RoleInterceptor` 按 URI 前缀对应属性放行 | 同一会话切换账号后旧角色权限残留（先司机后客户，me 是 customer 仍可读司机任务），共享设备越权风险 |
 
-> 11 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节，编号 BUG-163~173，状态待修复）；修复后对应 xfail 用例转 XPASS。
+> 11 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节，编号 BUG-163~173）；2026-12-26 全部修复、复测 102 passed，用例 xfail 标记已移除。
 
 ## 4. 工程结构与页面对象
 
@@ -186,9 +186,9 @@ cd /d D:\py_all_project\playwright-smoke
 ```
 
 - 前置：被测服务运行在 `http://localhost:8084`，MySQL `transport_db` 可连（`DB_PASSWORD` 来源与被测工程 `config/application.properties` 一致）。
-- 期望输出：`91 passed, 11 xfailed`（无 failed）。
+- 期望输出：`102 passed`（无 failed / xfailed）。
 - 单文件调试：`.venv\Scripts\python.exe -m pytest tests/test_warehouse.py -q`。
-- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 102 行结果与 11 条 xfail 原因汇总 `-rx`）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
+- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 102 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
 
 ## 6. 历史：原 18 条冒烟选型（Selenium → Playwright 首批迁移映射）
 

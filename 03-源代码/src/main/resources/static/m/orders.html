@@ -95,11 +95,11 @@ createApp({
       receivingId.value = o.id;
       try {
         const r = await cApi.post('/c/order/' + o.id + '/receive');
-        if (r.data && r.data.code === 200) {
+        if (r && r.code === 200) {
           o.orderStatus = 3;
           alert('确认收货成功');
         } else {
-          alert((r.data && r.data.msg) || '确认收货失败');
+          alert((r && r.msg) || '确认收货失败');
         }
       } catch (e) {
         alert('确认收货失败，请重试');
