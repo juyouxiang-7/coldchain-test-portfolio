@@ -1,10 +1,10 @@
-# Playwright UI 自动化用例清单（130 条）
+# Playwright UI 自动化用例清单（156 条）
 
 > 被测系统：冷链物流运输管理平台（Spring Boot 8084 / `transport_db`）
 > 运行工程：`D:\py_all_project\playwright-smoke`（独立目录，**不纳入本仓库**；本清单是仓库内唯一登记入口）
 > 技术栈：Python + Playwright(sync) + pytest + MySQL 探针（`utils/db.py`）
-> 最近一次全量：2026-12-26，**130 项 = 130 passed + 0 failed**（120.22s；11 条缺陷修复 + 两轮补充 28 条后全绿）
-> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174；随后再补 2 条行为用例（115~116：角色权限变更重新登录生效、未支付采购单确认被拒）；同日再把 `08-脚本` 已执行但未进清单的 14 条结论转成自动化用例（117~130：状态机矩阵、D/E 类守卫、并发唯一性与外键矩阵、门禁/车辆联动/商品引用拦截）。
+> 最近一次全量：2026-12-26，**156 项 = 156 passed + 0 failed**（191.98s；11 条缺陷修复 + 三轮补充 54 条后全绿）
+> 口径：`passed` = 主链路与断言全绿。2026-12-25 曾有 11 条产品缺陷以 `xfailed(strict=True)` 固化，2026-12-26 全部修复转 `passed`，标记已移除；2026-12-26 同日补充 12 条缺口用例（103~114），其中发现并修复 BUG-174；随后再补 2 条行为用例（115~116：角色权限变更重新登录生效、未支付采购单确认被拒）；同日再把 `08-脚本` 已执行但未进清单的 14 条结论转成自动化用例（117~130：状态机矩阵、D/E 类守卫、并发唯一性与外键矩阵、门禁/车辆联动/商品引用拦截）；同日三轮补充 26 条（131~156：金额口径/审计脱敏与显式错误/关联默认值与 409 守卫/订单号与异常描述与分页参数契约/拒单退款与超时关单/首页看板与溯源导出/司机↔车辆双向绑定矩阵/H5 异常上报与消息中心/订单运输跟踪与轨迹去重/供应商结算汇总/温度页低温与湿度 UI/司机端湿度全链）。
 
 ## 1. 覆盖总览
 
@@ -16,7 +16,8 @@
 | D. H5 移动端 | `test_h5_order.py`、`test_h5_driver.py`、`test_h5_customs.py`、`test_h5_supplier.py`、`test_h5_register.py`、`test_h5_staff_home.py`、`test_h5_trace.py`、`test_h5_warehouse.py` | 24 | 24 passed | 下单/支付/取消/收货、司机出发/到达/温控上报（正常/越界/空温拦截）、通关推进/驳回/重新发起、供应商改货/接单/拒单、开通司机账号、员工工作台分流、物流溯源、仓库看板 |
 | E. 越权 / 幂等 / 边界 | `test_authz_matrix.py`、`test_idempotency.py`、`test_boundaries.py` | 20 | 20 passed | 匿名/司机/客户/供应商/通关专员/B端会话互不越界、跨客户订单归属、重复支付/取消/收货/出发/到达/温控/接单/报关推进、前端双击防重、温度闭区间端点、湿度 0/100、下单数量边界 |
 | G. 脚本结论转自动化 | `test_state_machine.py`、`test_guards_disposal.py`、`test_concurrency_fk.py`、`test_gates_links.py` | 14 | 14 passed | 四类单据状态机矩阵（任务/采购/报关双入口/异常）、D 类守卫（删不存在/自我改角色/角色编码重复）、E 类处置（空值拒绝+闭环通知+恢复幂等+viewer 403）、名称唯一性与空白字段守卫、8 线程并发唯一性、14 个物理外键缺失 id、完成/收货门禁、车辆状态联动、被引用商品删除拦截 |
-| **合计** | 36 个文件 | **130** | **130 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
+| H. 2026-12-26 三轮补充（接口契约 + H5 全链 + 绑定矩阵 + 温度 UI） | `test_amount_rules.py`、`test_audit_security.py`、`test_relations_guards.py`、`test_api_contracts.py`、`test_cascade_refund.py`、`test_dashboard_export.py`、`test_binding_matrix.py`、`test_h5_driver_extra.py`、`test_h5_order_track.py`、`test_h5_supplier_summary.py`、`test_temperature_ui.py`、`test_h5_humidity.py` | 26 | 26 passed | 金额服务端重算/明细删除与空明细守卫/C 端改单边界、写审计脱敏与只读直连、关联默认值与非法外键 400/被引用仓库与在途车辆 409/司机 off 守卫、任务订单号校验/异常描述长度/分页参数归一化与深度上限、供应商拒单已支付自动退款与任务作废/未支付订单 15 分钟超时自动关单回库存、首页看板卡片与趋势图对账/溯源报告导出 JSON 与查询同构、司机↔车辆双向绑定矩阵与选项文案/日志、H5 司机异常上报（UI+接口契约）/消息中心未读红点与跳转、C 端订单运输跟踪/温度轨迹图/同地点 ≤120s 去重、供应商结算汇总与拒单退款联动、温度页低温异常与补救/改温重算/删除记录/湿度偏低异常、司机端湿度上报全链与越界去重 |
+| **合计** | 48 个文件 | **156** | **156 passed** | 双端：后台 admin / viewer1 / 新注册用户；H5：客户 / 司机 / 供应商 / 通关；接口级会话（`ApiSession`） |
 
 ## 2. 用例明细
 
@@ -187,6 +188,39 @@
 | 129 | `test_gates_links.py::test_vehicle_status_linkage` | 出发→车辆在途(1)、到达→空闲(0)；运输中任务取消→空闲(0)；同车两个进行中任务取消一个车辆保持(1)、全部取消后归 0 | passed |
 | 130 | `test_gates_links.py::test_goods_delete_blocked_when_referenced` | 被采购明细引用的商品删除 → 400、msg 含【1】与「采购明细」且 deleted 保持 0；无引用商品删除 → 200、deleted=1 | passed |
 
+### H. 2026-12-26 三轮补充：接口契约 + H5 全链 + 绑定矩阵 + 温度 UI（26 条：131~156）
+
+> 来源：上一轮候选缺口清单 10 组 + A–H 八组全部落地；接口级经 `ApiSession`，H5/后台页经 Page Object，数据均 `PW` 前缀并 `finally` 清理。
+
+| # | 用例 | 验证点与断言 | 结果 |
+|---:|---|---|---|
+| 131 | `test_amount_rules.py::test_order_amount_recalculated_server_side` | B 端建单传 totalAmount 被忽略（初始 0.00）；加明细 12.5×10 小计 125.00 且总额同步；update 传 888 不改金额；C 端下单 1 件后改单 2 件 → 总额=单价×2、明细仍 1 行、库存再扣 1 | passed |
+| 132 | `test_amount_rules.py::test_item_delete_and_empty_detail_guards` | `DELETE /item/order/{no}` → 400 且数据不变；空明细订单 pay 400、置已支付后 update → 400 文案含「明细」，状态均不变 | passed |
+| 133 | `test_amount_rules.py::test_customer_modify_order_guards` | 改单数量 0/-1/1.5 → 400「正整数」；超库存 → 400「库存不足」且数据不变；他人改单 403「无权」；支付后后台确认再改单 → 400「待确认」 | passed |
+| 134 | `test_audit_security.py::test_write_audit_mask_and_readonly_scope` | `/user/add` 前审计 +1、末条 endpoint `/user/add` 操作人=admin、`params_digest` 含 `***` 不含明文；`/audit/list` 无明文；`/user/get` password 为空/脱敏；viewer1 `/recycle/list` 与 `/user/get/1` 403、`/goods/list` 200；登录类不写审计 | passed |
+| 135 | `test_audit_security.py::test_explicit_error_json_and_viewer_direct_url_read` | `POST /goods/list` 业务码 405「请求方法不支持」；`/goods/add` 发非法 JSON → 400 且 msg 含 JSON；viewer1 直连 goods.html 仍渲染数据但写按钮全部禁用 | passed |
+| 136 | `test_relations_guards.py::test_relation_defaults_and_invalid_fk_guards` | 商品不传库存默认 0、车辆不传状态默认 0；路线起/终点仓库/商品/通关司机/通关车辆/角色传 999999 → 各 400 对应文案且不落库；`/stat/all` 四项计数与 DB 一致 | passed |
+| 137 | `test_relations_guards.py::test_referenced_warehouse_409_and_in_transit_vehicle_bind_guard` | 被路线引用仓库删除 → code∈(400,409) 且 msg 含引用数与【1】，仓库仍在；运输中车辆带 driverId 更新 → 400「运输中」且 driver_id 仍空 | passed |
+| 138 | `test_relations_guards.py::test_driver_off_guard_when_has_ongoing_task` | 有进行中任务的司机改离职 → 400 含「未完成的任务」且状态仍 active；清任务后再改 → 200 且落库 off | passed |
+| 139 | `test_api_contracts.py::test_task_order_no_existence_validation` | 任务订单号不存在 → 400 文案含该单号且不落库；不传/真实单号 → 200；update 改不存在单号 → 400 且保持原号 | passed |
+| 140 | `test_api_contracts.py::test_exception_description_validation` | 缺异常描述 → 400 含「异常描述」；600 字超长 → 400；合法 → 200 且 `handle_status=0` | passed |
+| 141 | `test_api_contracts.py::test_purchase_paging_normalization_and_depth_limits` | 默认 page1/size20 键齐全；size=0→20、page=0→1、size=201→200、非数值 size→400；size=20 时 page=500 通过/501 拒，size=200 时 page=50 通过/51 拒（文案含 50/500/10000/筛查）；size=99999 归一 200；page=2147483647 → 400 | passed |
+| 142 | `test_cascade_refund.py::test_supplier_reject_paid_order_refunds_and_cancels_task` | 已支付订单供应商拒单 → `order_status=4`、`payment_status=2`、关联任务 `task_status=3` 且备注含取消联动、库存精确回补基线 | passed |
+| 143 | `test_cascade_refund.py::test_unpaid_order_timeout_auto_cancel_restores_stock` | 未支付订单把 `order_time` 拨到 20 分钟前 → 调度器自动关单（`order_status=4`、`payment_status=0`）并归还预扣库存 | passed |
+| 144 | `test_dashboard_export.py::test_dashboard_cards_and_order_trend_match_db` | `/stat/orderTrend` ≥30 天、连续且末日=今天，近 5 天 counts 与 DB 按日聚合一致；首页看板活跃任务/总数/运输中卡片值与 DB 一致；`#orderTrendChart` 与 `#abnormalChart` canvas 均渲染 | passed |
+| 145 | `test_dashboard_export.py::test_trace_export_report_json_matches_query` | 溯源导出文件名 `溯源报告_{taskNo}_*.json`、code=200、`traceCount` 与页面查询条数一致，逐条字段 keys 与 `/trace/query` 同构 | passed |
+| 146 | `test_binding_matrix.py::test_driver_page_bind_rebind_and_vehicle_option_labels` | 司机页编辑弹窗车辆下拉：空闲「可用」、被占「已占用」禁用、运输中「不可绑」禁用；绑定/换绑双向落库（新旧车 driver_id 与司机 plate 同步）、绑定日志 ≥2 且车牌覆盖两车、`/bindingLog/list` 200 | passed |
+| 147 | `test_binding_matrix.py::test_vehicle_page_bind_rebind_unbind_and_driver_candidates` | 车辆页绑定弹窗初始「当前未绑定司机」，候选仅在职且未绑车（离职不出现）；绑定后显示当前绑定与「（当前）」；换绑/解绑双向同步、日志含 BIND/CHANGE/UNBIND、`/bindingLog/list` 200 | passed |
+| 148 | `test_h5_driver_extra.py::test_h5_driver_exception_report_ui` | H5 异常上报空描述 → toast「请填写异常描述」且不落库；选「通关异常」+描述提交 → toast「异常上报成功」、DB `exception_type/exception_desc` 一致、`handle_status=0` | passed |
+| 149 | `test_h5_driver_extra.py::test_driver_exception_api_validation_and_scope` | 异常类型非法/空描述/缺任务 ID → 400 对应文案；任务不存在 → 404；他人任务 → 403；非法请求不落库；合法「延时」→ 200 返回 exceptionId 且字段落库未处理 | passed |
+| 150 | `test_h5_driver_extra.py::test_h5_driver_message_center_unread_and_jump` | 未读角标=DB 未读数（含新建未读），未读数/列表接口一致；打开消息中心显示标题与内容、全部标已读且红点消失；点消息加载对应任务详情（`/m/driver/task/{id}` 200 且出现「提交异常」） | passed |
+| 151 | `test_h5_order_track.py::test_h5_order_detail_tracking_and_temp_chart` | 订单详情「运输跟踪」显示任务编号与任务状态；温度轨迹 2 节点按时间顺序含站点与温度；`#tempChart canvas` 折线图可见 | passed |
+| 152 | `test_h5_order_track.py::test_h5_order_track_dedup_same_location_within_120s` | 接口 `/c/order/track` 返回全量 3 条；页面时间线去重为 2 节点：同地点（括号后缀视为同基名）≤120s 由司机采集覆盖并并入「含出发自动登记」，不同地点保留 | passed |
+| 153 | `test_h5_supplier_summary.py::test_h5_supplier_summary_matches_db_and_refund_updates` | 供应商结算汇总「已收/待收/退款」金额（¥x.xx）与单数（N 单）同 DB `payment_status` 聚合一致；拒单已支付订单后订单转已取消/已退款，汇总刷新为退款 +12.34/单数 +1、已收 −12.34/单数 −1 | passed |
+| 154 | `test_temperature_ui.py::test_temperature_low_temp_remedy_edit_and_delete` | 录入 -22℃ 越界 → 区间 2~6℃、`status=0`、生成未处理「温度异常」；矩阵红格、异常分析 (1,0,0)、补救含「温度偏低」；详情改温 4.0 → DB 重算 `status=1`、红格变绿格；删除记录 → DB 0 条且矩阵清空 | passed |
+| 155 | `test_temperature_ui.py::test_temperature_humidity_low_anomaly_remedy` | 牛奶任务 4℃/湿度 50（标准 75~90）：温度 `status=1` 且矩阵绿格，仅生成 1 条未处理「湿度异常」+告警通知，异常分析 (0,1,0)、补救含「湿度过低」 | passed |
+| 156 | `test_h5_humidity.py::test_h5_humidity_report_chain_and_thresholds` | 司机上报不带湿度 → NULL 且无异常；湿度 80 → 落库不告警；101 与非数值 → 400 且不落库；湿度 50 → 温度 `status` 保持 1、生成未处理「湿度异常」+通知；未处置再次低湿度去重仍 1 条 | passed |
+
 ## 3. 已修复产品缺陷（原 11 条 xfail，2026-12-26 修复并回归通过；另补充发现 1 条 BUG-174）
 
 | 台账编号 | 别名（原 xfail 原因） | 对应用例 | 根因摘要 | 影响 |
@@ -204,15 +238,15 @@
 | BUG-173 | `BUG-H5-ROLE-RESIDUAL` | #90 `test_switching_h5_role_does_not_keep_previous_identity` | `H5AuthController#login` 切换角色只写新 `loginXxx/h5Role`，不清旧角色 session 属性；`RoleInterceptor` 按 URI 前缀对应属性放行 | 同一会话切换账号后旧角色权限残留（先司机后客户，me 是 customer 仍可读司机任务），共享设备越权风险 |
 | BUG-174 | `BUG-H5-TEMP-RANGE` | #103 `test_h5_driver_report_temperature_ok` / #104 `test_h5_driver_report_temperature_out_of_range_creates_exception` | `DriverTaskController.taskDetail` 下发 `minTemp/maxTemp` 取车辆温区（`vehicle.tempMin/tempMax`），而 `TemperatureServiceImpl.add` 判定口径是任务 `requireTemp±2`（BUG-144 收口时漏改详情接口） | H5 司机端温控区间展示/越界预提醒与实际落库判定不一致：应判正常的温度被页面警告并二次确认、实际异常的温度却不预警 | **已修复（2026-12-26 回归通过）**：`taskDetail` 有要求温度时下发 `requireTemp±2`（无要求时退回车辆温区），与判定同源，重新打包重启 8084 后全量通过 |
 
-> 11 + 1 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节 BUG-163~173、2026-12-26 补充节 BUG-174）；2026-12-26 全部修复、复测 **130 passed**，用例 xfail 标记已移除。
+> 11 + 1 条已登记到 `04-测试文档/05-BUG闭环/缺陷台账.md`（2026-12-25 节 BUG-163~173、2026-12-26 补充节 BUG-174）；2026-12-26 全部修复、复测 **156 passed**，用例 xfail 标记已移除。
 
 ## 4. 工程结构与页面对象
 
 - `pages/backend/`：后台页面对象包（23 个类 = 1 基类 `BackendPage` + 22 个页面对象），按页面拆 21 个模块，`__init__.py` 统一导出，外部 `from pages.backend import XxxPage` 写法不变：
   - `base.py`(BackendPage) `auth.py`(LoginPage/IndexPage) `purchase.py` `customs.py` `task.py` `temperature.py` `exception.py` `goods.py` `supplier.py`(SupplierPage/RecyclePage) `trace.py` `warehouse.py` `node.py` `route.py` `vehicle.py` `driver.py` `user.py` `role.py` `audit.py` `import_page.py`(ImportPage) `register.py` `notice.py`。
-- `pages/api.py`：接口级会话对象 `ApiSession`（`requests.Session` 封装：B 端/H5 各角色/C 端登录退出，下单/支付/取消/收货、司机出发到达与温控上报、供应商接单、通关状态推进），以及 `delete` 与 `concurrent_post`（并发唯一性：独立会话共享 cookie + 线程屏障同时放行）；越权矩阵、幂等、边界、状态机、守卫、并发与外键用例全部经它调用接口，测试文件不直接 `import requests`。
-- `pages/h5.py`：H5 11 个 Page Object —— `H5LoginPage`、`H5IndexPage`、`H5DriverPage`、`H5OrdersPage`、`H5OrderDetailPage`、`H5SupplierPage`、`H5CustomsPage`、`H5RegisterStaffPage`、`H5StaffHomePage`、`H5TracePage`、`H5WarehousePage`。
-- `utils/db.py`：`q/q1/ex/wait_for` 直连 `transport_db` 做落库对质与等待；`utils/seed.py`：造数与清理（PW 前缀订单/报关/任务/温控/异常/通知/审计/仓库/节点等，`cleanup_*` 在 `finally` 中兜底；2026-12-26 补 `insert_pw_audit_at` 与 `insert_pw_temperature(humidity=...)` 可选参数）。
+- `pages/api.py`：接口级会话对象 `ApiSession`（`requests.Session` 封装：B 端/H5 各角色/C 端登录退出，下单/支付/取消/收货、司机出发到达与温控上报、供应商接单、通关状态推进），另有 `delete`、`post_raw`（原始请求体，用于非法 JSON 契约）、`login_customer` 与 `concurrent_post`（并发唯一性：独立会话共享 cookie + 线程屏障同时放行）；越权矩阵、幂等、边界、状态机、守卫、并发与外键用例全部经它调用接口，测试文件不直接 `import requests`。
+- `pages/h5.py`：H5 11 个 Page Object —— `H5LoginPage`、`H5IndexPage`、`H5DriverPage`（另含异常上报/消息中心/未读角标）、`H5OrdersPage`、`H5OrderDetailPage`（另含运输跟踪/温度轨迹/折线图）、`H5SupplierPage`（另含结算汇总）、`H5CustomsPage`、`H5RegisterStaffPage`、`H5StaffHomePage`、`H5TracePage`、`H5WarehousePage`。
+- `utils/db.py`：`q/q1/ex/wait_for` 直连 `transport_db` 做落库对质与等待；`utils/seed.py`：造数与清理（PW 前缀订单/报关/任务/温控/异常/通知/审计/仓库/节点等，`cleanup_*` 在 `finally` 中兜底；2026-12-26 补 `insert_pw_audit_at`、`insert_pw_temperature(humidity=...)`、`insert_pw_driver_message` 与 `cleanup_binding_logs`）。
 - `conftest.py`：`admin_page`、`viewer_page`、`anon_page`、`h5_page`、`h5_pages`（多角色独立 context）。
 - 约定：`tests/` 中不出现裸定位器，全部走 Page Object；测试数据统一 `PW` 前缀，跑完自查残留为 0，种子数据（`goods id=2` 库存、车辆 3/4 状态、`driver1` 账号、角色权限）不被改动。
 
@@ -228,9 +262,9 @@ cd /d D:\py_all_project\playwright-smoke
 ```
 
 - 前置：被测服务运行在 `http://localhost:8084`，MySQL `transport_db` 可连（`DB_PASSWORD` 来源与被测工程 `config/application.properties` 一致）。
-- 期望输出：`130 passed`（无 failed / xfailed）。
+- 期望输出：`156 passed`（无 failed / xfailed）。
 - 单文件调试：`.venv\Scripts\python.exe -m pytest tests/test_warehouse.py -q`。
-- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 130 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
+- **报告与取证**：全量跑完生成 `reports/report.html`（单文件、自包含，含 156 行结果）；失败时截图/trace 落在 `test-results/<用例>/`（`--tracing retain-on-failure --screenshot only-on-failure`），用例通过则不产生垃圾文件。
 
 ## 6. 历史：原 18 条冒烟选型（Selenium → Playwright 首批迁移映射）
 
@@ -260,3 +294,5 @@ cd /d D:\py_all_project\playwright-smoke
 后续批次（19–102）在首批基线之外补齐了：报关/任务非法流转拦截、温度越界→异常单→处置链路、货物/供应商软删与回收站、主链 E2E、H5 下单/司机/通关/供应商全角色，以及后台 11 个管理页与 H5 4 个页面。2026-12-26 补充批（103–114）补齐 Selenium 已有而 Playwright 缺失的 12 条：H5 司机温控上报（正常/越界/空值）、温度统计卡与时间范围、异常去重再告警与湿度异常独立展示、审计时间边界与空态、分页越界、报关状态四态筛选、H5 供应商/通关登录。
 
 2026-12-26 二轮补充（117–130）：把 `08-脚本` 已执行但未进清单的 14 条结论转成自动化用例——状态机矩阵 4 条、D/E 类守卫与处置 5 条、并发唯一性与外键缺失矩阵 2 条、完成/收货门禁 + 车辆状态联动 + 被引用商品拦截 3 条。
+
+2026-12-26 三轮补充（131–156）：把上一轮候选缺口 10 组与 A–H 八组全部落地——金额口径/明细守卫/C 端改单 3 条、审计脱敏与显式错误 2 条、关联默认值/非法外键/409 守卫/司机离职守卫 3 条、任务订单号/异常描述/分页参数契约 3 条、供应商拒单已支付退款与未支付超时关单 2 条、首页看板与溯源导出 2 条、司机↔车辆双向绑定矩阵 2 条、H5 异常上报与消息中心 3 条、订单运输跟踪与轨迹去重 2 条、供应商结算汇总 1 条、温度页低温/湿度 UI 2 条、司机端湿度全链 1 条。

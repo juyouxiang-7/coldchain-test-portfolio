@@ -44,7 +44,7 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 > **UI 分层跑**：CI 每次只跑 2 条冒烟（约 40 秒，保提交反馈速度）；全量 **118 条 / 21 套件**走夜间定时任务（每天 02:00 UTC 触发），跑完即销毁容器。
 > 为什么不全量塞进 CI：118 条约 30 分钟，会让每次提交的反馈从 1 分钟变成半小时，人就不看了。
 >
-> 另有一套**独立工程**的 Playwright UI 自动化（130 条，2026-12-26 全量 `130 passed / 0 failed`，120.22s），不进本仓库，用例清单与实测对比见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md)。
+> 另有一套**独立工程**的 Playwright UI 自动化（156 条，2026-12-26 全量 `156 passed / 0 failed`，191.98s），不进本仓库，用例清单与实测对比见 [playwright-ui-test-list.md](02-UI自动化/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-UI自动化/docs/selenium-vs-playwright-comparison.md)。
 
 ## 质量门禁
 
