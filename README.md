@@ -10,7 +10,7 @@
 | `01-api-automation` | pytest 数据驱动接口测试，204 条用例（权限与会话 / 行为确认 / P0 场景 / 全量 API / 关系矩阵 / 温控回归六批），带 DB 断言探针 |
 | `02-ui-automation` | Playwright + pytest + 页面对象模式的 UI 自动化（162 条 / 52 文件），后台 12 页 + H5 客户/司机/供应商/通关/仓库，含角色权限矩阵；2026-12-26 替换原 Selenium 118 条工程 |
 | `03-source-code` | Spring Boot 2.7.18 + MyBatis + MySQL 8 被测系统，含 `ci/` 流水线与 `db/` 建库资产 |
-| `04-test-docs` | 测试计划 / 测试点评审 / 用例设计 / 执行记录 / BUG 闭环台账 / 测试报告 / 专项脚本 |
+| `04-test-docs` | 测试计划 / 测试点评审 / 用例设计 / 执行记录 / BUG 闭环台账 / 测试报告 / MeterSphere 测试管理平台 / 专项脚本 |
 | `05-quality-gate` | 依赖漏洞（OSV）+ 硬编码凭证扫描，基线棘轮式增量卡口，已接入 CI |
 
 > 想快速判断这套资产的水平，按这个顺序看：
@@ -63,6 +63,16 @@ bash 05-quality-gate/run-scan.sh --history    # 加上 git 全历史（发版前
 门禁走**基线棘轮**：存量漏洞记在 `05-quality-gate/rules/dep-baseline.json`，只拦基线之外的新增。
 一次性清零不现实，一上来就全红等于没人会看。详见 [05-quality-gate/README.md](05-quality-gate/README.md)。
 
+## 测试管理平台
+
+654 条用例另做了一份 MeterSphere v2.10.26-lts 导入：Windows + Docker Desktop / WSL2 起 10 个容器，官方 11 列模板转换后一次导入，落库核对 **654 条 / 15 个一级模块 / 77 个模块路径**，`用例编号` 落进「标签」可反查。
+
+平台里还建了 1 个回归测试计划「结项遗留项回归（BUG-54 缓存头）」，关联 2 条受影响用例、执行通过（100%）；缺陷 **BUG-54（P3，已关闭）** 挂到这两条用例上，走完「计划 → 用例 → 执行 → 缺陷」一圈。
+
+![用例库总览](04-test-docs/09-测试管理平台/01-用例库总览.png)
+
+字段映射、部署踩坑（挂载路径、`my.cnf` 权限导致 Flyway 失败、重复导入 1308 条）与限制见 [09-测试管理平台](04-test-docs/09-测试管理平台/README.md)。
+
 ## 工程上的几个取舍
 
 **库口令一律不入库**。`03-source-code/config/` 与测试脚本的库口令全部走环境变量：
@@ -84,3 +94,4 @@ Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里
 
 被测系统：Spring Boot 2.7.18 / MyBatis / MySQL 8 / 原生 HTML + JS（23 个页面用 Vue 3 CDN）
 测试：pytest + playwright + pymysql / Selenium 4 + POM（2026-12-26 已撤下，历史归档） / JaCoCo / Maven 3.9 / GitHub Actions
+测试管理：MeterSphere v2.10.26-lts（Docker Compose 本地部署 10 容器，654 条用例导入）
