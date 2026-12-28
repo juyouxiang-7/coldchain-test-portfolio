@@ -408,7 +408,7 @@ jobs:
       - name: 安装 Playwright Chromium
         run: |
           python -m playwright install --with-deps chromium
-          python -c "import playwright; print('playwright', playwright.__version__)"
+          python -c "import importlib.metadata as m; print('playwright', m.version('playwright'))"
 
       - name: UI 回归（从零建库 → 起服务 → pytest）
         run: |
