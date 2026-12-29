@@ -15,9 +15,9 @@
 
 # ---------- 演示账号：口令是公开约定，不是可轮换密钥 ----------
 # 明文只落在两处：种子数据文件头的说明，和两层的 config 默认值。
-03-source-code/db/01-建表/transport_db.sql|PWD-LITERAL|建表快照自带的演示账号 INSERT，口令说明见 seed_baseline.sql 文件头
+# 2026-12-29：建表文件已重写为纯结构基线（无演示账号 INSERT），迁移整体归档进 历史/ ——
+# 两条已无命中的旧条目一并删除，不留在白名单里制造"还开着口子"的假象。
 03-source-code/db/03-基线数据/seed_baseline.sql|PWD-LITERAL|演示账号种子数据，文件头集中标注「仅演示环境使用」
-03-source-code/db/02-迁移/V3__customer_cend.sql|PWD-LITERAL|迁移脚本注释里的演示账号注册建议
 01-api-automation/config/config.py|PWD-LITERAL|演示账号口令默认值，可由 DEMO_PASSWORD 覆盖；与种子数据同源
 02-ui-automation/config.py|PWD-LITERAL|同上（LOGIN_PASSWORD）
 
@@ -25,8 +25,16 @@
 # 这些口令只能登录"本次运行临时创建、跑完删除"的账号，换环境就失效
 01-api-automation/testcases/test_behavior_confirm.py|PWD-LITERAL|行为确认用例注册/新增账号的固定口令，用于重复注册与越权断言
 01-api-automation/testcases/test_h5_multirole.py|PWD-LITERAL|H5 角色固定测试账号口令 + 负向用例故意写错的口令
-01-api-automation/utils/convert_cases.py|PWD-LITERAL|用例数据生成模板的占位口令（%(pwd)s / batchuser 前缀）
-01-api-automation/utils/gen_batch_e.py|PWD-LITERAL|批量造数模板的占位口令
+# 2026-12-29：用例数据由 xlsx 迁到 yml 后成为明文，扫描器第一次扫到这些夹具口令。
+# 全部是运行时创建、跑完清理的临时账号（batchuser/permuser/E-U- 前缀），或负向用例故意写错的口令。
+# 与 02-ui-automation 用例里的固定夹具口令同类，不指向任何真实环境。
+01-api-automation/data/cases/批A_权限与会话.yml|PWD-LITERAL|负向登录用例故意写错的口令 + /user/add 临时账号固定口令
+01-api-automation/data/cases/批B_行为确认.yml|PWD-LITERAL|注册/重复注册行为确认用例的临时账号（batchuser 前缀）固定口令
+01-api-automation/data/cases/批D_全量API.yml|PWD-LITERAL|CRUD 用例临时账号（batchuser 前缀）固定口令
+01-api-automation/data/cases/批E_REL矩阵.yml|PWD-LITERAL|关联校验用例临时账号（E-U- 前缀）固定口令，预期校验失败
+# 2026-12-29：两个过期生成器已封存到 utils/legacy/，路径同步更新（原先还写着 utils/ 根目录）。
+01-api-automation/utils/legacy/convert_cases.py|PWD-LITERAL|用例数据生成模板的占位口令（%(pwd)s / batchuser 前缀），已封存不再执行
+01-api-automation/utils/legacy/gen_batch_e.py|PWD-LITERAL|批量造数模板的占位口令，已封存不再执行
 # 2026-12-26：Selenium 工程（含 script/h5_helper.py）已撤下；以下为 Playwright 用例临时账号的固定口令，
 # 账号均 PW 前缀、运行时创建、finally 里 cleanup_* 删除，换环境即失效。
 02-ui-automation/utils/seed.py|PWD-LITERAL|PW 前缀临时客户/账号的造数口令（register_customer），用例 finally 调 cleanup_* 删除

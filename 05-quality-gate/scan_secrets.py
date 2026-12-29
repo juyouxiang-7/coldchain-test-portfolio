@@ -218,6 +218,28 @@ def is_allowlisted(finding, allowlist):
     return False
 
 
+def stale_allowlist_entries(root, allowlist):
+    """
+    白名单条目指向的文件不存在（被移动/改名/删除）→ 这条例外已经失效。
+
+    2026-12-29 踩过：`utils/convert_cases.py` 搬到 `utils/legacy/` 后，白名单里
+    两条旧路径继续"合法"存在，文件换到新路径后被扫出 12 处命中直接打红 CI；
+    而更阴的情况是反过来 —— 例外条目失效后如果扫不到，没人会发现门禁其实在裸奔。
+    所以每次工作区扫描都回头对一遍白名单，匹配不到任何文件就告警（不阻断）。
+    """
+    import fnmatch
+    rels = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        for name in filenames:
+            rels.append(str(Path(dirpath, name).relative_to(root)).replace("\\", "/"))
+    stale = []
+    for glob, rule_id, _reason in allowlist:
+        if not any(fnmatch.fnmatch(r, glob) or fnmatch.fnmatch(r.split("/")[-1], glob) for r in rels):
+            stale.append((glob, rule_id))
+    return stale
+
+
 def iter_worktree_files(root):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
@@ -404,6 +426,13 @@ def main():
         print(f"[{mode}] 命中 {len(found)} 处")
         for f in sorted(found, key=lambda x: (-SEV_ORDER[x.severity], x.location))[:20]:
             print(f"  {f.severity:6} {f.rule_id:14} {f.location}:{f.line_no}  {f.masked()}")
+
+    if any(m == "worktree" for m, _ in modes):
+        stale = stale_allowlist_entries(root, allowlist)
+        if stale:
+            print(f"[WARN] 白名单有 {len(stale)} 条匹配不到任何文件，例外已失效，请同步路径或删除：")
+            for glob, rule_id in stale:
+                print(f"  {glob}  ({rule_id})")
 
     mode_label = "+".join(m for m, _ in modes)
     md = render_markdown(all_findings, mode_label, str(root))

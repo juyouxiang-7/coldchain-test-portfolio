@@ -146,6 +146,8 @@ python 05-quality-gate/scan_deps.py --insecure --write-baseline 05-quality-gate/
 
 四条规则用样本验过（`{"password":"..."}` / `password: xxx` / `mysql -p口令` / `${DB_PASSWORD}` 不报）。
 
+- **白名单失效要告警（2026-12-29 补）**。接口用例从 xlsx 迁到 yml 后成了明文，扫描器一次扫出 23 处：其中 12 处是 `utils/convert_cases.py`、`utils/gen_batch_e.py` 搬到 `utils/legacy/` 后，白名单里两条旧路径不再匹配——例外悄悄没了，文件成了"裸奔"状态才被打红。现在每次工作区扫描都会回头对一遍白名单，匹配不到任何文件就 `[WARN] 例外已失效`（不阻断）；同时删掉两条已无命中的旧条目（建表快照、历史迁移），并给 4 个 yml 用例数据逐文件登记（临时账号固定口令 + 负向用例故意错口令）。
+
 ### 演示账号口令：收敛到种子数据
 
 原来 `123456` 散在 103 处（01/02 层脚本 + 配置 + 文档）。现在值统一成 `admin123`，BCrypt 哈希写在 `db/03-基线数据/seed_baseline.sql`，文件头列明账号清单并标注「仅演示环境使用，禁止用于生产/客户环境」；代码侧只留两处默认值（`01-api-automation/config/config.py` 的 `DEMO_PASSWORD`、`02-ui-automation/config.py` 的 `LOGIN_PASSWORD`），都能用环境变量覆盖；其余 100+ 处改成引用常量。
