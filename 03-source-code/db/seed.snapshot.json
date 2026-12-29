@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "tables": {
+  "customer": 2,
+  "customs_declaration": 13,
+  "driver": 9,
+  "driver_message": 0,
+  "driver_vehicle_log": 0,
+  "failure_analysis": 9,
+  "goods": 10,
+  "logistics_node": 14,
+  "purchase_order": 8,
+  "purchase_order_item": 9,
+  "supplier": 9,
+  "sys_audit_log": 0,
+  "sys_permission": 4,
+  "sys_role": 5,
+  "sys_role_permission": 5,
+  "sys_user": 10,
+  "sys_user_permission": 0,
+  "temperature": 69,
+  "trace_record": 6,
+  "transport_exception": 16,
+  "transport_monitor": 14,
+  "transport_notice": 0,
+  "transport_route": 4,
+  "transport_route_node": 20,
+  "transport_task": 10,
+  "vehicle": 18,
+  "warehouse": 6
+ }
+}

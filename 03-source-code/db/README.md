@@ -11,7 +11,8 @@ db/
 ├─ 03-基线数据/
 │  ├─ seed_baseline.sql            22 张表的基线数据（只有 INSERT，无 DDL）
 │  └─ seed_test_accounts.sql       H5 测试账号（driver1 / supplier1）
-└─ schema.snapshot.json            结构指纹快照：27 张表全部列 + 全部索引，供建库阶段比对
+├─ schema.snapshot.json            结构指纹快照：27 张表全部列 + 全部索引，供建库阶段比对
+└─ seed.snapshot.json              种子行数快照：27 张表各自 count(*)，供建库阶段比对
 ```
 
 ## 职责与规则
@@ -47,12 +48,19 @@ mysql -uroot -p transport_ci < db/03-基线数据/seed_test_accounts.sql
 | 种子关键值 | `goods` 中 `SEA-001` 的 `supplier_id=1`；`warehouse` 6 条、`transport_route` 4 条 |
 | 名称唯一性 | 仓库名 / 供应商名 / 节点编码 / 路线名均无重复分组 |
 | **结构指纹** | `db/schema.snapshot.json` 与实际库逐项一致：27 张表的全部列（279 条）+ 全部索引（87 条）；任一条增删改即失败 |
+| **种子行数指纹** | `db/seed.snapshot.json` 与 `--fresh` 建成的库逐表一致：27 张表各自 `count(*)`；多一行、少一行、多张表都失败（仅 fresh 路径校验） |
 
 **结构指纹怎么用**：探针只点名了 5 个唯一索引，其他表结构被改坏（少一列、丢一个索引）探针看不出来，要靠指纹兜底。
 `ci/schema_fingerprint.py --check db/schema.snapshot.json` 由 `pipeline.sh` 在探针后自动执行；
 有意改结构时（写 V21 迁移、或换了基线）执行
 `python ci/schema_fingerprint.py --update db/schema.snapshot.json` 重写快照，**与迁移一并提交到同一 commit**
 ——快照的 diff 就是这次结构变更的清单。连接参数走环境变量 `DB_HOST/DB_PORT/DB_USER/DB_NAME/DB_PASSWORD`。
+
+**种子行数指纹怎么用**：探针只断言了 `SEA-001` 归属、仓库 6 条、路线 4 条这几项，种子里被误删一行、多插一行、整张表被清掉，建库阶段看不出来，要等某条用例跑到才挂。
+`ci/seed_snapshot.py --check db/seed.snapshot.json` 由 `pipeline.sh` 在结构指纹之后自动执行，逐表 `count(*)` 与快照比对，差异打印「哪张表快照几行、实际几行」并以退出码 1 中断；
+有意改种子（增删 seed 行、改测试账号）时执行
+`python ci/seed_snapshot.py --update db/seed.snapshot.json` 重写快照，**与 seed 一并提交**。
+只记行数、不做逐行 checksum（跨 MySQL 小版本 / 排序规则易误报）；仅 `--fresh` 路径校验，`--clone` 的开发库本来就会漂。
 
 ## 历史：为什么 V2~V20 归档了
 

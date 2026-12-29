@@ -394,6 +394,18 @@ DB_HOST="$P_DB_HOST" DB_PORT="$P_DB_PORT" DB_USER="$P_DB_USER" DB_NAME="$P_DB_NA
   || die "结构指纹不一致（有意改结构：先 --update 快照，与迁移一起提交）"
 ok "结构指纹通过（列/索引与 db/schema.snapshot.json 一致）"
 
+# 种子行数指纹：探针只点名了 SEA-001 / 仓库 6 / 路线 4 这几项，种子里被误删一行、
+# 多插一行、整张表被清空，建库阶段发现不了，要等某条用例跑到才挂。
+# 这里把 27 张表逐表 count(*) 与仓库快照比对；只记行数不做 checksum（跨版本易误报）。
+# 仅 fresh 路径校验：--clone 的开发库本来就有数据漂移，比了只会全是噪音。
+# 有意改种子时跑 ci/seed_snapshot.py --update db/seed.snapshot.json，随 seed 一起提交。
+if [ "$DB_INIT" = "fresh" ]; then
+  DB_HOST="$P_DB_HOST" DB_PORT="$P_DB_PORT" DB_USER="$P_DB_USER" DB_NAME="$P_DB_NAME" \
+    "$PY" "$ROOT/ci/seed_snapshot.py" --check "$ROOT/db/seed.snapshot.json" \
+    || die "种子行数指纹不一致（有意改种子：先 --update 快照，与 seed 一起提交）"
+  ok "种子行数指纹通过（27 张表行数与 db/seed.snapshot.json 一致）"
+fi
+
 # =============================================================================
 step "打包可执行 jar"
 # =============================================================================

@@ -86,6 +86,7 @@ Spring 侧 `${DB_PASSWORD:}`，Python 侧 `os.getenv("DB_PASSWORD")`，仓库里
 现场克隆（开发库只读，会打印告警，仅排查用）；
 建完由结构探针逐项断言（表数 27、关键列、5 个唯一索引、SEA-001 归属、仓库 6 / 路线 4、名称无重复），
 并用 `db/schema.snapshot.json` 做全量结构指纹比对（279 列 / 87 索引，多一列少一个索引都红），
+再用 `db/seed.snapshot.json` 比对全表行数（27 张表，种子少一行或多一行都红），
 种子严格 INSERT、迁移失败即红，不再有 `INSERT IGNORE` / 失败容忍。
 
 **已知失败要登记，不能靠放宽断言**。`ci/known-issues.txt` 里每条失败用例都写明根因与修法；
