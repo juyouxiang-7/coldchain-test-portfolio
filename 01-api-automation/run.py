@@ -129,6 +129,23 @@ def http_ping(url, timeout=5):
         return None, str(e).encode()
 
 
+def run_precheck(sheet):
+    """用例表预检（utils/precheck.py）：把「跑起来才炸」的表格数据错拦在 pytest 之前。
+
+    只读：不连库、不发请求。有阻断项(ERROR)返回 (False, 输出)；WARN 不影响。
+    sheet 为空 / ALL 时按 SHEET_ORDER 全量检查 6 个 Sheet。
+    """
+    env = os.environ.copy()
+    env["WORKSHEET"] = "ALL" if (not sheet or str(sheet).strip().upper() == "ALL") else str(sheet)
+    try:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "utils", "precheck.py")],
+                           cwd=ROOT, env=env, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+    except Exception as e:  # noqa: BLE001 预检脚本起不来本身就是阻断项
+        return False, "预检脚本执行失败：%s" % e
+    return r.returncode == 0, (r.stdout or "") + (r.stderr or "")
+
+
 def preflight(base_url, sheet, info):
     """体检。返回 True 表示可以跑。"""
     ok = True
@@ -185,6 +202,24 @@ def preflight(base_url, sheet, info):
     except Exception as e:
         _out("[WARN] 库连不上：%s" % str(e)[:80])
         _out("       带 SQL 断言的用例会失败；先确认 MySQL 与服务端口")
+
+    _rule("4. 用例表预检")
+    pc_ok, pc_out = run_precheck(sheet)
+    if pc_ok:
+        # 只回显汇总行；逐行明细留给单独跑 WORKSHEET=ALL python utils/precheck.py
+        summary = [l.strip() for l in pc_out.splitlines() if l.strip().startswith("全量汇总")]
+        if not summary:
+            summary = [l.strip() for l in pc_out.splitlines()
+                       if l.strip().startswith(("合计", "无问题"))]
+        for l in summary[-1:]:
+            _out("[ OK ] " + l)
+        _out("[ OK ] 用例表无阻断项（明细：WORKSHEET=ALL python utils/precheck.py）")
+    else:
+        ok = False
+        _out("[FAIL] 用例表预检有阻断项，先改表再跑 pytest（只读，不连库不发请求）：")
+        for l in pc_out.splitlines():
+            if "[ERROR]" in l or "[FATAL]" in l or l.strip().startswith(("全量汇总",)):
+                _out("       " + l.strip())
 
     _rule()
     _out("体检结论：%s" % ("通过，可以跑" if ok else "未通过，先修上面的 FAIL"))

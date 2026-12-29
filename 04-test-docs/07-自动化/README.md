@@ -32,7 +32,7 @@ UI 工程另有 `LOGIN_PASSWORD`（默认值见 `02-ui-automation/config.py`，C
 Excel 驱动的用例库 `01-api-automation/data/测试数据.xlsx`，一批一个 sheet。
 
 ```bash
-python 01-api-automation/run.py --check                            # 预检：依赖、服务可达、库可连
+python 01-api-automation/run.py --check                            # 预检：依赖、服务可达、库可连、用例表预检
 python 01-api-automation/run.py --sheet all                        # 全量 204 条
 python 01-api-automation/run.py --sheet 批A_权限与会话 --report      # 单批 + Markdown 报告
 python 01-api-automation/run.py --sheet 批F_温控回归 --case TC-EXC-008   # 单条调试
@@ -44,6 +44,8 @@ python 01-api-automation/run.py --sheets                           # 只列批�
 `--sheet all` 按固定顺序 A→B→C→D→E→F 跑，与 `WORKSHEET=ALL pytest` 共用 `utils/excel_util.SHEET_ORDER`。顺序不能按 Excel 页序：批F 有 40 条 `pre_sql` 造数，排前面会污染后面批次的统计断言。
 
 每批独立子进程，一批挂了不影响后面的；退出码汇总，适合挂 CI。产物在 `report/`：Markdown 报告、按批拆分的 `api_all.批*.xml`（JUnit）、`summary.json`。
+
+**用例表预检（`utils/precheck.py`）**：Excel 是我们手填的，手误有三种——拼写（`form` 写错）、空格（`method` 填成 `' PUT'`）、隐性错（请求头键名拼错但请求照样 200）。`run.py` 体检第 4 步自动调用它，有 ERROR（阻断项）直接 `[FAIL]` 中止、不进 pytest；WARN 只提示不拦。单独看明细：`WORKSHEET=ALL python utils/precheck.py`（只读，不连库不发请求）。
 
 ## UI 工程
 

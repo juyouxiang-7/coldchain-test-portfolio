@@ -496,6 +496,12 @@ else
   # 否则这类 id 会被整条漏抓 → 白名单比对为空 → 新回归被静默放行。
   FAIL_IDS=$(grep -oE "FAILED .*test_api\[[A-Za-z0-9_-]+\]" "$OUT/api.log" \
              | grep -oE "\[[A-Za-z0-9_-]+\]" | tr -d '[]' | sort -u)
+  # 没有任何 FAILED 行 = 根本没跑到 pytest 用例（体检/用例表预检不通过、收集失败、run.py 异常）。
+  # 不拦的话下面 NEW_FAIL 为空会掉进「均为已知问题」的分支，把阻断当放行。
+  if [ -z "$FAIL_IDS" ]; then
+    tail -30 "$OUT/api.log" | sed 's/^/         /'
+    die "接口测试未产出失败用例清单（体检/用例表预检/收集阶段失败或 run.py 异常退出），看 ci/out/api.log"
+  fi
   KNOWN="$ROOT/ci/known-issues.txt"
   NEW_FAIL=""; KNOWN_FAIL=""
   for id in $FAIL_IDS; do
