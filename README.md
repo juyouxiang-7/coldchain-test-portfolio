@@ -42,7 +42,7 @@ bash ci/pipeline.sh --fresh      # 不克隆开发库，用 db/ 资产从零建�
 > 数字口径：157 为 11-30 结项口径快照（5 批；口径对照见 [04-test-docs/README.md](04-test-docs/README.md#数字口径)），接口层结项后扩到 204 条 / 6 批，本表取现状。
 
 > **UI 自动化（2026-12-26 切换）**：原 Selenium 118 条 / 21 套件已撤下，仓库 `02-ui-automation/` 现为 **Playwright 162 条 / 52 文件**，全量 `162 passed / 0 failed`（约 3.5 分钟）。
-> **CI 分层跑**：push 的 `pipeline` job 走 `--skip-ui`（构建 + 单测 + 接口 204 条）；UI 全量走 `ui-nightly`（每天 02:00 UTC 定时，或手动 `workflow_dispatch` 填 `ui_case` 以 `pytest -k` 定点复跑）；本地 `pipeline.sh` 不带参数默认跑 `-m smoke`（登录 + 主链）。
+> **CI 分层跑**：push 的 `pipeline` job 走 `--skip-ui`（构建 + 单测 + 接口 204 条）；UI 全量走 `ui-nightly`（每天 02:17 北京时间 / UTC 18:17 定时，避开整点拥塞；或手动 `workflow_dispatch` 填 `ui_case` 以 `pytest -k` 定点复跑）；本地 `pipeline.sh` 不带参数默认跑 `-m smoke`（登录 + 主链）。
 > 用例清单、实测对比与框架评估见 [playwright-ui-test-list.md](02-ui-automation/docs/playwright-ui-test-list.md) / [selenium-vs-playwright-comparison.md](02-ui-automation/docs/selenium-vs-playwright-comparison.md)（切换前历史快照） / [playwright-framework-hardening-2026-12-26.md](02-ui-automation/docs/playwright-framework-hardening-2026-12-26.md)。
 
 ## 质量门禁

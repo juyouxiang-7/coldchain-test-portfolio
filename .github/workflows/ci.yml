@@ -23,8 +23,11 @@ on:
         required: false
         default: ""
   schedule:
-    # 每天 UTC 18:00 = 北京时间次日 02:00
-    - cron: '0 18 * * *'
+    # 每天 UTC 18:17 = 北京时间次日 02:17。
+    # 2026-12-29 run 91（定时）：整点 '0 18' 触发时，全球定时 workflow 扎堆在整点起跑，
+    # 同为 apt 的「中文字体」步从 25s 涨到 8m39s、「Chromium」步从 16s 涨到 1m58s，
+    # 整个 job 拖到 14m44s。错开整点几分钟，避开整点拥塞。
+    - cron: '17 18 * * *'
 
 concurrency:
   # group 带上 event_name：定时任务与 push 各占一个组。
@@ -396,12 +399,40 @@ jobs:
       # 2026-12-12 夜间回归截图实测：筛选栏、任务卡片状态、底部 tab 中文全是 □，
       # 失败截图与 pytest-html 报告都不可读，依赖文字渲染的视觉断言同样失真。
       # 只加在 ui-nightly：pipeline 跑 --skip-ui，quality-gate 不启动浏览器。
+      #
+      # 2026-12-29 run 91：这一步 apt 下载 fonts-noto-cjk（约 55MB）跑了 8m39s，
+      # 而手动 run 90 同一步只要 25s —— 慢在 apt 取包，不是装字体本身。
+      # 字体跟代码版本无关，把字体目录缓存下来；命中缓存时完全跳过 apt。
+      - name: 缓存中文字体
+        id: font-cache
+        uses: actions/cache@v5
+        with:
+          # 放用户字体目录（$HOME 可写、fontconfig 自动扫描），不走 sudo 恢复
+          path: /home/runner/.local/share/fonts/noto-cjk
+          key: ${{ runner.os }}-fonts-noto-cjk-v1
+
       - name: 安装中文字体
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y fonts-noto-cjk
+          DEST="$HOME/.local/share/fonts/noto-cjk"
+          if [ "${{ steps.font-cache.outputs.cache-hit }}" != "true" ]; then
+            echo "缓存未命中：apt 安装 fonts-noto-cjk，再复制到用户字体目录供下次缓存"
+            sudo apt-get update -qq
+            sudo apt-get install -y fonts-noto-cjk
+            SRC=/usr/share/fonts/opentype/noto
+            if [ ! -d "$SRC" ]; then
+              echo "::error::apt 装完未找到 $SRC"; ls /usr/share/fonts/opentype 2>/dev/null; exit 1
+            fi
+            mkdir -p "$DEST"
+            cp -rL "$SRC"/. "$DEST"/
+          else
+            echo "字体缓存命中：跳过 apt"
+          fi
           fc-cache -f
           fc-list :lang=zh | head -3
+          # 缓存可能只解出一半或 apt 静默没装上：这里硬断言，别等截图全是方块才发现
+          ZH_N=$(fc-list :lang=zh | wc -l)
+          echo "中文字体条目: $ZH_N（目录 $(du -sh "$DEST" 2>/dev/null | cut -f1)）"
+          [ "$ZH_N" -ge 1 ] || { echo "::error::中文字体缺失，页面中文会渲染成方块"; exit 1; }
 
       # 浏览器与系统依赖：原 Selenium 用 runner 预装 Chrome；Playwright 自带 Chromium 与驱动。
       # 这步同时 apt 安装 Chromium 运行库（libnss3 等），云端首次约 1~2 分钟。
