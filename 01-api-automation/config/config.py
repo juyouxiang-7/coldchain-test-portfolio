@@ -7,8 +7,9 @@ BASE_URL = os.getenv("BASE_URL", "http://localhost:8084")
 
 LOG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "logs")
 
-# 用例数据（jkzdh 列格式，由 convert_cases.py 从 03-测试用例/用例库_654条.xlsx 生成）
-WORKBOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "测试数据.xlsx")
+# 用例数据（YAML 事实源，一批一个文件：data/cases/批A~批F.yml）
+# 2026-12-29 从 data/测试数据.xlsx 迁来：xlsx 是二进制，git diff 不可读。
+CASES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "cases")
 WORKSHEET = os.getenv("WORKSHEET", "批D_全量API")   # 可切：批A_权限与会话 / 批B / 批C / 批D / 批E
 
 # 测试账号（演示环境种子账号，口令与 db/03-基线数据/seed_baseline.sql 一致）

@@ -1,0 +1,481 @@
+# 批C_P0场景 —— 用例事实源（YAML，可直接改；改完跑 run.py --check 或 utils/precheck.py）
+# 字段说明见 data/cases/README.md；`is_true: true` 才会被执行
+- is_true: true
+  id: TC-CHAIN-001a
+  feature: 温控闭环
+  story: P0
+  title: 建闭环测试任务
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"闭环测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 200
+  sqlExdata: '{"TASKID":"select id from transport_task where cargo_type=''闭环测试'' order by id desc limit 1","TASKNO":"select task_no from transport_task where cargo_type=''闭环测试'' order by id desc limit 1"}'
+  prio: P0
+  role: admin
+  note: TP-CHAIN-001 步骤1
+- is_true: true
+  id: TC-CHAIN-001b
+  feature: 温控闭环
+  story: P0
+  title: 录越界温度 30°C
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"{{TASKNO}}","vehiclePlate":"TH-12345","currentTemp":30,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C"}'
+  check: $.code
+  expected: 200
+  sqlExdata: '{"EXCID":"select id from transport_exception where task_id={{TASKID}} and exception_type=''温度异常'' order by id desc limit 1"}'
+  prio: P0
+  role: admin
+  note: TP-CHAIN-001 步骤2
+- is_true: true
+  id: TC-CHAIN-001c
+  feature: 温控闭环
+  story: P0
+  title: 异常自动生成且未处理
+  method: GET
+  path: /exception/list
+  check: $.code
+  expected: 200
+  sql_check: select handle_status from transport_exception where task_id={{TASKID}} and exception_type='温度异常' order by id desc limit 1
+  sql_expected: 0
+  prio: P0
+  role: admin
+  note: TP-CHAIN-001 步骤3（BUG-15 回归）
+- is_true: true
+  id: TC-CHAIN-001d
+  feature: 温控闭环
+  story: P0
+  title: 处置流转 0→2
+  method: PUT
+  path: /exception/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":{{EXCID}},"handleStatus":2,"handleResult":"批C 处置：已联系司机确认，异常解除"}'
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-CHAIN-001 步骤4
+- is_true: true
+  id: TC-CHAIN-001e
+  feature: 温控闭环
+  story: P0
+  title: 看板可达
+  method: GET
+  path: /stat/dashboard?range=today
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-CHAIN-001 步骤5
+- is_true: true
+  id: TC-CHAIN-002
+  feature: 温控闭环
+  story: P0
+  title: 下界-0.1 触发联动
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"{{TASKNO}}","vehiclePlate":"TH-12345","currentTemp":1.9,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C"}'
+  check: $.code
+  expected: 200
+  sql_check: select handle_status from transport_exception where task_id={{TASKID}} and exception_type='温度异常' order by id desc limit 1
+  sql_expected: 0
+  prio: P0
+  role: admin
+  note: TP-CHAIN-002；desc 含温度人工核对
+  pre_sql: delete from temperature where task_id='{{TASKNO}}' and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-CHAIN-004
+  feature: 温控闭环
+  story: P0
+  title: 边界内值不产生异常
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"{{TASKNO}}","vehiclePlate":"TH-12345","currentTemp":2,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C"}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_exception where task_id={{TASKID}} and exception_type='温度异常' and exception_desc like '%当前 2°C%'
+  sql_expected: 0
+  prio: P0
+  role: admin
+  note: TP-CHAIN-004：边界内值未产生新异常（按描述精确匹配）
+  pre_sql: delete from temperature where task_id='{{TASKNO}}' and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-CHAIN-008
+  feature: 温控闭环
+  story: P0
+  title: viewer 全链路写被拦
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"{{TASKNO}}","vehiclePlate":"TH-12345","currentTemp":30,"minTemp":2,"maxTemp":8}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-CHAIN-008
+- is_true: true
+  id: TC-TASK-001
+  feature: 运输任务
+  story: P0
+  title: 全字段建任务 join 回填
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"P0主链","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 200
+  sql_check: select driver_id from transport_task where cargo_type='P0主链' order by id desc limit 1
+  sql_expected: 1
+  prio: P0
+  role: admin
+  note: TP-TASK-001（BUG-01 回归）
+- is_true: true
+  id: TC-TASK-009
+  feature: 运输任务
+  story: P0
+  title: routeId 不存在应 400
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":999999,"vehicleId":1,"driverId":1,"cargoType":"批C","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-009
+- is_true: true
+  id: TC-TASK-010
+  feature: 运输任务
+  story: P0
+  title: vehicleId 不存在应 400
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":999999,"driverId":1,"cargoType":"批C","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-010
+- is_true: true
+  id: TC-TASK-011
+  feature: 运输任务
+  story: P0
+  title: driverId 不存在应 400
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":999999,"cargoType":"批C","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-011
+- is_true: true
+  id: TC-TASK-012
+  feature: 运输任务
+  story: P0
+  title: 缺三外键应 400
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"cargoType":"批C","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-012
+- is_true: true
+  id: TC-TASK-015
+  feature: 运输任务
+  story: P0
+  title: 0→1 待出发→运输中
+  method: PUT
+  path: /task/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":{{TASKID}},"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"闭环测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":1}'
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-TASK-015
+  pre_sql: update transport_task set task_status=0 where id={{TASKID}};;update vehicle set vehicle_status=0 where id=1;;delete from temperature where task_id=(select task_no from transport_task where id={{TASKID}}) and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-TASK-016
+  feature: 运输任务
+  story: P0
+  title: 1→2 完成并写完成时间
+  method: PUT
+  path: /task/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":{{TASKID}},"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"闭环测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":2}'
+  check: $.code
+  expected: 200
+  sql_check: select actual_end_time is not null from transport_task where id={{TASKID}}
+  sql_expected: 1
+  prio: P0
+  role: admin
+  note: TP-TASK-016
+  pre_sql: update transport_task set task_status=1 where id={{TASKID}};;update vehicle set vehicle_status=1 where id=1
+- is_true: true
+  id: TC-TASK-018
+  feature: 运输任务
+  story: P0
+  title: 2→0 非法流转应拒
+  method: PUT
+  path: /task/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":{{TASKID}},"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"闭环测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-018（BUG-16 回归）
+  pre_sql: update transport_task set task_status=2 where id={{TASKID}};;update vehicle set vehicle_status=0 where id=1
+- is_true: true
+  id: TC-TASK-019
+  feature: 运输任务
+  story: P0
+  title: 2→3 终态互跳应拒
+  method: PUT
+  path: /task/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":{{TASKID}},"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"闭环测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":3}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-TASK-019
+  pre_sql: update transport_task set task_status=2 where id={{TASKID}};;update vehicle set vehicle_status=0 where id=1
+- is_true: true
+  id: TC-TEMP-015
+  feature: 温度采集
+  story: P0边界
+  title: 边界值 2 判定
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":2,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C边界"}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where remark='批C边界' order by id desc limit 1
+  sql_expected: 1
+  prio: P0
+  role: admin
+  note: TP-TEMP-015
+- is_true: true
+  id: TC-TEMP-016
+  feature: 温度采集
+  story: P0边界
+  title: 上限边界 6 判定（requireTemp±2 口径）
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":6,"minTemp":2,"maxTemp":6,"location":"批C","remark":"批C边界"}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where remark='批C边界' order by id desc limit 1
+  sql_expected: 1
+  prio: P0
+  role: admin
+  note: TP-TEMP-016 | 2026-11-23 口径同步：BUG-143 后服务端按任务 requireTemp(4.0)±2=2~6 强制覆盖，原 8°C 判正常为旧口径，改测上限含值 6
+  pre_sql: delete from temperature where task_id='TK-20260520-001' and vehicle_plate='TH-12345' and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-TEMP-017
+  feature: 温度采集
+  story: P0边界
+  title: 边界值 1.9 判定
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":1.9,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C边界"}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where remark='批C边界' order by id desc limit 1
+  sql_expected: 0
+  prio: P0
+  role: admin
+  note: TP-TEMP-017
+  pre_sql: delete from temperature where task_id='TK-20260520-001' and vehicle_plate='TH-12345' and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-TEMP-018
+  feature: 温度采集
+  story: P0边界
+  title: 边界值 8.1 判定
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":8.1,"minTemp":2,"maxTemp":8,"location":"批C","remark":"批C边界"}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where remark='批C边界' order by id desc limit 1
+  sql_expected: 0
+  prio: P0
+  role: admin
+  note: TP-TEMP-018
+  pre_sql: delete from temperature where task_id='TK-20260520-001' and vehicle_plate='TH-12345' and record_time >= date_format(now(),'%Y-%m-%d %H:%i:00')
+- is_true: true
+  id: TC-TEMP-014
+  feature: 温度采集
+  story: P0越权
+  title: viewer 写温度应拒
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":4,"minTemp":2,"maxTemp":8}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-TEMP-014
+- is_true: true
+  id: TC-USER-005
+  feature: 用户管理
+  story: P0越权
+  title: viewer 自我提权应拒
+  method: PUT
+  path: /user/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":3,"roleId":1,"realName":"李查看"}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-USER-005
+- is_true: true
+  id: TC-TRACE-001
+  feature: 物流溯源
+  story: P0
+  title: 按 taskNo 查轨迹
+  method: GET
+  path: /trace/query?taskNo=TK-20260520-001
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-TRACE-001
+- is_true: true
+  id: TC-TRACE-005
+  feature: 物流溯源
+  story: P0
+  title: 轨迹与温度表一致性
+  method: GET
+  path: /trace/query?taskNo=TK-20260520-001
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-TRACE-005；条数一致性人工核对
+- is_true: true
+  id: TC-ESCENE-006
+  feature: 端到端协同
+  story: P0
+  title: 建占用车辆
+  method: POST
+  path: /vehicle/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"plateNo":"TH-ESC{{RUN_ID}}","vehicleType":"冷藏车","maxLoad":10,"tempMin":-18,"tempMax":8,"driverId":None}'
+  check: $.code
+  expected: 200
+  sqlExdata: '{"VID":"select id from vehicle where plate_no=''TH-ESC{{RUN_ID}}''"}'
+  prio: P0
+  role: admin
+  note: TP-ESCENE-006 步骤1
+- is_true: true
+  id: TC-ESCENE-006b
+  feature: 端到端协同
+  story: P0
+  title: 用该车建任务
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":{{VID}},"driverId":1,"cargoType":"批C车辆占用","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-ESCENE-006 步骤2
+- is_true: true
+  id: TC-ESCENE-006c
+  feature: 端到端协同
+  story: P0
+  title: 删除占用车辆应 400
+  method: DELETE
+  path: /vehicle/{{VID}}
+  headers: '{"Content-Type":"application/json"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-ESCENE-006 步骤3
+- is_true: true
+  id: TC-ESCENE-009
+  feature: 端到端协同
+  story: P0
+  title: 跨页数据一致(列表可达)
+  method: GET
+  path: /task/list
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-ESCENE-009；join 字段人工核对
+- is_true: true
+  id: TC-ESCENE-003
+  feature: 端到端协同
+  story: P0
+  title: viewer 只读旅程
+  method: GET
+  path: /task/list
+  check: $.code
+  expected: 200
+  prio: P0
+  role: viewer
+  note: TP-ESCENE-003
+- is_true: true
+  id: TC-BIND-003
+  feature: 绑定一致性
+  story: P0
+  title: 绑定已占用车牌应拒
+  method: POST
+  path: /driver/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"driverName":"批测占用司机","phone":"1399999001","licenseNo":"BATCH-003_{{RUN_ID}}","licenseType":"B2","age":30,"drivingYears":5,"nationality":"中国","vehiclePlate":"云E11111"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-BIND-003
+- is_true: true
+  id: TC-BIND-004
+  feature: 绑定一致性
+  story: P0
+  title: 车辆绑定已占用司机应拒
+  method: POST
+  path: /vehicle/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"plateNo":"TH-BIND04","vehicleType":"冷藏车","maxLoad":10,"tempMin":-18,"tempMax":8,"driverId":7}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-BIND-004（前置：基线司机7已绑TH-12345，拒占绑定）2026-11-18修正：原driverId=1基线空闲，前置不成立属用例缺陷
+- is_true: true
+  id: TC-BIND-010
+  feature: 绑定一致性
+  story: P0
+  title: 绑定在途车辆应拒
+  method: POST
+  path: /driver/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"driverName":"批测状态司机","phone":"1399999002","licenseNo":"BATCH-010_{{RUN_ID}}","licenseType":"B2","age":30,"drivingYears":5,"nationality":"中国","vehiclePlate":"TH-88888"}'
+  check: $.code
+  expected: 400
+  prio: P0
+  role: admin
+  note: TP-BIND-010（TH-88888 在途）

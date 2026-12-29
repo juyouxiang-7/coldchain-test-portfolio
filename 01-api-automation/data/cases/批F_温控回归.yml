@@ -1,0 +1,809 @@
+# 批F_温控回归 —— 用例事实源（YAML，可直接改；改完跑 run.py --check 或 utils/precheck.py）
+# 字段说明见 data/cases/README.md；`is_true: true` 才会被执行
+- is_true: true
+  id: TC-TEMP-001
+  feature: 温度采集
+  story: 正向录入
+  title: 录入范围内温度4.5（task要求4+-2）
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"TK-20260520-001","vehiclePlate":"TH-12345","currentTemp":4.5,"minTemp":2,"maxTemp":8,"location":"批F","remark":"批F"}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where remark='批F' order by id desc limit 1
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: TP-TEMP-001;首条批F
+  pre_sql: delete from temperature where remark='批F'
+- is_true: true
+  id: TC-TEMP-012
+  feature: 温度采集
+  story: 异常路径
+  title: update 传不存在的 id 应 404
+  method: PUT
+  path: /temperature/update
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"id":999999,"remark":"批F"}'
+  check: $.code
+  expected: 404
+  prio: P2
+  role: admin
+  note: TP-TEMP-012;BUG回归
+- is_true: true
+  id: TC-TEMP-005
+  feature: 温度采集
+  story: 查询
+  title: 无条件 GET /temperature/list 返回数组
+  method: GET
+  path: /temperature/list
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: TP-TEMP-005;BUG回归
+- is_true: true
+  id: TC-TEMP-013
+  feature: 温度采集
+  story: 异常路径
+  title: delete 不存在的 id 应 404
+  method: DELETE
+  path: /temperature/999999
+  check: $.code
+  expected: 404
+  prio: P2
+  role: admin
+  note: 冒烟换挡：与 TC-TEMP-012 同族（update 不存在 id）
+- is_true: true
+  id: TC-TEMP-019
+  feature: 温度采集
+  story: 边界值
+  title: 录入 0°C：不被当 falsy 丢弃、判为越界
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 0, ''location'': ''批F'', ''remark'': ''批F-019''}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: 0
+  prio: P2
+  role: admin
+  note: 0 落在 [2,6] 外 → status=0；若 0 被当空值，status 会是 1
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-020
+  feature: 温度采集
+  story: 边界值
+  title: 录入 -18°C（冷冻场景负温）
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': -18, ''location'': ''批F'', ''remark'': ''批F-020''}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: 0
+  prio: P2
+  role: admin
+  note: 负温正确入库并判越界
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-022
+  feature: 温度采集
+  story: 边界值
+  title: 小数两位精度 4.25 精确存储
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 4.25, ''location'': ''批F'', ''remark'': ''批F-022''}'
+  check: $.code
+  expected: 200
+  sql_check: select cast(current_temp as char) from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: '4.25'
+  prio: P2
+  role: admin
+  note: DECIMAL(5,2)，无精度丢失
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-023
+  feature: 温度采集
+  story: 边界值
+  title: 极端值 99.9°C 正常入库且判越界
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 99.9, ''location'': ''批F'', ''remark'': ''批F-023''}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: 0
+  prio: P2
+  role: admin
+  note: DECIMAL(5,2) 列边界
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-024
+  feature: 温度采集
+  story: 正向录入
+  title: 录入合法湿度 60 并落库
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 4.5, ''location'': ''批F'', ''remark'': ''批F-024'', ''currentHumidity'': 60}'
+  check: $.code
+  expected: 200
+  sql_check: select cast(current_humidity as char) from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: '60.0'
+  prio: P2
+  role: admin
+  note: 湿度列 DECIMAL(5,1)
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-025
+  feature: 温度采集
+  story: 正向录入
+  title: 不传湿度：允许为空，不报错
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 4.5, ''location'': ''批F'', ''remark'': ''批F-025''}'
+  check: $.code
+  expected: 200
+  sql_check: select ifnull(cast(current_humidity as char),'NULL') from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: 'NULL'
+  prio: P2
+  role: admin
+  note: 湿度为可选采集项，null 放行
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-TEMP-028
+  feature: 温度采集
+  story: 正向录入
+  title: update 仅改 remark：温度不被写成 NULL（BUG-101 回归）
+  method: PUT
+  path: /temperature/update
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''id'': 990101, ''remark'': ''批F-028改''}'
+  check: $.code
+  expected: 200
+  sql_check: select cast(current_temp as char) from temperature where id=990101
+  sql_expected: '4.25'
+  prio: P2
+  role: admin
+  note: BUG-101：局部更新只覆盖显式传值字段
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001' ;; insert into temperature (id, task_id, vehicle_plate, current_temp, min_temp, max_temp, status, record_time, remark) values (990101, 'TK-BATCHF-001', 'TH-12345', 4.25, 2, 6, 1, now(), '批F-028')
+- is_true: false
+  id: TC-TEMP-030
+  feature: 温度采集
+  story: 导出
+  title: 温度页导出 Excel（前端 SheetJS）
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: UI 导出行为（文件下载+内容一致），API 层无法实证，需 UI 通道；留位
+- is_true: true
+  id: TC-EXC-001
+  feature: 运输异常
+  story: 正向录入
+  title: 手工 add 异常（全字段）
+  method: POST
+  path: /exception/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': 990001, ''exceptionType'': ''温度异常'', ''exceptionDesc'': ''批F-手工异常'', ''handleStatus'': 0, ''exceptionTime'': ''2026-12-13T10:00:00''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_exception where task_id=990001 and exception_desc='批F-手工异常'
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: handle_status 默认 0
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-EXC-004
+  feature: 运输异常
+  story: 状态迁移
+  title: update 处置流转 0→2（含处理结果）
+  method: PUT
+  path: /exception/update
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''id'': 990002, ''handleStatus'': 2, ''handleResult'': ''批F-已处置''}'
+  check: $.code
+  expected: 200
+  sql_check: select handle_status from transport_exception where id=990002
+  sql_expected: 2
+  prio: P2
+  role: admin
+  note: 进入 2 必须带 handleResult（BUG-105）
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001' ;; insert into transport_exception (id, task_id, exception_type, exception_desc, handle_status, exception_time) values (990002, 990001, '温度异常', '批F-流转起点', 0, now())
+- is_true: true
+  id: TC-EXC-008
+  feature: 运输异常
+  story: 异常路径
+  title: update 不存在的 id → 400 异常记录不存在
+  method: PUT
+  path: /exception/update
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''id'': 99999999, ''handleStatus'': 2, ''handleResult'': ''批F-不存在''}'
+  check: $.code
+  expected: 400
+  prio: P2
+  role: admin
+  note: 实现：Service.getById 为空抛 RuntimeException → Controller catch 返 400「异常记录不存在：99999999」；非缺陷。原判 500 系只读 Controller 单层误读，已复核推翻
+- is_true: true
+  id: TC-EXC-012
+  feature: 运输异常
+  story: 权限
+  title: viewer 调 update 应 403（biz:write）
+  method: PUT
+  path: /exception/update
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''id'': 990002, ''handleStatus'': 1, ''handleResult'': ''越权尝试''}'
+  check: $.code
+  expected: 403
+  prio: P2
+  role: viewer
+  note: PermissionInterceptor 返回 HTTP 403 + body.code=403
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001' ;; insert into transport_exception (id, task_id, exception_type, exception_desc, handle_status, exception_time) values (990002, 990001, '温度异常', '批F-越权目标', 0, now())
+- is_true: true
+  id: TC-EXC-013
+  feature: 运输异常
+  story: 联动
+  title: 越界温度自动生成异常（handle_status=0）
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 30, ''location'': ''批F'', ''remark'': ''批F-013''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_exception where task_id=990001 and exception_type='温度异常' and handle_status=0
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: createTransportException 联动
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-EXC-014
+  feature: 运输异常
+  story: 语义换算
+  title: 温度存 taskNo、异常存数值主键（join 口径）
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 30, ''location'': ''批F'', ''remark'': ''批F-014''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_exception e join transport_task t on e.task_id=t.id where t.task_no='TK-BATCHF-001' and e.exception_type='温度异常'
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: BUG-22 兼容处理：taskNo↔数值主键换算
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-MON-003
+  feature: 运输监控
+  story: 正向录入
+  title: add 监控记录（全字段）
+  method: POST
+  path: /monitor/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': 990001, ''vehicleId'': 1, ''recordTime'': ''2026-12-13T10:00:00'', ''currentTemp'': 4.5, ''currentHumidity'': 60, ''location'': ''批F'', ''speed'': 60.0, ''tempStatus'': 0, ''deviceNo'': ''DEV-BATCHF''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_monitor where task_id=990001
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: BUG-39：taskId 必填且需存在
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-MON-005
+  feature: 运输监控
+  story: 权限
+  title: viewer 调 monitor/add 应 403
+  method: POST
+  path: /monitor/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': 990001, ''vehicleId'': 1, ''currentTemp'': 4.5}'
+  check: $.code
+  expected: 403
+  prio: P2
+  role: viewer
+  note: 写端点需 biz:write
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: false
+  id: TC-MON-006
+  feature: 运输监控
+  story: 一致性
+  title: 监控车牌与温度记录车牌一致性
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 一致性口径未定义（monitor 存 vehicle_id、temperature 存车牌字符串），需先定比对口径；留位
+- is_true: true
+  id: TC-STAT-002
+  feature: 统计看板
+  story: 口径
+  title: goodsCount 与 DB 一致
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from goods where deleted = 0
+  sql_expected: $.data.goodsCount
+  prio: P2
+  role: admin
+  note: API↔DB 交叉比对
+- is_true: true
+  id: TC-STAT-003
+  feature: 统计看板
+  story: 口径
+  title: orderCount 与 DB 一致
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from purchase_order
+  sql_expected: $.data.orderCount
+  prio: P2
+  role: admin
+  note: API↔DB 交叉比对
+- is_true: true
+  id: TC-STAT-004
+  feature: 统计看板
+  story: 口径
+  title: taskCount 与 DB 一致
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_task where deleted = 0
+  sql_expected: $.data.taskCount
+  prio: P2
+  role: admin
+  note: API↔DB 交叉比对
+- is_true: true
+  id: TC-STAT-005
+  feature: 统计看板
+  story: 结构
+  title: 返回结构字段齐全（无缺键）
+  method: GET
+  path: /stat/all
+  headers: '{''Content-Type'': ''application/json''}'
+  check: keys:$.data
+  expected: userCount,goodsCount,orderCount,taskCount
+  prio: P2
+  role: admin
+  note: 合并 TC-STAT-010/015（同接口同断言）；键取自 StatController.statAll 的 map.put，缺键即结构漂移
+- is_true: true
+  id: TC-STAT-007
+  feature: 统计看板
+  story: 口径
+  title: 按天聚合口径与 DB GROUP BY 一致
+  method: GET
+  path: /stat/orderTrend
+  headers: '{''Content-Type'': ''application/json''}'
+  check: list:$.data.counts
+  sql_check: with recursive days as (select least(date_sub(curdate(), interval 29 day), coalesce((select min(date(order_time)) from purchase_order where order_time is not null), curdate())) as dt union all select date_add(dt, interval 1 day) from days where dt < curdate()) select (select count(*) from purchase_order where date_format(order_time,'%Y-%m-%d')=date_format(days.dt,'%Y-%m-%d')) as c from days order by days.dt
+  sql_expected: '@all'
+  prio: P2
+  role: admin
+  note: list 逐项比 213 天日计数。SQL 用递归 CTE 复刻 StatController 的补齐规则（起始=min(今天-29,最早订单日)）；SQL 与接口顺序均按日期升序
+- is_true: true
+  id: TC-STAT-008
+  feature: 统计看板
+  story: 边界
+  title: 某日无订单时该日 counts=0（不缺日期）
+  method: GET
+  path: /stat/orderTrend
+  headers: '{''Content-Type'': ''application/json''}'
+  check: list:$.data.dates
+  sql_check: with recursive days as (select least(date_sub(curdate(), interval 29 day), coalesce((select min(date(order_time)) from purchase_order where order_time is not null), curdate())) as dt union all select date_add(dt, interval 1 day) from days where dt < curdate()) select date_format(dt,'%Y-%m-%d') from days order by dt
+  sql_expected: '@all'
+  prio: P2
+  role: admin
+  note: 验 dates 连续无缺口（BUG-102 回归）；空单日以 0 出现而非缺日期，对应 counts 侧由 TC-STAT-007 验
+- is_true: false
+  id: TC-STAT-009
+  feature: 统计看板
+  story: 边界
+  title: 空库时返回合法空结构
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需清空业务基线，会破坏其它用例前置数据；留位
+- is_true: false
+  id: TC-STAT-010
+  feature: 统计看板
+  story: 结构
+  title: returns 结构键名完整
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 与 TC-STAT-005 同接口同断言，已合并至 005；本行保留不删（便于与 005 对照、避免编号断档），不执行
+- is_true: true
+  id: TC-STAT-011
+  feature: 统计看板
+  story: 口径
+  title: 各分类计数之和 = 有分类商品总数
+  method: GET
+  path: /stat/goodsDistribution
+  headers: '{''Content-Type'': ''application/json''}'
+  check: sum:$.data.values[*]
+  expected: '@db'
+  sql_check: select count(*) from goods where goods_category is not null and goods_category != ''
+  sql_expected: '@db'
+  prio: P2
+  role: admin
+  note: 原「各货物数量求和=总订单数」量纲不成立（货数 vs 单数），改写为可勾稽口径：values 之和应等于有分类的商品总数；期望值来自 DB
+- is_true: true
+  id: TC-STAT-012
+  feature: 统计看板
+  story: 口径
+  title: 按货物类型分布与 DB GROUP BY 一致
+  method: GET
+  path: /stat/goodsDistribution
+  headers: '{''Content-Type'': ''application/json''}'
+  check: list:$.data.values
+  sql_check: select count(*) from goods where goods_category is not null and goods_category != '' group by goods_category order by count(*) desc
+  sql_expected: '@all'
+  prio: P2
+  role: admin
+  note: 比 values 而非 categories：分类计数有并列（水果8/冷冻3/其余各1），并列时分类名先后顺序不稳定，比数值序列才是稳的
+- is_true: false
+  id: TC-STAT-014
+  feature: 统计看板
+  story: 边界
+  title: 空库返回合法结构
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 同上：需清空基线；留位
+- is_true: false
+  id: TC-STAT-015
+  feature: 统计看板
+  story: 结构
+  title: 返回结构键名完整
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 与 TC-STAT-005 同接口同断言，已合并至 005；本行保留不删（便于与 005 对照、避免编号断档），不执行
+- is_true: true
+  id: TC-STAT-016
+  feature: 统计看板
+  story: 参数
+  title: 默认 range=today 生效（当日订单数）
+  method: GET
+  path: /stat/dashboard
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from purchase_order where order_time >= curdate() and order_time < curdate() + interval 1 day
+  sql_expected: $.data.todayOrders
+  prio: P2
+  role: admin
+  note: 不传 range，默认 today
+- is_true: true
+  id: TC-STAT-017
+  feature: 统计看板
+  story: 口径
+  title: 在途车辆数与 DB（vehicle_status=1）一致
+  method: GET
+  path: /stat/dashboard
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from vehicle where vehicle_status = 1
+  sql_expected: $.data.enRouteVehicles
+  prio: P2
+  role: admin
+  note: dashboard.enRouteVehicles
+- is_true: true
+  id: TC-STAT-019
+  feature: 统计看板
+  story: 口径
+  title: 温控异常数与 DB（status=0 当日）一致
+  method: GET
+  path: /stat/dashboard
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from temperature where status = 0 and record_time >= curdate() and record_time < curdate() + interval 1 day
+  sql_expected: $.data.tempAbnormal
+  prio: P2
+  role: admin
+  note: dashboard.tempAbnormal 口径=当日
+- is_true: true
+  id: TC-STAT-020
+  feature: 统计看板
+  story: 参数
+  title: 在途车辆数不受 range 影响
+  method: GET
+  path: /stat/dashboard?range=month
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from vehicle where vehicle_status = 1
+  sql_expected: $.data.enRouteVehicles
+  prio: P2
+  role: admin
+  note: countVehiclesByStatus 不按日期过滤
+- is_true: false
+  id: TC-STAT-021
+  feature: 统计看板
+  story: 勾稽
+  title: 四项指标相互勾稽（完成+在途+待发=总任务）
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需多值算术勾稽；留位
+- is_true: true
+  id: TC-STAT-023
+  feature: 统计看板
+  story: 边界
+  title: 今日 23:59:59 的订单归属当天
+  method: GET
+  path: /stat/dashboard?range=today
+  headers: '{''Content-Type'': ''application/json''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from purchase_order where order_time >= curdate() and order_time < curdate() + interval 1 day
+  sql_expected: $.data.todayOrders
+  prio: P2
+  role: admin
+  note: 前置造两条临界：今日23:59:59（属今天）+ 次日00:00:01（属明天）；断言 todayOrders 与 DB 今日区间计数一致。若产品把次日00:00:01计入今天，接口会多1而DB不变即红
+  pre_sql: delete from purchase_order where id in (99998001,99998002) ;; insert into purchase_order (id, order_no, supplier_id, warehouse_id, order_time, remark) values (99998001,'BATCHF-2359',1,1,concat(curdate(),' 23:59:59'),'批F边界') ;; insert into purchase_order (id, order_no, supplier_id, warehouse_id, order_time, remark) values (99998002,'BATCHF-0001',1,1,concat(date_add(curdate(), interval 1 day),' 00:00:01'),'批F跨天')
+- is_true: true
+  id: TC-CHAIN-003
+  feature: 温控告警闭环
+  story: 联动
+  title: 阈值上界 +0.1 触发异常联动（6.1°C）
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 6.1, ''location'': ''批F'', ''remark'': ''批F-CHAIN-003''}'
+  check: $.code
+  expected: 200
+  sql_check: select count(*) from transport_exception where task_id=990001 and exception_type='温度异常'
+  sql_expected: 1
+  prio: P2
+  role: admin
+  note: requireTemp=4 → [2,6]，6.1 越界
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-CHAIN-005
+  feature: 温控告警闭环
+  story: 异常路径
+  title: 越界但 taskId 为空 → 400 明确提示
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''vehiclePlate'': ''TH-12345'', ''currentTemp'': 30, ''location'': ''批F'', ''remark'': ''批F-CHAIN-005''}'
+  check: $.code
+  expected: 400
+  prio: P2
+  role: admin
+  note: BUG-36：任务编号不能为空
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-CHAIN-006
+  feature: 温控告警闭环
+  story: 异常路径
+  title: 越界但任务号不存在 → 400 明确提示
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-NOT-EXIST'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 30, ''location'': ''批F'', ''remark'': ''批F-CHAIN-006''}'
+  check: $.code
+  expected: 400
+  prio: P2
+  role: admin
+  note: BUG-36：validateTaskRef 拒绝
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: false
+  id: TC-CHAIN-007
+  feature: 温控告警闭环
+  story: 事务
+  title: 联动事务性：异常生成失败时温度回滚
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需注入异常副作用（改库/断连）才能构造，属故障注入；留位
+- is_true: true
+  id: TC-CHAIN-009
+  feature: 温控告警闭环
+  story: 状态
+  title: 异常处置后状态同步为已处理
+  method: PUT
+  path: /exception/update
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''id'': 990003, ''handleStatus'': 2, ''handleResult'': ''批F-闭环已处置''}'
+  check: $.code
+  expected: 200
+  sql_check: select handle_status from transport_exception where id=990003
+  sql_expected: 2
+  prio: P2
+  role: admin
+  note: 处置后 handle_status=2，计数口径回落到未处理 0
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001' ;; insert into transport_exception (id, task_id, exception_type, exception_desc, handle_status, exception_time) values (990003, 990001, '温度异常', '批F-闭环起点', 0, now())
+- is_true: false
+  id: TC-CHAIN-010
+  feature: 温控告警闭环
+  story: 一致性
+  title: 删除温度记录后其异常仍存在（孤儿数据）
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 当前实现无级联策略，用例预期「应有级联」属需求缺口，不能固化；留位
+- is_true: false
+  id: TC-CHAIN-011
+  feature: 温控告警闭环
+  story: 联动
+  title: 多条越界 → 生成多条异常
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 实现有限频：同任务同类型未处理异常只生成 1 条（防告警洪泛），与用例预期冲突；留位待产品确认口径
+- is_true: false
+  id: TC-CHAIN-012
+  feature: 温控告警闭环
+  story: 联动
+  title: 同任务连续越界，异常计数累计正确
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 同上受限频策略影响，计数口径未定；留位
+- is_true: false
+  id: TC-RISK-02
+  feature: 生产事故场景
+  story: 风暴
+  title: 风暴后处置列表仍可定位新告警
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需 temp_simulator.py storm 模式造 12+ 条，属专项工具链；留位
+- is_true: false
+  id: TC-RISK-05
+  feature: 生产事故场景
+  story: 时序
+  title: 1 秒内并发插入 20 条（排序正确）
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需并发脚本造压，框架为串行请求；留位
+- is_true: false
+  id: TC-RISK-06
+  feature: 生产事故场景
+  story: 一致性
+  title: 温度记录车牌与任务绑定车辆不符
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 预期为「展示错误确认」，结论口径未定；留位
+- is_true: true
+  id: TC-RISK-07
+  feature: 生产事故场景
+  story: 时钟
+  title: 跨天临界 23:59:59 / 00:00:01 归属
+  method: GET
+  path: /stat/orderTrend
+  headers: '{''Content-Type'': ''application/json''}'
+  check: list:$.data.counts
+  sql_check: with recursive days as (select least(date_sub(curdate(), interval 29 day), coalesce((select min(date(order_time)) from purchase_order where order_time is not null), curdate())) as dt union all select date_add(dt, interval 1 day) from days where dt < curdate()) select (select count(*) from purchase_order where date_format(order_time,'%Y-%m-%d')=date_format(days.dt,'%Y-%m-%d')) as c from days order by days.dt
+  sql_expected: '@all'
+  prio: P2
+  role: admin
+  note: 断言与 TC-STAT-007 相同，但前置插入跨天临界订单：验23:59:59归当天、次日00:00:01不进当天序列。归属错位会让某一天计数与DB差1
+  pre_sql: delete from purchase_order where id in (99998001,99998002) ;; insert into purchase_order (id, order_no, supplier_id, warehouse_id, order_time, remark) values (99998001,'BATCHF-2359',1,1,concat(curdate(),' 23:59:59'),'批F边界') ;; insert into purchase_order (id, order_no, supplier_id, warehouse_id, order_time, remark) values (99998002,'BATCHF-0001',1,1,concat(date_add(curdate(), interval 1 day),' 00:00:01'),'批F跨天')
+- is_true: true
+  id: TC-RISK-08
+  feature: 生产事故场景
+  story: 精度
+  title: 多位小数 4.256789 入库按 DECIMAL(5,2) 截断
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 4.256789, ''location'': ''批F'', ''remark'': ''批F-RISK-08''}'
+  check: $.code
+  expected: 200
+  sql_check: select cast(current_temp as char) from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: '4.26'
+  prio: P2
+  role: admin
+  note: MySQL 四舍五入到 2 位
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-RISK-09
+  feature: 生产事故场景
+  story: 极端值
+  title: -30°C（冷机全停）正确判定为越界
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': -30, ''location'': ''批F'', ''remark'': ''批F-RISK-09''}'
+  check: $.code
+  expected: 200
+  sql_check: select status from temperature where task_id='TK-BATCHF-001' order by id desc limit 1
+  sql_expected: 0
+  prio: P2
+  role: admin
+  note: 列边界 DECIMAL(5,2) 支持 -99.99
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: true
+  id: TC-RISK-10
+  feature: 生产事故场景
+  story: 取值域
+  title: 湿度 200 超出 0~100 应 400 拒绝
+  method: POST
+  path: /temperature/add
+  headers: '{''Content-Type'': ''application/json''}'
+  json: '{''taskId'': ''TK-BATCHF-001'', ''vehiclePlate'': ''TH-12345'', ''currentTemp'': 4.5, ''location'': ''批F'', ''remark'': ''批F-RISK-10'', ''currentHumidity'': 200}'
+  check: $.code
+  expected: 400
+  prio: P2
+  role: admin
+  note: validateHumidity：物理量域校验
+  pre_sql: delete from temperature where task_id='TK-BATCHF-001' ;; delete from transport_exception where task_id=990001 ;; delete from transport_monitor where task_id=990001 ;; insert ignore into transport_task (id, task_no, route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, remark) select 990001, 'TK-BATCHF-001', route_id, vehicle_id, driver_id, order_no, cargo_type, require_temp, plan_start_time, plan_end_time, actual_start_time, actual_end_time, task_status, '批F专用' from transport_task where task_no='TK-20260520-001'
+- is_true: false
+  id: TC-RISK-11
+  feature: 生产事故场景
+  story: 压力
+  title: storm 100 条/分钟连续 10 分钟
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 属性能/稳定性验证，需专项压测环境；留位
+- is_true: false
+  id: TC-RISK-12
+  feature: 生产事故场景
+  story: 并发
+  title: 两人同时处置同一异常（后写覆盖）
+  method: GET
+  path: /stat/all
+  check: $.code
+  expected: 200
+  prio: P2
+  role: admin
+  note: 需并发线程，框架串行；留位

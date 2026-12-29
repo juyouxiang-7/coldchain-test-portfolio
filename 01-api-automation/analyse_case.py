@@ -10,8 +10,8 @@ from session_mgr import get_session
 
 log = get_logger("analyse_case")
 
-# 数据表（xlsx）里不写死演示口令，用这个占位符，运行时从这里替换成配置值。
-# 原因：xlsx 是二进制，扫描器按文本扫不到里面的明文口令；写死以后换环境还要改表。
+# 用例（data/cases/*.yml）里不写死演示口令，用这个占位符，运行时从这里替换成配置值。
+# 原因：YAML 是明文入库，口令写死会进 git 历史；用占位符换环境只改配置、不动用例。
 DEMO_MARK = "__DEMO_PASSWORD__"
 
 

@@ -5,7 +5,7 @@
 为什么要有这个脚本（2026-12-13 实战）
 ================================================================================
 本项目接口自动化是**数据驱动**：整个套件只有一个 test_api(case)，参数化所有行，
-新增用例 = 在 data/测试数据.xlsx 里填一行。所以「数据本身」也是被测对象。
+新增用例 = 在 data/cases/*.yml 里加一条。所以「数据本身」也是被测对象。
 
 手填必然出三类错，而它们的报错**长得像产品缺陷**：
     1. 拼写错    sql 里 from 写成 form → MySQL 语法错，报错位置停在表名
@@ -22,7 +22,7 @@
     cd 01-api-automation
     WORKSHEET=批F_温控回归 D:/python/python.exe utils/precheck.py
     WORKSHEET=批F_温控回归 D:/python/python.exe utils/precheck.py --all   # 连留位不执行的行也查
-    WORKSHEET=ALL        D:/python/python.exe utils/precheck.py           # 全量 6 个 Sheet 依次查
+    WORKSHEET=ALL        D:/python/python.exe utils/precheck.py           # 全量 6 个批次依次查
 
 只读：不修改任何文件、不连数据库、不发请求。
 退出码：0 = 无阻断项；1 = 有阻断项（WARN 不影响退出码，方便先看后改）
@@ -32,16 +32,15 @@ import re
 import sys
 
 # 直接 `python utils/precheck.py` 时，sys.path[0] 是 utils/ 而不是项目根目录，
-# 会导致 from config.config import WORKBOOK 失败。这里显式把项目根加进来，
+# 会导致 from config.config import CASES_DIR 失败。这里显式把项目根加进来，
 # 让脚本无论从哪个目录调用都能跑。
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from openpyxl import load_workbook
-from config.config import WORKBOOK
+from utils.excel_util import load_all, ordered_names
 
-# 表头 keys（第 2 行）。顺序即列顺序，用于把问题定位回「第几列」。
+# 用例字段（YAML 的 key）。顺序只影响报告里排序，不再对应列号。
 KEYS = ["is_true", "id", "feature", "story", "title", "method", "path", "headers",
         "params", "data", "json", "files", "check", "expected", "sql_check",
         "sql_expected", "jsonExdata", "sqlExdata", "prio", "role", "note", "pre_sql"]
@@ -162,15 +161,15 @@ def _try_eval(value):
         return False, f"{type(e).__name__}: {e}"
 
 
-def _check_row(keys, values, rep, row_no):
-    case = dict(zip(keys, values))
+def _check_row(case, rep, row_no):
+    """case：一条用例的 dict（YAML 里的一条）。row_no：该批 YAML 里的第几条（1 起）。"""
 
     # ---- 1. 执行开关 ----
     is_true = case.get("is_true")
     if not isinstance(is_true, bool):
         rep.add(row_no, "is_true", "ERROR",
                 f"不是真布尔（实际 {type(is_true).__name__}: {is_true!r}）→ "
-                f"Excel 里手敲 TRUE 会存成文本，该行会被静默跳过，收集 0 条")
+                f"YAML 里写成字符串 \"true\" 会被静默跳过，收集 0 条；写 true 不要加引号")
 
     if is_true is not True:
         return  # 留位不执行的行，只查执行开关
@@ -303,54 +302,57 @@ def _check_row(keys, values, rep, row_no):
                     f"为空且预期是 {exp or '(空)'} → 需要登录态的接口会 401，检查是否漏填角色")
 
 
-def _run_sheet(wb, sheet_name, show_all):
-    """检查单个 Sheet，返回 (阻断数, 提示数)。ALL 模式按 Sheet 循环调用。"""
-    ws = wb[sheet_name]
-    keys = [c.value for c in ws[2]]
-    keys = [k.strip() if isinstance(k, str) else k for k in keys]
-
-    missing = [k for k in KEYS if k not in keys and k not in OPTIONAL_KEYS]
-    if missing:
-        print(f"[FATAL] {sheet_name} 表头（第2行）缺 key：{missing}")
-        print(f"        现有表头：{keys}")
+def _run_sheet(sheet_name, cases, show_all):
+    """检查单个批次，返回 (阻断数, 提示数)。ALL 模式按批次循环调用。"""
+    # 字段拼错（methodd / expect）会让该字段永远为 None、检查全部失效，先拦住
+    all_keys = set()
+    for c in cases:
+        if isinstance(c, dict):
+            all_keys |= set(c.keys())
+    unknown = sorted(k for k in all_keys if k not in KEYS)
+    if unknown:
+        print(f"[FATAL] {sheet_name} 有未知字段 {unknown} → 合法字段：{KEYS}")
         return 1, 0
-    # pre_sql 不是所有 Sheet 都有（批A/D/E 是 21 列）。缺了不阻断，但要说清后果：
+    # pre_sql 不是所有批次都有（批A/B/D 没有）。缺了不阻断，但要说清后果：
     # 没有 pre_sql 的用例无法把被测记录复位，重复跑会受前序数据影响 —— 这正是
     # 「连跑两次都绿」做不到的原因。
-    if "pre_sql" not in keys:
-        print(f"[WARN] {sheet_name} 没有 pre_sql 列（{len(keys)} 列）→ 用例不能自复位，"
+    if "pre_sql" not in all_keys:
+        print(f"[WARN] {sheet_name} 没有 pre_sql → 用例不能自复位，"
               f"只绿一次不代表可重复跑")
 
-    rows = list(ws.iter_rows(min_row=3, values_only=True))
-    rows = [r for r in rows if any(v not in (None, "") for v in r)]
-    exec_rows = [r for r in rows if dict(zip(keys, r)).get("is_true") is True]
+    exec_rows = [c for c in cases if isinstance(c, dict) and c.get("is_true") is True]
 
-    rep = Report(sheet_name, len(exec_rows), len(rows))
+    rep = Report(sheet_name, len(exec_rows), len(cases))
     seen_ids = {}
-    for i, r in enumerate(rows, start=3):
-        case = dict(zip(keys, r))
+    for i, case in enumerate(cases, start=1):
+        if not isinstance(case, dict):
+            rep.add(i, "?", "ERROR", f"第 {i} 条不是字典 → YAML 缩进或 - 位置写错了")
+            continue
         if show_all or case.get("is_true") is True:
-            _check_row(keys, r, rep, i)
+            _check_row(case, rep, i)
+        elif not isinstance(case.get("is_true"), bool):
+            # 非布尔（如字符串 "true"）会被静默跳过、收集 0 条；不打开 --all 也必须报出来
+            rep.add(i, "is_true", "ERROR",
+                    f"不是真布尔（实际 {type(case.get('is_true')).__name__}: "
+                    f"{case.get('is_true')!r}）→ 会被静默跳过；写 true 不要加引号")
         cid = case.get("id")
         if cid:
             seen_ids.setdefault(str(cid), []).append(i)
     for cid, where in seen_ids.items():
         if len(where) > 1:
-            rep.add(where[0], "id", "ERROR", f"编号重复 {cid!r}，出现在行 {where}")
+            rep.add(where[0], "id", "ERROR", f"编号重复 {cid!r}，出现在第 {where} 条")
 
     # ---------- 输出 ----------
     print("=" * 78)
-    print(f"预检：{sheet_name}   执行行 {len(exec_rows)} / 数据行 {len(rows)}"
+    print(f"预检：{sheet_name}   执行用例 {len(exec_rows)} / 全部用例 {len(cases)}"
           f"{'  （含留位行 --all）' if show_all else ''}")
     print("=" * 78)
     if not rep.items:
         print("无问题。可以跑 pytest。")
         return 0, 0
 
-    col_of = {k: i + 1 for i, k in enumerate(keys)}
     for row_no, key, level, msg in sorted(rep.items, key=lambda x: (x[0], x[2] != "ERROR")):
-        col = col_of.get(key, "?")
-        print(f"[行{row_no}][{key}·第{col}列][{level}] {msg}")
+        print(f"[#{row_no}][{key}][{level}] {msg}")
 
     err = rep.count("ERROR")
     warn = rep.count("WARN")
@@ -363,37 +365,35 @@ def _run_sheet(wb, sheet_name, show_all):
 def main():
     sheet_name = os.getenv("WORKSHEET", "")
     if not sheet_name:
-        print("请指定 Sheet：WORKSHEET=批F_温控回归 python utils/precheck.py")
-        print("        全量：WORKSHEET=ALL python utils/precheck.py")
+        print("请指定批次：WORKSHEET=批F_温控回归 python utils/precheck.py")
+        print("      全量：WORKSHEET=ALL python utils/precheck.py")
         return 2
 
     show_all = "--all" in sys.argv
-    wb = load_workbook(WORKBOOK, data_only=True)
+    sheets = load_all()
+    if not sheets:
+        print(f"[FATAL] {os.path.join(_ROOT, 'data', 'cases')} 下没有 yml 用例文件")
+        return 1
 
     # 全量预检：与 excel_util 用同一份执行顺序，避免「预检顺序」和「跑的顺序」不一致
     if sheet_name.strip().upper() == "ALL":
-        from utils.excel_util import SHEET_ORDER
-        names = [n for n in SHEET_ORDER if n in wb.sheetnames]
-        names += [n for n in wb.sheetnames if n not in SHEET_ORDER]
+        names = ordered_names(sheets)
         total_err = total_warn = 0
         for n in names:
-            e, w = _run_sheet(wb, n, show_all)
+            e, w = _run_sheet(n, sheets[n], show_all)
             total_err += e
             total_warn += w
-        wb.close()
         print("=" * 78)
-        print(f"全量汇总：{len(names)} 个 Sheet，"
+        print(f"全量汇总：{len(names)} 个批次，"
               f"合计 {total_err} 处阻断 / {total_warn} 处提示")
         print("=" * 78)
         return 1 if total_err else 0
 
-    if sheet_name not in wb.sheetnames:
-        print(f"[FATAL] 没有 Sheet {sheet_name!r}，现有：{wb.sheetnames}")
-        wb.close()
+    if sheet_name not in sheets:
+        print(f"[FATAL] 没有批次 {sheet_name!r}，现有：{ordered_names(sheets)}")
         return 1
 
-    err, _ = _run_sheet(wb, sheet_name, show_all)
-    wb.close()
+    err, _ = _run_sheet(sheet_name, sheets[sheet_name], show_all)
     return 1 if err else 0
 
 

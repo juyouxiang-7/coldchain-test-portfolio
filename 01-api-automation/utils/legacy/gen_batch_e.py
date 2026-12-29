@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""从 docs/relation-matrix.csv 机械生成「批E_REL矩阵」sheet 追加到 data/测试数据.xlsx。
+"""【已停用 · 仅作历史参考，跑不起来】2026-12-29 用例事实源迁到 data/cases/*.yml。
+
+原因：源文件 docs/relation-matrix.csv 不在本仓库（REPO 是旧机器路径），批E 的 102 条
+早已转存进 xlsx、现为 data/cases/批E_REL矩阵.yml，人工维护；本脚本的写表逻辑还指向
+D:\\py_all_project\\... 的旧 xlsx。
+
+历史说明（原样保留）——从 docs/relation-matrix.csv 机械生成「批E_REL矩阵」sheet 追加到 data/测试数据.xlsx。
 
 设计（2026-11-18）：
 - 单步执行组（is_true=True）：引用无效新增 / 删除被拒（基线被引用父，实查锚点）/ 逻辑引用行为确认
@@ -268,4 +274,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("已停用：批E 在 data/cases/批E_REL矩阵.yml 人工维护；源 CSV 不在本仓库")

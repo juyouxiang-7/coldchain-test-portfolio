@@ -1,38 +1,22 @@
-from openpyxl import load_workbook
+# -*- coding: utf-8 -*-
+"""用例读取层：读 data/cases/*.yml（一批一个文件，批A~批F）。
+
+2026-12-29 从 data/测试数据.xlsx 迁到 YAML（原因见 utils/xlsx_to_yml.py 头）。
+对外接口保持不变：get_excel() 返回 case dict 列表，pytest 参数化、precheck、
+run.py 统计都走这里，迁移不用改用例写法。
+"""
+import os
+
+import yaml
+
 from config.config import *
 
+# 用例字段（与 data/cases/README.md 的字段表一致；顺序即 YAML 里字段顺序）
+KEYS = ["is_true", "id", "feature", "story", "title", "method", "path", "headers",
+        "params", "data", "json", "files", "check", "expected", "sql_check",
+        "sql_expected", "jsonExdata", "sqlExdata", "prio", "role", "note", "pre_sql"]
 
-def _iter_cases(worksheet, with_source=False):
-    """读单个 Sheet，返回 is_true 为真的用例列表（字段已去空格）。
-
-    with_source=True 时给每条补 _sheet / _row：
-    全量模式（WORKSHEET=ALL）下两百条混在同一份报告里，失败行必须能定位回
-    「哪个 Sheet 的第几行」，否则只知道用例编号、不知道去哪个表改。
-    """
-    # 表头 key 同样清洗：手填时多敲一个空格，dict 就取不到值，整批字段变 None
-    keys = [cell.value for cell in worksheet[2]]
-    keys = [k.strip() if isinstance(k, str) else k for k in keys]
-
-    cases = []
-    for row_no, row in enumerate(worksheet.iter_rows(min_row=3, values_only=True), start=3):
-        dict_data = dict(zip(keys, row))
-        # 单元格文本统一去前后空格。
-        # 2026-12-13 批F 实测：method 填成 ' PUT'，urllib3 直接抛
-        # `Method cannot contain non-token characters`，报错点在协议的深层栈里，
-        # 看不出是表格空格导致；headers 前导空格、pre_sql 前导空格同理。
-        # 读入即清洗，一处覆盖所有列，批A~E 一并受益。
-        dict_data = {k: (v.strip() if isinstance(v, str) else v)
-                     for k, v in dict_data.items()}
-        if dict_data["is_true"] != True:
-            continue
-        if with_source:
-            dict_data["_sheet"] = worksheet.title
-            dict_data["_row"] = row_no
-        cases.append(dict_data)
-    return cases
-
-
-# 全量模式的执行顺序（不按 Excel 表页先后，按依赖关系）。
+# 全量模式的执行顺序（不按文件名先后，按依赖关系）。
 # 批A 会打 401 触发 reset_sessions、批F 有 pre_sql 造数，顺序颠倒会让「谁污染了谁」
 # 这类失败无法复现；固定顺序后才能说「这条红了是产品问题，不是上一条留下的坑」。
 SHEET_ORDER = [
@@ -45,24 +29,83 @@ SHEET_ORDER = [
 ]
 
 
+def _read_file(path):
+    with open(path, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or []
+    if not isinstance(data, list):
+        raise ValueError("%s：顶层应为用例列表（每条以 - 开头）" % os.path.basename(path))
+    return data
+
+
+def load_all(cases_dir=None):
+    """读 data/cases/ 下全部 yml，返回 {批名: [case dict, ...]}。
+
+    批名 = 文件名去掉 .yml（如「批F_温控回归」）。
+    """
+    d = cases_dir or CASES_DIR
+    out = {}
+    if not os.path.isdir(d):
+        return out
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith((".yml", ".yaml")):
+            continue
+        out[fn.rsplit(".", 1)[0]] = _read_file(os.path.join(d, fn))
+    return out
+
+
+def ordered_names(sheets):
+    """执行顺序：SHEET_ORDER 里的批次在前（依赖关系定死），新增批次追加在末尾。"""
+    names = [n for n in SHEET_ORDER if n in sheets]
+    names += [n for n in sheets if n not in SHEET_ORDER]
+    return names
+
+
+def _iter_cases(name, cases, with_source=False):
+    """把 YAML 的用例列表转成执行用的 dict 列表。
+
+    - 缺的 key 补 None（YAML 里空字段不写，省得每个文件塞一堆 null）；
+    - 字符串统一去首尾空格（与 Excel 版读取行为一致，防 ' PUT' 这类手填错）：
+      2026-12-13 批F 实测 method 填成 ' PUT'，urllib3 直接抛
+      `Method cannot contain non-token characters`，报错点在协议的深层栈里，
+      看不出是空格导致；headers 前导空格、pre_sql 前导空格同理。
+      读入即清洗，一处覆盖所有字段，批A~F 一并受益。
+    - 只返回 is_true 为真布尔 True 的行；
+    with_source=True 时补 _sheet / _row（_row = 该批 YAML 里第几条，1 起）：
+    全量模式两百条混在一份报告里，失败行要能定位回「哪个文件第几条」。
+    """
+    out = []
+    for idx, raw in enumerate(cases, start=1):
+        if not isinstance(raw, dict):
+            raise ValueError("%s 第 %d 条不是字典（YAML 缩进或 - 位置错了）" % (name, idx))
+        case = {k: raw.get(k) for k in KEYS}
+        for k, v in raw.items():
+            if k not in case:
+                case[k] = v
+        case = {k: (v.strip() if isinstance(v, str) else v) for k, v in case.items()}
+        if case.get("is_true") is not True:
+            continue
+        if with_source:
+            case["_sheet"] = name
+            case["_row"] = idx
+        out.append(case)
+    return out
+
+
 def get_excel():
     """WORKSHEET 正常时为单批；为 ALL 时按 SHEET_ORDER 汇总全部批次。
 
-    ALL 模式的意义：197 条散在 6 个 Sheet，原来跑全量要执行 6 次 pytest、
+    ALL 模式的意义：204 条散在 6 个批次，原来跑全量要执行 6 次 pytest、
     出 6 份报告，CI 上等于没有全量回归。汇总后一条命令、一份汇总。
     """
-    workbook = load_workbook(WORKBOOK)
-    try:
-        if str(WORKSHEET).strip().upper() == "ALL":
-            # 命名表优先，未列进 SHEET_ORDER 的新表追加在末尾（不会漏跑）
-            names = [n for n in SHEET_ORDER if n in workbook.sheetnames]
-            names += [n for n in workbook.sheetnames if n not in SHEET_ORDER]
-            dict_list = []
-            for name in names:
-                dict_list.extend(_iter_cases(workbook[name], with_source=True))
-            return dict_list
-        # 2.找到对的表
-        return _iter_cases(workbook[WORKSHEET])
-    finally:
-        # 4.关闭文件
-        workbook.close()
+    sheets = load_all()
+    if not sheets:
+        raise FileNotFoundError("data/cases/ 下没有 yml 用例文件")
+    target = str(WORKSHEET).strip()
+    if target.upper() == "ALL":
+        dict_list = []
+        for name in ordered_names(sheets):
+            dict_list.extend(_iter_cases(name, sheets[name], with_source=True))
+        return dict_list
+    if target not in sheets:
+        raise KeyError("没有批次 %r，现有：%s" % (target, ordered_names(sheets)))
+    return _iter_cases(target, sheets[target])

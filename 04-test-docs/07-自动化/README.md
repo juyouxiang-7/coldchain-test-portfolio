@@ -1,12 +1,12 @@
 # 自动化工程
 
-两套 pytest 工程：接口工程带 `run.py` 入口（Excel 驱动），UI 工程是 Playwright + pytest（直接 `pytest` 运行）。管的是**能稳定断言**的那部分，管不了的交给 [08-脚本](../08-脚本/) 的探针与手工清单。
+两套 pytest 工程：接口工程带 `run.py` 入口（YAML 数据驱动），UI 工程是 Playwright + pytest（直接 `pytest` 运行）。管的是**能稳定断言**的那部分，管不了的交给 [08-脚本](../08-脚本/) 的探针与手工清单。
 
 代码在仓库根：`01-api-automation/` 与 `02-ui-automation/`（2026-12-26 起 UI 为 Playwright 工程，原 Selenium 118 条已撤下，历史文档保留在 `02-ui-automation/docs/`）。
 
 | 工程 | 用例 | 手段 | 耗时 |
 |---|---|---|---|
-| [01-api-automation](../../01-api-automation/) | 结项 157 → 现 204 | requests + Excel 驱动 + pymysql 双层断言 | 约 22 秒（6 批分进程） |
+| [01-api-automation](../../01-api-automation/) | 结项 157 → 现 204 | requests + YAML 数据驱动 + pymysql 双层断言 | 约 22 秒（6 批分进程） |
 | [02-ui-automation](../../02-ui-automation/) | 162 条 / 52 文件 | Playwright + pytest + 页面对象模式 | 约 3.5 分钟（顺序全量） |
 
 接口工程产物在 `01-api-automation/report/`（按时间戳）；UI 工程产物在 `02-ui-automation/reports/`（运行产物不入库，CI 以 artifact 上传）。
@@ -29,7 +29,7 @@ UI 工程另有 `LOGIN_PASSWORD`（默认值见 `02-ui-automation/config.py`，C
 
 ## 接口工程
 
-Excel 驱动的用例库 `01-api-automation/data/测试数据.xlsx`，一批一个 sheet。
+YAML 驱动的用例库 `01-api-automation/data/cases/*.yml`，一批一个文件（2026-12-29 从 `data/测试数据.xlsx` 迁来：xlsx 是二进制，git diff 不可读、改一行看不出改了什么；迁移时 6 文件 326 条逐条比对一致，字段说明见 `data/cases/README.md`）。
 
 ```bash
 python 01-api-automation/run.py --check                            # 预检：依赖、服务可达、库可连、用例表预检
@@ -41,11 +41,11 @@ python 01-api-automation/run.py --sheets                           # 只列批�
 
 六批：批A 权限与会话（24）、批B 行为确认（34）、批C P0 场景（33）、批D 全量 API（39）、批E REL 矩阵（34）、批F 温控回归（40）。
 
-`--sheet all` 按固定顺序 A→B→C→D→E→F 跑，与 `WORKSHEET=ALL pytest` 共用 `utils/excel_util.SHEET_ORDER`。顺序不能按 Excel 页序：批F 有 40 条 `pre_sql` 造数，排前面会污染后面批次的统计断言。
+`--sheet all` 按固定顺序 A→B→C→D→E→F 跑，与 `WORKSHEET=ALL pytest` 共用 `utils/excel_util.SHEET_ORDER`。顺序不能按文件名字典序：批F 有 40 条 `pre_sql` 造数，排前面会污染后面批次的统计断言。
 
 每批独立子进程，一批挂了不影响后面的；退出码汇总，适合挂 CI。产物在 `report/`：Markdown 报告、按批拆分的 `api_all.批*.xml`（JUnit）、`summary.json`。
 
-**用例表预检（`utils/precheck.py`）**：Excel 是我们手填的，手误有三种——拼写（`form` 写错）、空格（`method` 填成 `' PUT'`）、隐性错（请求头键名拼错但请求照样 200）。`run.py` 体检第 4 步自动调用它，有 ERROR（阻断项）直接 `[FAIL]` 中止、不进 pytest；WARN 只提示不拦。单独看明细：`WORKSHEET=ALL python utils/precheck.py`（只读，不连库不发请求）。
+**用例表预检（`utils/precheck.py`）**：用例是我们手填的，手误有三种——拼写（`form` 写错）、空格（`method` 填成 `' PUT'`）、隐性错（请求头键名拼错但请求照样 200）。`run.py` 体检第 4 步自动调用它，有 ERROR（阻断项）直接 `[FAIL]` 中止、不进 pytest；WARN 只提示不拦。单独看明细：`WORKSHEET=ALL python utils/precheck.py`（只读，不连库不发请求）。
 
 ## UI 工程
 

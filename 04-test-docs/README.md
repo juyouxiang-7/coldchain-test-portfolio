@@ -26,7 +26,7 @@
 | 654 / 627 / 27 | 用例总数 / 通过 / 观察 | 2026-11-23 结项 | 否 | `03-测试用例/用例库_654条.xlsx` |
 | 275 = 接口 157 + UI 118 | 能一键复跑的自动化 | 结项时点 | 否 | `06-测试报告/结项主文档.md` |
 | 275 / 654 ≈ 42% | 自动化覆盖率 | 结项时点 | 否 | 同上 |
-| 204 | 接口自动化执行条数 | 现在 | 是 | [`../01-api-automation/data/测试数据.xlsx`](../01-api-automation/data/测试数据.xlsx)，6 个 Sheet 的 `is_true` 计数 |
+| 204 | 接口自动化执行条数 | 现在 | 是 | [`../01-api-automation/data/cases/`](../01-api-automation/data/cases/)，6 个 YAML 批次的 `is_true` 计数 |
 | 162 | UI 自动化执行条数（Playwright，原 Selenium 118 已撤下） | 2026-12-26 起 | 是 | [`../02-ui-automation/`](../02-ui-automation/)，`docs/playwright-ui-test-list.md` |
 | 366 / 654 ≈ 56% | 当前自动化覆盖率 | 现在 | 是 | 204 + 162 |
 | 172 | 缺陷台账有效条数（编号 1~174，87/122 空缺） | 现在 | 是 | [`05-BUG闭环/缺陷台账.md`](05-BUG闭环/缺陷台账.md) |

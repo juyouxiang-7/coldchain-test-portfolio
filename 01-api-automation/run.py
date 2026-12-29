@@ -40,7 +40,7 @@ os.chdir(ROOT)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-REQUIRED = ["requests", "pymysql", "openpyxl", "allure", "jinja2", "pytest"]
+REQUIRED = ["requests", "pymysql", "yaml", "allure", "jinja2", "pytest"]
 # 本机唯一装齐依赖的解释器；不再自动切换，缺包就直接报
 PY_HINT = r"D:\python\python.exe"
 
@@ -94,29 +94,15 @@ def check_runtime():
     sys.exit(2)
 
 
-def load_workbook_info(workbook_path):
-    """返回 {sheet: 用例条数}；文件不存在返回 None。"""
-    if not os.path.exists(workbook_path):
+def load_cases_info(cases_dir):
+    """返回 {批名: 用例条数}（is_true=True 的）；目录不存在返回 None。"""
+    if not os.path.isdir(cases_dir):
         return None
-    from openpyxl import load_workbook
-    wb = load_workbook(workbook_path, read_only=True)
-    try:
-        info = {}
-        for ws in wb.worksheets:
-            keys = [c.value for c in next(ws.iter_rows(min_row=2, max_row=2))]
-            try:
-                flag = keys.index("is_true")
-            except ValueError:
-                info[ws.title] = 0
-                continue
-            n = 0
-            for row in ws.iter_rows(min_row=3, values_only=True):
-                if len(row) > flag and row[flag] is True:
-                    n += 1
-            info[ws.title] = n
-        return info
-    finally:
-        wb.close()
+    from utils.excel_util import load_all
+    sheets = load_all(cases_dir)
+    return {name: sum(1 for c in cases
+                      if isinstance(c, dict) and c.get("is_true") is True)
+            for name, cases in sheets.items()}
 
 
 def http_ping(url, timeout=5):
@@ -149,13 +135,13 @@ def run_precheck(sheet):
 def preflight(base_url, sheet, info):
     """体检。返回 True 表示可以跑。"""
     ok = True
-    _rule("1. 数据文件")
-    wb_path = os.path.join(ROOT, "data", "测试数据.xlsx")
+    _rule("1. 用例数据")
+    cases_dir = os.path.join(ROOT, "data", "cases")
     if info is None:
-        _out("[FAIL] 找不到 %s" % wb_path)
+        _out("[FAIL] 找不到目录 %s" % cases_dir)
         ok = False
     else:
-        _out("[ OK ] 测试数据.xlsx，共 %d 个批次 / %d 条用例"
+        _out("[ OK ] data/cases/（yml），共 %d 个批次 / %d 条用例"
              % (len(info), sum(info.values())))
         if sheet and sheet not in info:
             _out("[FAIL] 批次「%s」不存在。可选：%s" % (sheet, " / ".join(info)))
@@ -641,11 +627,11 @@ def main():
     want_all = (args.sheet or "").lower() in ("all", "*")
     sheet = None if want_all else (args.sheet or cfg.WORKSHEET)
     base_url = (args.base_url or cfg.BASE_URL).rstrip("/")
-    info = load_workbook_info(os.path.join(ROOT, "data", "测试数据.xlsx"))
+    info = load_cases_info(os.path.join(ROOT, "data", "cases"))
 
     if args.sheets:
         if info is None:
-            _out("[FAIL] 找不到 data/测试数据.xlsx")
+            _out("[FAIL] 找不到 data/cases/")
             return 2
         _out("可用批次（%d 个，共 %d 条）：" % (len(info), sum(info.values())))
         for k, v in info.items():

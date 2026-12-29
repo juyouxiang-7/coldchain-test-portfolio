@@ -154,7 +154,7 @@ python 05-quality-gate/scan_deps.py --insecure --write-baseline 05-quality-gate/
 
 ### 数据表里的口令：改成占位符
 
-xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。实际结果：`data/测试数据.xlsx` 里 `TC-AUTH-001` 的请求体写死了旧口令，数据库口令一换，这条用例就成了唯一的红灯（401）。
+xlsx 是二进制，`scan_secrets.py` 按文本匹配读不到里面的明文。实际结果：`data/测试数据.xlsx` 里 `TC-AUTH-001` 的请求体写死了旧口令，数据库口令一换，这条用例就成了唯一的红灯（401）。（2026-12-29 用例已迁为 `data/cases/*.yml`，xlsx 删了；现在明文进 git 更容易被扫出，所以 `__DEMO_PASSWORD__` 占位符机制照旧保留。）
 
 - 数据表：`"password":"__DEMO_PASSWORD__"`，由 `01-api-automation/analyse_case.py` 的 `_inject_demo_password()` 组装请求时替换成 `config.DEMO_PASSWORD`
 - 用例库（文档性文字）：`"password":"<演示口令>"`，只作说明，不参与执行

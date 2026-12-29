@@ -1,0 +1,938 @@
+# 批E_REL矩阵 —— 用例事实源（YAML，可直接改；改完跑 run.py --check 或 utils/precheck.py）
+# 字段说明见 data/cases/README.md；`is_true: true` 才会被执行
+- is_true: true
+  id: REL-001
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: goods.supplier_id 新增时引用不存在的 supplier.id
+  method: POST
+  path: /goods/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"goodsNo":"E-G-{{RUN_ID}}","goodsName":"E测货","goodsCategory":"冷冻","supplierId":99999999,"standardTemp":4,"standardHumidity":70,"shelfLife":7,"unit":"吨","price":100,"status":1}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-002
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: goods.supplier_id 引用合法存在的 supplier.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-003
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 supplier 记录（被 goods.supplier_id 引用）
+  method: DELETE
+  path: /supplier/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('goods', 'supplier_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-004
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: purchase_order.supplier_id 新增时引用不存在的 supplier.id
+  method: POST
+  path: /purchase/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"orderNo":"E-PO-S-{{RUN_ID}}","supplierId":99999999,"warehouseId":1,"totalAmount":1000,"currency":"CNY"}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-005
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: purchase_order.supplier_id 引用合法存在的 supplier.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-006
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 supplier 记录（被 purchase_order.supplier_id 引用）
+  method: DELETE
+  path: /supplier/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('purchase_order', 'supplier_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-007
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: purchase_order.warehouse_id 新增时引用不存在的 warehouse.id
+  method: POST
+  path: /purchase/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"orderNo":"E-PO-W-{{RUN_ID}}","supplierId":1,"warehouseId":99999999,"totalAmount":1000,"currency":"CNY"}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-008
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: purchase_order.warehouse_id 引用合法存在的 warehouse.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-009
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 warehouse 记录（被 purchase_order.warehouse_id 引用）
+  method: DELETE
+  path: /warehouse/3
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('purchase_order', 'warehouse_id')=3)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-010
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: purchase_order_item.goods_id 新增时引用不存在的 goods.id
+  method: POST
+  path: /item/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"orderNo":"PO-20260515-001","goodsId":99999999,"goodsNum":1,"unitPrice":1,"subtotal":1}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-011
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: purchase_order_item.goods_id 引用合法存在的 goods.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-012
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 goods 记录（被 purchase_order_item.goods_id 引用）
+  method: DELETE
+  path: /goods/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('purchase_order_item', 'goods_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-013
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_route.start_warehouse_id 新增时引用不存在的 warehouse.id
+  method: POST
+  path: /route/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeName":"E线S-{{RUN_ID}}","startPoint":"A","endPoint":"B","routeDistance":100,"expectedDuration":60,"routeStatus":1,"startWarehouseId":99999999}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-014
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_route.start_warehouse_id 引用合法存在的 warehouse.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-015
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 warehouse 记录（被 transport_route.start_warehouse_id 引用）
+  method: DELETE
+  path: /warehouse/2
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('transport_route', 'start_warehouse_id')=2)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-016
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_route.end_warehouse_id 新增时引用不存在的 warehouse.id
+  method: POST
+  path: /route/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeName":"E线E-{{RUN_ID}}","startPoint":"A","endPoint":"B","routeDistance":100,"expectedDuration":60,"routeStatus":1,"endWarehouseId":99999999}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-017
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_route.end_warehouse_id 引用合法存在的 warehouse.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-018
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 warehouse 记录（被 transport_route.end_warehouse_id 引用）
+  method: DELETE
+  path: /warehouse/3
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('transport_route', 'end_warehouse_id')=3)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: false
+  id: REL-019
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_route_node.route_id 新增时引用不存在的 transport_route.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-020
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_route_node.route_id 引用合法存在的 transport_route.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-021
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 transport_route 记录（被 transport_route_node.route_id 引用）
+  method: DELETE
+  path: /route/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('transport_route_node', 'route_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: false
+  id: REL-022
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_route_node.node_id 新增时引用不存在的 logistics_node.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-023
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_route_node.node_id 引用合法存在的 logistics_node.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-024
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 logistics_node 记录（被 transport_route_node.node_id 引用）
+  method: DELETE
+  path: /logisticsNode/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('transport_route_node', 'node_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-025
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_task.route_id 新增时引用不存在的 transport_route.id
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"routeId":99999999,"cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-026
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_task.route_id 引用合法存在的 transport_route.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-027
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 transport_route 记录（被 transport_task.route_id 引用）
+  method: DELETE
+  path: /route/1
+  check: $.code
+  expected: 400
+  sql_check: select count(*) from transport_route where id=1
+  sql_expected: 1
+  prio: P1
+  role: admin
+  note: 业务层前置拦截：TransportRouteServiceImpl.delete 先算 countTasks+countRouteNodes（route 1 实查 143 条任务），>0 抛 RuntimeException → GlobalExceptionHandler 转 400。判读：400=业务友好（预期）/ 409=落到 DB 外键（业务校验被绕过）/ 500=异常未映射 / 200=严重缺口。sql_expected=1 证「记录仍在」，即被拒绝而非删了报错。任务数随基线变，故只断 code 不断文案
+- is_true: true
+  id: REL-028
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_task.vehicle_id 新增时引用不存在的 vehicle.id
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"vehicleId":99999999,"cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-029
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_task.vehicle_id 引用合法存在的 vehicle.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-030
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 vehicle 记录（被 transport_task.vehicle_id 引用）
+  method: DELETE
+  path: /vehicle/delete/1
+  check: $.code
+  expected: 400
+  sql_check: select count(*) from vehicle where id=1
+  sql_expected: 1
+  prio: P1
+  role: admin
+  note: VehicleServiceImpl.delete 只数「未完成任务」(task_status 0/1)，vehicle 1 实查 135 条 status=0 → 400。对照 REL-039：customs_vehicle_id 不在该校验范围，同一「删被引用车辆」会落到 DB 外键变 409。两层的差别正是本组要钉的
+- is_true: true
+  id: REL-031
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_task.driver_id 新增时引用不存在的 driver.id
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"driverId":99999999,"cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-032
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_task.driver_id 引用合法存在的 driver.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-033
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 driver 记录（被 transport_task.driver_id 引用）
+  method: DELETE
+  path: /driver/1
+  check: $.code
+  expected: 400
+  sql_check: select count(*) from driver where id=1
+  sql_expected: 1
+  prio: P1
+  role: admin
+  note: DriverServiceImpl.delete 只数 driver_id 的未完成任务（driver 1 实查 37 条 status=0）→ 400；它不查 customs_driver_id，那一侧见 REL-036（409）。sql=1 证记录仍在
+- is_true: true
+  id: REL-034
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_task.customs_driver_id 新增时引用不存在的 driver.id
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"customsDriverId":99999999,"cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-035
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_task.customs_driver_id 引用合法存在的 driver.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-036
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 driver 记录（被 transport_task.customs_driver_id 引用）
+  method: DELETE
+  path: /driver/99001
+  check: $.code
+  expected: 409
+  sql_check: select count(*) from driver where id=99001 and vehicle_plate='BATCHF-PLATE-99001'
+  sql_expected: 1
+  prio: P1
+  role: admin
+  note: 自建 driver/vehicle/task 三件套（id 99001，引用它的任务 status=2 已完成）。业务层只数 driver_id 未完成（0 条）→ 放行 → unbindByDriverId 已解绑 → deleteById 被外键 transport_task.customs_driver_id(NO ACTION) 拒绝 → DataIntegrityViolationException → 409。sql 断言 vehicle_plate 仍为原值 = 解绑随事务回滚（delete 上有 @Transactional）。若 sql=0，说明「删除失败但解绑已生效」= 部分执行缺陷，按 BUG 提
+  pre_sql: delete from transport_task where id=99001 ;; delete from vehicle where id=99001 ;; delete from driver where id=99001 ;; insert into driver (id,driver_name,phone,license_no,vehicle_plate,status) values (99001,'批E临时司机','13900009901','BATCHF99001','BATCHF-PLATE-99001','active') ;; insert into vehicle (id,plate_no,vehicle_type,driver_id) values (99001,'BATCHF-PLATE-99001','冷链车',99001) ;; insert into transport_task (id,task_no,route_id,vehicle_id,driver_id,customs_driver_id,cargo_type,require_temp,plan_start_time,plan_end_time,task_status,deleted) values (99001,'BATCHF-REL-036',2,1,1,99001,'冷藏货物',0.0,'2020-01-01 08:00:00','2020-01-01 18:00:00',2,0)
+- is_true: true
+  id: REL-037
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_task.customs_vehicle_id 新增时引用不存在的 vehicle.id
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"customsVehicleId":99999999,"cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-038
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_task.customs_vehicle_id 引用合法存在的 vehicle.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-039
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 vehicle 记录（被 transport_task.customs_vehicle_id 引用）
+  method: DELETE
+  path: /vehicle/delete/99002
+  check: $.code
+  expected: 409
+  sql_check: select count(*) from vehicle where id=99002
+  sql_expected: 1
+  prio: P1
+  role: admin
+  note: 自建 vehicle+task（id 99002，引用任务 status=2）。customs_vehicle_id 不在 VehicleServiceImpl 校验范围 → 409 由 DB 外键兜底，与 REL-030 的 400 构成对照。sql=1 证车辆仍在
+  pre_sql: delete from transport_task where id=99002 ;; delete from vehicle where id=99002 ;; insert into vehicle (id,plate_no,vehicle_type) values (99002,'BATCHF-PLATE-99002','冷链车') ;; insert into transport_task (id,task_no,route_id,vehicle_id,driver_id,customs_vehicle_id,cargo_type,require_temp,plan_start_time,plan_end_time,task_status,deleted) values (99002,'BATCHF-REL-039',2,1,1,99002,'冷藏货物',0.0,'2020-01-01 08:00:00','2020-01-01 18:00:00',2,0)
+- is_true: false
+  id: REL-040
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: transport_exception.task_id 新增时引用不存在的 transport_task.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-041
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: transport_exception.task_id 引用合法存在的 transport_task.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: false
+  id: REL-042
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 transport_task 记录（被 transport_exception.task_id 引用）
+  prio: P1
+  note: 下一波：无删除端点映射
+- is_true: true
+  id: REL-043
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: vehicle.driver_id 新增时引用不存在的 driver.id
+  method: POST
+  path: /vehicle/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"plateNo":"E-VH-{{RUN_ID}}","vehicleType":"冷藏车","maxLoad":10,"tempMin":-18,"tempMax":8,"driverId":99999999}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-044
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: vehicle.driver_id 引用合法存在的 driver.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-045
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 driver 记录（被 vehicle.driver_id 引用）
+  method: DELETE
+  path: /driver/7
+  check: $.code
+  expected: 409
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('vehicle', 'driver_id')=7)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: true
+  id: REL-046
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: sys_user.role_id 新增时引用不存在的 sys_role.id
+  method: POST
+  path: /user/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"username":"E-U-{{RUN_ID}}","password":"Abc12345@","realName":"E测用户","roleId":99999999,"status":1}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：引用无效应 400（500=未处理缺口，200=校验缺失缺口）锚点id=99999999 TP:400 拒绝且错误信息指明字段（不应 500）
+- is_true: false
+  id: REL-047
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: sys_user.role_id 引用合法存在的 sys_role.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-048
+  feature: 数据关联-引用完整性
+  story: 删除被拒
+  title: 删除 sys_role 记录（被 sys_user.role_id 引用）
+  method: DELETE
+  path: /role/1
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：删被引用父(实查锚点 ('sys_user', 'role_id')=1)应被拒；400=业务友好 / 500=DB拒未处理(挂不友好缺口) / 200=严重缺口
+- is_true: false
+  id: REL-049
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: sys_role_permission.role_id 新增时引用不存在的 sys_role.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-050
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: sys_role_permission.role_id 引用合法存在的 sys_role.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-051
+  feature: 数据关联-引用完整性
+  story: 删除级联
+  title: 删除 sys_role 记录（被 sys_role_permission.role_id 引用）
+  method: DELETE
+  path: /role/9901
+  check: $.code
+  expected: 200
+  sql_check: select (select count(*) from sys_role where id=9901) + (select count(*) from sys_role_permission where role_id=9901)
+  sql_expected: 0
+  prio: P1
+  role: admin
+  note: 自建 role+关联行（9901，不绑任何用户，避开「角色在用」400）。sys_role_permission.role_id 外键为 ON DELETE CASCADE，Controller 另有 removeAllPermissions，两个机制指向同一结果，本用例只证结果不区分是谁删的。sql 把两表 count 相加断 0：一张漏清就红
+  pre_sql: delete from sys_role_permission where role_id=9901 ;; delete from sys_role where id=9901 ;; insert into sys_role (id,role_name,role_code,remark) values (9901,'批E临时角色','BATCHF_TMP_ROLE','关系完整性验证，用后即删') ;; insert into sys_role_permission (id,role_id,permission_id) values (9901,9901,4)
+- is_true: false
+  id: REL-052
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: sys_role_permission.permission_id 新增时引用不存在的 sys_permission.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-053
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: sys_role_permission.permission_id 引用合法存在的 sys_permission.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: false
+  id: REL-054
+  feature: 数据关联-引用完整性
+  story: 删除级联
+  title: 删除 sys_permission 记录（被 sys_role_permission.permission_id 引用）
+  prio: P1
+  note: 接口层不可达（已核实）：SysPermissionController 只有 GET /list 与 GET /byRole/{roleId}，无任何删除端点，CASCADE 行为无法从接口触发。挂账为覆盖缺口——若将来加删除端点再转正
+- is_true: false
+  id: REL-055
+  feature: 数据关联-引用有效性
+  story: 引用无效新增
+  title: sys_user_permission.user_id 新增时引用不存在的 sys_user.id
+  prio: P1
+  note: 下一波：无 API 写入端点暴露该 FK，接口层不可达（缺口待挂账）
+- is_true: false
+  id: REL-056
+  feature: 数据关联-引用有效性
+  story: 引用有效正向
+  title: sys_user_permission.user_id 引用合法存在的 sys_user.id
+  prio: P2
+  note: ✅继承：批D 全量API 自建→查 正向 CRUD 链已覆盖
+- is_true: true
+  id: REL-057
+  feature: 数据关联-引用完整性
+  story: 删除级联
+  title: 删除 sys_user 记录（被 sys_user_permission.user_id 引用）
+  method: DELETE
+  path: /user/delete/99001
+  check: $.code
+  expected: 200
+  sql_check: select (select count(*) from sys_user where id=99001) + (select count(*) from sys_user_permission where user_id=99001)
+  sql_expected: 0
+  prio: P1
+  role: admin
+  note: 自建 user+关联行（99001，role_id=3 只读），既避开 admin 自删保护(BUG-109)也避开最后一管理员保护(BUG-132)。sys_user_permission.user_id 为 ON DELETE CASCADE，sql 两表 count 相加断 0。占位口令非真实凭据、不可登录
+  pre_sql: delete from sys_user_permission where user_id=99001 ;; delete from sys_user where id=99001 ;; insert into sys_user (id,username,password,real_name,role_id,status) values (99001,'batchf_rel_user','placeholder_no_login','批E临时用户',3,1) ;; insert into sys_user_permission (id,user_id,permission_code) values (99001,99001,'biz:read')
+- is_true: true
+  id: REL-058
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: purchase_order.order_no 引用不存在于 transport_task.order_no
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"orderNo":"E-NOSUCH-PO-{{RUN_ID}}","cargoType":"E测货","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：任务引用不存在订单号应 400（⚠️行为确认：200=校验缺失缺口）
+- is_true: false
+  id: REL-059
+  feature: 数据关联-混存一致性
+  story: 混存一致性
+  title: purchase_order.order_no 与 transport_task.order_no 关联值格式/语义一致
+  prio: P2
+  note: 挂账/下一波：monitor 数值口径 vs temperature 字符串口径，整改随 BUG-22
+- is_true: true
+  id: REL-060
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: purchase_order.order_no 引用不存在于 customs_declaration.order_no
+  method: POST
+  path: /customs/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"orderNo":"E-NOSUCH-PO-{{RUN_ID}}","cargoName":"E测货","origin":"泰国","weight":1,"value":100,"port":"友谊关"}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：报关引用不存在订单号应 400（⚠️行为确认：200=校验缺失缺口）
+- is_true: false
+  id: REL-061
+  feature: 数据关联-混存一致性
+  story: 混存一致性
+  title: purchase_order.order_no 与 customs_declaration.order_no 关联值格式/语义一致
+  prio: P2
+  note: 挂账/下一波：monitor 数值口径 vs temperature 字符串口径，整改随 BUG-22
+- is_true: true
+  id: REL-062
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: temperature.task_id 引用不存在于 transport_task.task_no
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":"E-NOSUCH-TK-{{RUN_ID}}","vehiclePlate":"TH-12345","currentTemp":4.0,"minTemp":2,"maxTemp":8,"status":1,"recordTime":"2026-11-18T15:00:00","location":"E测"}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：温度引用不存在任务号应 400（⚠️行为确认；BUG-22 混存口径延伸）
+- is_true: false
+  id: REL-063
+  feature: 数据关联-混存一致性
+  story: 混存一致性
+  title: temperature.task_id 与 transport_task.task_no 关联值格式/语义一致
+  prio: P1
+  note: 挂账：BUG-22 口径混存（temperature 存 taskNo 字符串）；E 组行为确认定性后统一整改
+- is_true: true
+  id: REL-064
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: transport_monitor.task_id/vehicle_id 引用不存在于 transport_task/vehicle
+  method: POST
+  path: /monitor/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"taskId":99999999,"vehicleId":99999999,"recordTime":"2026-11-18T15:00:00","currentTemp":4.0,"currentHumidity":80,"location":"E测","speed":60,"tempStatus":1,"deviceNo":"E-DEV-01"}'
+  check: $.code
+  expected: 400
+  prio: P1
+  role: admin
+  note: 批E：监控引用不存在任务/车辆应 400（⚠️行为确认；monitor.task_id 数值口径 vs temperature 字符串口径）
+- is_true: false
+  id: REL-065
+  feature: 数据关联-混存一致性
+  story: 混存一致性
+  title: transport_monitor.task_id/vehicle_id 与 transport_task/vehicle 关联值格式/语义一致
+  prio: P2
+  note: 挂账/下一波：monitor 数值口径 vs temperature 字符串口径，整改随 BUG-22
+- is_true: false
+  id: REL-066
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: trace_record.task_id/vehicle_id 引用不存在于 transport_task/vehicle
+  prio: P1
+  note: 下一波：无 API 写入端点（如 trace 无 add，写入仅内部触发）
+- is_true: false
+  id: REL-067
+  feature: 数据关联-混存一致性
+  story: 混存一致性
+  title: trace_record.task_id/vehicle_id 与 transport_task/vehicle 关联值格式/语义一致
+  prio: P2
+  note: 挂账/下一波：monitor 数值口径 vs temperature 字符串口径，整改随 BUG-22
+- is_true: false
+  id: REL-068
+  feature: 数据关联-逻辑引用校验
+  story: 逻辑引用
+  title: driver.vehicle_plate 引用不存在于 vehicle.driver_id
+  prio: P1
+  note: 下一波：无 API 写入端点（如 trace 无 add，写入仅内部触发）
+- is_true: false
+  id: REL-069
+  feature: 数据关联-混存一致性
+  story: 双向绑定
+  title: driver.vehicle_plate 与 vehicle.driver_id 关联值格式/语义一致
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归覆盖（解绑置NULL+重绑双向一致已验证）；test_08_binding UI 套件待建
+- is_true: false
+  id: REL-070
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 司机页绑车：driver.vehicle_plate 写入 + vehicle.driver_id 写入
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-071
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 车辆页绑司机：同上反方向入口
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-072
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 司机页换绑：旧车 driver_id 置 NULL + 新车 driver_id 写入 + 司机 plate 更新
+  prio: P0
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-073
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 车辆页换绑司机：旧司机 plate 置 NULL + 新司机 plate 写入 + 车辆 driver_id 更新
+  prio: P0
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-074
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 司机页解绑：车辆 driver_id 置 NULL
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-075
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 车辆页解绑：司机 plate 置 NULL
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-076
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 绑定时状态校验：运输中车辆/在职外司机不可绑
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-077
+  feature: 数据关联-双向绑定
+  story: 双向绑定
+  title: 占用判断同源：前端可用标签 = 后端校验条件
+  prio: P1
+  note: ✅继承：BUG-62/64 修复回归已覆盖双向同步核心路径；UI 四向操作归 test_08_binding（待建）
+- is_true: false
+  id: REL-078
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: C 端下单：purchase_order 新增，C 端订单号进入 B 端列表
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-079
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: C 端支付：支付状态翻转
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-080
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 未支付确认：拒绝+原因
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-081
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 已支付确认：自动生成 transport_task，order_no 关联，状态机校验
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-082
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 任务绑定资源：5 个引用 id 全部 validateRefs
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-083
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 运输中温度越界：自动生成 transport_exception（task_id 关联）
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-084
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 任务删除：级联删除 transport_exception（BUG-48）
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-085
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 运输完成签收：任务状态 → 订单状态联动（当前行为待核实）
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-086
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 任务删除后温度记录：temperature 无 FK → 孤儿数据（已知隐患）
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-087
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 路线删除：被任务引用的路线删除行为（NO ACTION 应拒绝）
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-088
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 节点删除：被路线引用的节点删除行为
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-089
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 供应商删除：被货物/采购单引用的供应商删除行为
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-090
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 仓库删除：被采购单/路线引用的仓库删除行为
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-091
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 司机删除：被任务引用的司机删除行为 + vehicle.driver_id 残留
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-092
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 车辆删除：被任务引用的车辆删除行为 + driver.plate 残留
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-093
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 用户删除：role 关联 + sys_user_permission CASCADE
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-094
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 角色删除：sys_user.role_id NO ACTION 拒绝 + role_permission CASCADE
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-095
+  feature: 数据关联-生命周期联动
+  story: 生命周期联动
+  title: 权限删除：role_permission CASCADE
+  prio: P1
+  note: 批B/批C 链路用例（TC-CHAIN/TC-ESCENE）部分覆盖；剩余待下一波逐条对齐定性
+- is_true: false
+  id: REL-096
+  feature: 数据关联-跨接口一致性
+  story: 跨接口一致
+  title: /driver/list 与 /vehicle/list 双向绑定读数一致
+  prio: P2
+  note: 下一波：列表/详情/统计引用名展示一致性，随 UI 套件与报告定性
+- is_true: false
+  id: REL-097
+  feature: 数据关联-跨接口一致性
+  story: 跨接口一致
+  title: /route/list 关联任务数与 /task/list 实际数量一致（BUG-63）
+  prio: P2
+  note: 下一波：列表/详情/统计引用名展示一致性，随 UI 套件与报告定性
+- is_true: false
+  id: REL-098
+  feature: 数据关联-跨接口一致性
+  story: 跨接口一致
+  title: /trace/query 时间线条数与 temperature+logistics_node 联合数一致
+  prio: P2
+  note: 下一波：列表/详情/统计引用名展示一致性，随 UI 套件与报告定性
+- is_true: false
+  id: REL-099
+  feature: 数据关联-跨接口一致性
+  story: 跨接口一致
+  title: /stat/all 统计值与明细表 count 一致
+  prio: P2
+  note: 下一波：列表/详情/统计引用名展示一致性，随 UI 套件与报告定性
+- is_true: false
+  id: REL-100
+  feature: 数据关联-跨接口一致性
+  story: 跨接口一致
+  title: B 端列表展示的名称（供应商/仓库/司机）与主表当前值一致
+  prio: P2
+  note: 下一波：列表/详情/统计引用名展示一致性，随 UI 套件与报告定性
+- is_true: false
+  id: REL-101
+  feature: 数据关联-孤立表声明
+  story: 声明
+  title: customer：无外键、无逻辑关联（覆盖声明，无需用例）
+  prio: '-'
+  note: 声明条目：无外键孤立表，关联覆盖按业务字段走，无需接口执行
+- is_true: false
+  id: REL-102
+  feature: 数据关联-孤立表声明
+  story: 声明
+  title: failure_analysis：无外键、无逻辑关联（覆盖声明，无需用例）
+  prio: '-'
+  note: 声明条目：无外键孤立表，关联覆盖按业务字段走，无需接口执行

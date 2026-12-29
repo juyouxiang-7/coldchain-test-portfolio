@@ -1,0 +1,329 @@
+# 批A_权限与会话 —— 用例事实源（YAML，可直接改；改完跑 run.py --check 或 utils/precheck.py）
+# 字段说明见 data/cases/README.md；`is_true: true` 才会被执行
+- is_true: true
+  id: TC-AUTH-001
+  feature: 登录会话
+  story: 管理员登录成功
+  title: 管理员登录成功
+  method: POST
+  path: /api/login
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"username":"admin","password":"__DEMO_PASSWORD__"}'
+  check: $.code
+  expected: 200
+  prio: P0
+  note: TP-AUTH-001
+- is_true: true
+  id: TC-AUTH-002
+  feature: 登录会话
+  story: 错误密码登录失败
+  title: 错误密码返回 401 业务码
+  method: POST
+  path: /api/login
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"username":"admin","password":"wrongpass"}'
+  check: $.code
+  expected: 401
+  prio: P0
+  note: TP-AUTH-002
+- is_true: true
+  id: TC-AUTH-009
+  feature: 登录会话
+  story: 未登录访问业务接口
+  title: 未登录 GET /task/list 返回 401
+  method: GET
+  path: /task/list
+  check: $.code
+  expected: 401
+  prio: P0
+  note: TP-AUTH-009
+- is_true: true
+  id: TC-PERM-001
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /task/add 应 403
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-001
+- is_true: true
+  id: TC-PERM-002
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /driver/add 应 403
+  method: POST
+  path: /driver/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-002
+- is_true: true
+  id: TC-PERM-003
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /vehicle/add 应 403
+  method: POST
+  path: /vehicle/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-003
+- is_true: true
+  id: TC-PERM-004
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /route/add 应 403
+  method: POST
+  path: /route/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-004
+- is_true: true
+  id: TC-PERM-005
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /goods/add 应 403
+  method: POST
+  path: /goods/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-005
+- is_true: true
+  id: TC-PERM-006
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /supplier/add 应 403
+  method: POST
+  path: /supplier/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-006
+- is_true: true
+  id: TC-PERM-007
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /warehouse/add 应 403
+  method: POST
+  path: /warehouse/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-007
+- is_true: true
+  id: TC-PERM-008
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /purchase/add 应 403
+  method: POST
+  path: /purchase/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-008
+- is_true: true
+  id: TC-PERM-009
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /item/add 应 403
+  method: POST
+  path: /item/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-009
+- is_true: true
+  id: TC-PERM-010
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /customs/add 应 403
+  method: POST
+  path: /customs/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-010
+- is_true: true
+  id: TC-PERM-011
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /temperature/add 应 403
+  method: POST
+  path: /temperature/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-011
+- is_true: true
+  id: TC-PERM-012
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /exception/add 应 403
+  method: POST
+  path: /exception/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-012
+- is_true: true
+  id: TC-PERM-013
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /monitor/add 应 403
+  method: POST
+  path: /monitor/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-013
+- is_true: true
+  id: TC-PERM-014
+  feature: 权限矩阵
+  story: viewer 遍历写端点
+  title: viewer1 调 POST /logisticsNode/add 应 403
+  method: POST
+  path: /logisticsNode/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-014
+- is_true: true
+  id: TC-PERM-015
+  feature: 权限矩阵
+  story: viewer 遍历管理端点
+  title: viewer1 调 POST /user/add 应 403
+  method: POST
+  path: /user/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"username":"permuser001","password":"Abc12345@","realName":"批测用户","roleId":2,"status":1}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-015
+- is_true: true
+  id: TC-PERM-016
+  feature: 权限矩阵
+  story: viewer 遍历管理端点
+  title: viewer1 调 POST /role/add 应 403
+  method: POST
+  path: /role/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"roleName":"x","roleCode":"X1"}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: viewer
+  note: TP-PERM-015
+- is_true: true
+  id: TC-PERM-017
+  feature: 权限矩阵
+  story: dispatcher 放行验证
+  title: dispatcher1 建任务应 200（V2 生效）
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"PERM测试","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 200
+  prio: P0
+  role: dispatcher
+  note: TP-PERM-016；执行后清理 PERM测试 任务
+- is_true: true
+  id: TC-PERM-018
+  feature: 权限矩阵
+  story: dispatcher 越权管理端点
+  title: dispatcher1 调 /user/add 应 403
+  method: POST
+  path: /user/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"username":"permuser002","password":"Abc12345@","realName":"批测用户","roleId":2,"status":1}'
+  check: $.code
+  expected: 403
+  prio: P0
+  role: dispatcher
+  note: TP-PERM-020
+- is_true: true
+  id: TC-PERM-019
+  feature: 权限矩阵
+  story: 未登录写端点
+  title: 未登录 POST /task/add 应 401
+  method: POST
+  path: /task/add
+  headers: '{"Content-Type":"application/json"}'
+  json: '{"routeId":1,"vehicleId":1,"driverId":1,"cargoType":"批A","requireTemp":4,"planStartTime":"2026-12-01T00:00:00","planEndTime":"2026-12-02T00:00:00","taskStatus":0}'
+  check: $.code
+  expected: 401
+  prio: P0
+  note: TP-PERM-019
+- is_true: true
+  id: TC-AUTH-008a
+  feature: 登录会话
+  story: 登出接口
+  title: POST /api/logout 成功
+  method: POST
+  path: /api/logout
+  headers: '{"Content-Type":"application/json"}'
+  check: $.code
+  expected: 200
+  prio: P0
+  role: admin
+  note: TP-AUTH-008
+- is_true: true
+  id: TC-AUTH-008b
+  feature: 登录会话
+  story: 登出后旧会话失效
+  title: 登出后携旧 Cookie 应 401
+  method: GET
+  path: /task/list
+  check: $.code
+  expected: 401
+  prio: P0
+  role: admin
+  note: TP-AUTH-008；驱动层 401 自动重置会话

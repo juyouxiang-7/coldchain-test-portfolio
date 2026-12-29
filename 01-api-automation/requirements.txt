@@ -6,6 +6,9 @@ pytest-rerunfailures>=13
 pytest-order>=1.2
 requests>=2.28
 PyMySQL>=1.0
+# 用例事实源是 data/cases/*.yml（2026-12-29 从 xlsx 迁来），读取依赖 PyYAML
+PyYAML>=6.0
+# openpyxl 只被 utils/xlsx_to_yml.py（一次性迁移脚本）用到，运行时不需要
 openpyxl>=3.1
 allure-pytest>=2.13
 Jinja2>=3.1
