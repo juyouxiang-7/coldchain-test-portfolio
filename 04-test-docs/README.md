@@ -118,7 +118,7 @@ python 04-test-docs/08-脚本/05-回归复验/data_hygiene_check.py           # 
 
 冒烟脚本的输出是「核心 8 项 x/8；全部检查点 x/12」，结项记录写的是 13/13。以脚本实际输出为准。
 
-一次跑完整链路（建库 → 单测 → 打包 → 起服务 → 接口 → 可选 UI）用 `bash 03-source-code/ci/pipeline.sh --fresh --skip-ui`，跑在 8085 + 独立库 `transport_ci`，不碰开发实例。
+一次跑完整链路（建库 → 单测 → 打包 → 起服务 → 接口 → 可选 UI）用 `bash 03-source-code/ci/pipeline.sh --skip-ui`（默认即 `--fresh` 从零建库），跑在 8085 + 独立库 `transport_ci`，不碰开发实例。
 
 ## 已知限制
 

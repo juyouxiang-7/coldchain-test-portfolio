@@ -10,9 +10,10 @@
 #   · SQL 资产只读，库名通过 sed 生成临时副本替换，原始脚本一字不改
 #
 # 用法：
-#   bash ci/pipeline.sh                # 全流程（含 Playwright UI 冒烟）
+#   bash ci/pipeline.sh                # 全流程（默认 --fresh：用 db/ 资产从零建库，含 Playwright UI 冒烟）
 #   bash ci/pipeline.sh --skip-ui      # 跳过 UI，约 5 分钟
 #   bash ci/pipeline.sh --ui-all       # UI 跑全量 162 条（约 3.5 分钟，夜间回归用）
+#   bash ci/pipeline.sh --clone        # 例外：从开发库 mysqldump 克隆基线，仅排查数据/比对开发库时用
 #   PORT=8090 DB_NAME=ci_test bash ci/pipeline.sh
 #
 # 产物：ci/out/{mvn-test.log, app.log, surefire 汇总, jacoco 报告路径}
@@ -52,8 +53,9 @@ case "$(uname -s)" in
     DEF_JAVA_HOME=""
     ;;
 esac
-# clone=从开发库现场复制基线（默认，保证用例数据一致）；fresh=只用建表脚本从零建（校验资产完整性）
-DB_INIT="${DB_INIT:-clone}"
+# fresh=只用 db/ 资产从零建库（默认，脚本即可重建，CI 也走这条）
+# clone=从开发库现场复制基线（--clone 显式触发，仅排查用：会把开发库的手工改动带进来）
+DB_INIT="${DB_INIT:-fresh}"
 
 WITH_UI=1
 UI_SCOPE=smoke
@@ -66,6 +68,7 @@ for a in "$@"; do
     # 手动触发验证修复，不必等全量。例：--ui-case=test_backend_login_success
     --ui-case=*) UI_SCOPE=case; UI_CASE="${a#--ui-case=}" ;;
     --fresh)   DB_INIT=fresh ;;
+    --clone)   DB_INIT=clone ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "未知参数: $a"; exit 2 ;;
   esac
@@ -295,7 +298,10 @@ if [ "$DB_INIT" = "fresh" ]; then
     warn "缺少 $TEST_ACC —— H5 司机/供应商用例会在 CI 上整批失败"
   fi
 else
-  # ---- 基线复制：用例大量依赖开发库历史数据，用建表脚本里的老快照会大面积误红 ----
+  # ---- 基线复制（--clone 显式触发）：拿开发库现场 dump 当基线 ----
+  # 注意：会连开发库的手工改动一起带进来，结果只代表「这台机器当前的数据」，
+  # 不代表仓库脚本能重建；提交前验证一律用默认 fresh。
+  warn "DB_INIT=clone：基线来自开发库 transport_db，仅用于排查，结果不代表脚本可重建"
   [ -f "$DUMP" ] || die "mysqldump 不存在: $DUMP"
   "$DUMP" --default-character-set=utf8mb4 --single-transaction --no-tablespaces \
           --set-gtid-purged=OFF -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" transport_db \

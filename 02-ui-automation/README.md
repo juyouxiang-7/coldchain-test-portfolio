@@ -128,7 +128,7 @@ python -m pytest tests -n 2 --dist loadfile
 由仓库既有 CI 驱动，本目录不再单独维护 workflow 模板：
 
 - `.github/workflows/ci.yml` → `ui-nightly`（每天 02:17 北京时间 / UTC 18:17 定时，避开整点拥塞 + 手动 `workflow_dispatch`）：从零建库 → 起服务 → `03-source-code/ci/pipeline.sh --fresh --ui-all`（全量 162 条）或 `--ui-case=<用例名>`（`pytest -k` 定点复跑）。
-- `03-source-code/ci/pipeline.sh` 的「UI 回归（Playwright）」步骤：`--ui-all` 全量、`--ui-case` 定点；push 的 `pipeline` job 传 `--skip-ui`，本地不带参数默认 `-m smoke`（登录 + 主链）。跑完自动执行 `scripts/check_residue.py`。CI 隔离口径：端口 8085、库 `transport_ui_nightly`。
+- `03-source-code/ci/pipeline.sh` 的「UI 回归（Playwright）」步骤：`--ui-all` 全量、`--ui-case` 定点；push 的 `pipeline` job 传 `--skip-ui`，本地不带参数默认 fresh 从零建库 + `-m smoke`（登录 + 主链）。跑完自动执行 `scripts/check_residue.py`。CI 隔离口径：端口 8085、库 `transport_ui_nightly`。
 - CI 环境：`pip install -r requirements.txt`、`python -m playwright install --with-deps chromium`、安装中文字体；产物上传 `02-ui-automation/reports/`（HTML 报告、JUnit XML、摘要、失败截图与日志）。
 
 ## 扩展新用例
