@@ -8,9 +8,10 @@ db/
 ├─ 02-迁移/
 │  ├─ README.md                   增量规则（下一次结构变更是 V21）
 │  └─ 历史/                         V2 ~ V20 已归档（效果已固化进基线，不参与新库构建）
-└─ 03-基线数据/
-   ├─ seed_baseline.sql            22 张表的基线数据（只有 INSERT，无 DDL）
-   └─ seed_test_accounts.sql       H5 测试账号（driver1 / supplier1）
+├─ 03-基线数据/
+│  ├─ seed_baseline.sql            22 张表的基线数据（只有 INSERT，无 DDL）
+│  └─ seed_test_accounts.sql       H5 测试账号（driver1 / supplier1）
+└─ schema.snapshot.json            结构指纹快照：27 张表全部列 + 全部索引，供建库阶段比对
 ```
 
 ## 职责与规则
@@ -45,6 +46,13 @@ mysql -uroot -p transport_ci < db/03-基线数据/seed_test_accounts.sql
 | 唯一索引 | `warehouse.uk_warehouse_name`、`supplier.uk_supplier_name`、`logistics_node.uk_node_code`、`transport_route.uk_route_name`、`temperature.uq_temp_report` |
 | 种子关键值 | `goods` 中 `SEA-001` 的 `supplier_id=1`；`warehouse` 6 条、`transport_route` 4 条 |
 | 名称唯一性 | 仓库名 / 供应商名 / 节点编码 / 路线名均无重复分组 |
+| **结构指纹** | `db/schema.snapshot.json` 与实际库逐项一致：27 张表的全部列（279 条）+ 全部索引（87 条）；任一条增删改即失败 |
+
+**结构指纹怎么用**：探针只点名了 5 个唯一索引，其他表结构被改坏（少一列、丢一个索引）探针看不出来，要靠指纹兜底。
+`ci/schema_fingerprint.py --check db/schema.snapshot.json` 由 `pipeline.sh` 在探针后自动执行；
+有意改结构时（写 V21 迁移、或换了基线）执行
+`python ci/schema_fingerprint.py --update db/schema.snapshot.json` 重写快照，**与迁移一并提交到同一 commit**
+——快照的 diff 就是这次结构变更的清单。连接参数走环境变量 `DB_HOST/DB_PORT/DB_USER/DB_NAME/DB_PASSWORD`。
 
 ## 历史：为什么 V2~V20 归档了
 

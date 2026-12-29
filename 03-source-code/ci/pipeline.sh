@@ -386,6 +386,14 @@ print("         cols/唯一索引/种子 ok; " + ", ".join(k + "=" + str(v) for 
 PYPROBE
 ok "结构探针通过"
 
+# 结构指纹：探针只点名了 5 个唯一索引和几张表，这里拿「27 张表全部列 + 全部索引」
+# 与仓库快照 db/schema.snapshot.json 逐项比对；多一列少一列、丢一个索引都在建库阶段报出来，
+# 不必等用例跑到才挂。有意改结构时跑 ci/schema_fingerprint.py --update 重写快照，随迁移一起提交。
+DB_HOST="$P_DB_HOST" DB_PORT="$P_DB_PORT" DB_USER="$P_DB_USER" DB_NAME="$P_DB_NAME" \
+  "$PY" "$ROOT/ci/schema_fingerprint.py" --check "$ROOT/db/schema.snapshot.json" \
+  || die "结构指纹不一致（有意改结构：先 --update 快照，与迁移一起提交）"
+ok "结构指纹通过（列/索引与 db/schema.snapshot.json 一致）"
+
 # =============================================================================
 step "打包可执行 jar"
 # =============================================================================
