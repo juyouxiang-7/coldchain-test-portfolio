@@ -255,49 +255,33 @@ mysql_run -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; CREATE DATABASE \`$DB_NAME\`
 ok "已建空库 $DB_NAME"
 
 if [ "$DB_INIT" = "fresh" ]; then
-  # ---- 从零建库：校验 db/ 资产自身完整性 ----
+  # ---- 从零建库：01-建表 = 纯结构基线（27 张表）；02-迁移 = 基线之后的增量 ----
+  # 2026-12-29 重构：历史 V2~V20 已归档到 db/02-迁移/历史/（效果已固化进基线）。
+  # 以后新增结构变更写 V21+，这里严格按序执行，失败即停，不再容忍"预期内失败"。
   sed "s/^USE transport_db;/USE \`$DB_NAME\`;/" db/01-建表/transport_db.sql \
     | mysql_run "$DB_NAME" \
     || die "建表脚本执行失败"
-  ok "建表完成（db/01-建表/transport_db.sql）"
+  ok "建表完成（db/01-建表/transport_db.sql，27 表结构基线）"
 
-  MIG_OK=0; MIG_BAD=0
-  for f in $(ls db/02-迁移/*.sql | sort -V); do
+  MIG_OK=0
+  for f in $(ls db/02-迁移/*.sql 2>/dev/null | sort -V); do
     if sed "s/USE transport_db;/USE \`$DB_NAME\`;/g" "$f" \
          | mysql_run "$DB_NAME" 2>>"$OUT/migrate.log"; then
       MIG_OK=$((MIG_OK+1))
     else
-      MIG_BAD=$((MIG_BAD+1)); note "迁移失败: $(basename "$f")"
+      tail -8 "$OUT/migrate.log" | sed 's/^/         /'
+      die "迁移失败: $(basename "$f")（完整日志 ci/out/migrate.log）"
     fi
   done
-  if [ $MIG_BAD -gt 0 ]; then
-    warn "迁移 ${MIG_OK} 成功 / ${MIG_BAD} 失败（预期内）"
-    note "db/01-建表 是最终结构快照，02-迁移 是历史增量；叠加执行时早批迁移的"
-    note "ALTER ADD COLUMN 必然报 duplicate / unknown column。判据看下方表数与列探针。"
-  else
-    ok "迁移脚本 ${MIG_OK} 个全部执行"
-  fi
+  ok "增量迁移 ${MIG_OK} 个（全部成功；0 个也正常）"
 
   # 种子数据：没有它连 admin 账号都不存在，服务起得来也登不进去。
-  # 云端 CI 没有开发库可克隆，全靠这几步行走到「可测状态」。
+  # 严格 INSERT：重复行 / 违反唯一约束直接建库失败，不再用 INSERT IGNORE 掩盖。
+  # （2026-12-29 已清掉 seed 里 7 组重复温度行：按 V17 规则每组保留 status=0 优先、其次最小 id）
   SEED="db/03-基线数据/seed_baseline.sql"
   [ -f "$SEED" ] || die "缺少种子数据 $SEED"
-  # 01-建表 自带一套老快照 INSERT，与 seed 撞主键（实测 customs_declaration id=1）。
-  # 先把 seed 要写的表清空，再整体导入，避免「谁先谁赢」的随机结果。
-  SEED_TABLES="$(grep -oE '^INSERT INTO `[a-z_]+`' "$SEED" | sed 's/INSERT INTO `//; s/`//' | sort -u)"
-  # 落临时文件再执行：Git Bash 下 `{...} | mysql` 的管道不送 EOF，mysql 客户端会一直等 stdin。
-  {
-    echo "SET FOREIGN_KEY_CHECKS=0;"
-    for t in $SEED_TABLES; do echo "DELETE FROM \`$t\`;"; done
-    echo "SET FOREIGN_KEY_CHECKS=1;"
-  } > "$OUT/seed_clean.sql"
-  mysql_run "$DB_NAME" < "$OUT/seed_clean.sql" || die "清空种子表失败"
-  # seed 定版于 2026-11-17，当时 temperature 上还没有 uq_temp_report 唯一键；
-  # 实测这份快照里有 7 组 (task,vehicle,record_time) 重复（同键最多 4 行）。
-  # 用 INSERT IGNORE 让冲突行按「先到先得」落地，避免为了导历史数据去动产品约束。
-  sed 's/^INSERT INTO/INSERT IGNORE INTO/' "$SEED" > "$OUT/seed_ignore.sql"
-  mysql_run "$DB_NAME" < "$OUT/seed_ignore.sql" || die "导入种子数据失败"
-  ok "种子数据导入（$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null) 个账号 / $(echo "$SEED_TABLES" | wc -l | tr -d ' ') 张表）"
+  mysql_run "$DB_NAME" < "$SEED" || die "导入种子数据失败（检查 seed 是否有重复行或违反唯一约束）"
+  ok "种子数据导入（$(mysql_run -N -B "$DB_NAME" -e "SELECT COUNT(*) FROM sys_user" 2>/dev/null) 个账号）"
 
   # H5 司机/供应商登录查 driver / supplier 表自己的 username/password，
   # 而 seed_baseline.sql 定版早于 V5 加列，基线里没有这两个账号。
@@ -359,10 +343,40 @@ cnt = {}
 for t in ("sys_user", "sys_role", "transport_task", "purchase_order", "customer"):
     cur.execute("SELECT COUNT(*) FROM " + t)
     cnt[t] = cur.fetchone()[0]
+# 唯一索引探针（2026-12-28 事故：fresh 库缺名称唯一索引，并发同名能落多行）
+idx_need = {"warehouse": "uk_warehouse_name",
+            "supplier": "uk_supplier_name",
+            "logistics_node": "uk_node_code",
+            "transport_route": "uk_route_name",
+            "temperature": "uq_temp_report"}
+for t, idx in idx_need.items():
+    cur.execute("SELECT COUNT(*) FROM information_schema.statistics "
+                "WHERE table_schema=%s AND table_name=%s AND index_name=%s AND non_unique=0",
+                (os.environ["P_DB_NAME"], t, idx))
+    if cur.fetchone()[0] == 0:
+        bad.append(t + "." + idx + " missing")
+# 种子基线探针：关键值与数量（SEA-001 归属 supplier1；仓库 6 / 路线 4；名称不得重复）
+cur.execute("SELECT COUNT(*) FROM goods WHERE goods_no='SEA-001' AND supplier_id=1")
+if cur.fetchone()[0] != 1:
+    bad.append("seed: goods SEA-001 应归属 supplier_id=1")
+cur.execute("SELECT COUNT(*) FROM warehouse")
+wh = cur.fetchone()[0]
+if wh != 6:
+    bad.append("seed: warehouse 应 6 条，实际 %d" % wh)
+cur.execute("SELECT COUNT(*) FROM transport_route")
+rt = cur.fetchone()[0]
+if rt != 4:
+    bad.append("seed: transport_route 应 4 条，实际 %d" % rt)
+for t, col in (("warehouse", "warehouse_name"), ("supplier", "supplier_name"),
+               ("logistics_node", "node_code"), ("transport_route", "route_name")):
+    cur.execute("SELECT COUNT(*) FROM (SELECT %s FROM %s GROUP BY %s HAVING COUNT(*)>1) d" % (col, t, col))
+    dup = cur.fetchone()[0]
+    if dup:
+        bad.append("seed: %s.%s 重复 %d 组" % (t, col, dup))
 c.close()
 if bad:
     print("  issue: " + ", ".join(bad)); sys.exit(1)
-print("         cols ok; " + ", ".join(k + "=" + str(v) for k, v in cnt.items()))
+print("         cols/唯一索引/种子 ok; " + ", ".join(k + "=" + str(v) for k, v in cnt.items()))
 PYPROBE
 ok "结构探针通过"
 

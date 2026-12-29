@@ -70,11 +70,13 @@
 
 ```bash
 mysql -uroot -p < db/01-建表/transport_db.sql
-for f in db/02-迁移/V*.sql; do mysql -uroot -p transport_db < "$f" || break; done
+# 只有存在 V21+ 增量迁移时才需要这一步（当前为空）
+for f in $(ls db/02-迁移/*.sql 2>/dev/null | sort -V); do mysql -uroot -p transport_db < "$f" || break; done
 mysql -uroot -p transport_db < db/03-基线数据/seed_baseline.sql
+mysql -uroot -p transport_db < db/03-基线数据/seed_test_accounts.sql
 ```
 
-顺序不能换：先结构、再增量、最后数据。迁移全部执行完是 27 张表。细节与踩坑见 [db/README.md](db/README.md)。
+顺序不能换：先结构基线（27 张表）→ 再增量迁移（如有）→ 最后数据 + H5 测试账号。种子是严格 INSERT，有重复会直接失败。细节见 [db/README.md](db/README.md)。
 
 **2. 配置数据库连接**
 
@@ -96,7 +98,7 @@ java -jar target/coldchain-0.0.1-SNAPSHOT.jar
 
 - [docs/PRD_冷链跨境物流系统.md](docs/PRD_冷链跨境物流系统.md) —— 逆向 PRD：角色模型、19 模块功能表、主流程、数据模型、已知缺口
 - [docs/原型参考图/](docs/原型参考图/) —— 10 张页面截图，含逐页说明
-- [db/README.md](db/README.md) —— 数据库脚本的三段式结构与迁移清单
+- [db/README.md](db/README.md) —— 数据库脚本规则（结构基线 / 增量迁移 / 种子）与建库门禁
 
 ## 测试
 

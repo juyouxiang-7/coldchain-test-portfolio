@@ -85,12 +85,13 @@
 前提：JDK 8、Maven 3.6+、MySQL 8.0（MariaDB 不行）、Python 3.8+、Chrome。以下命令在仓库根执行。
 
 ```bash
-# 1. 建库、跑迁移、灌基线数据（没有 Flyway，手工按序）
+# 1. 建库：结构基线 → 增量迁移（当前为空）→ 种子数据（严格 INSERT）+ H5 测试账号
 mysql -uroot -p < 03-source-code/db/01-建表/transport_db.sql
-for f in $(ls 03-source-code/db/02-迁移/V*.sql | sort -V); do
+for f in $(ls 03-source-code/db/02-迁移/*.sql 2>/dev/null | sort -V); do
   mysql -uroot -p transport_db < "$f" || break
 done
 mysql -uroot -p transport_db < 03-source-code/db/03-基线数据/seed_baseline.sql
+mysql -uroot -p transport_db < 03-source-code/db/03-基线数据/seed_test_accounts.sql
 
 # 2. 口令走环境变量，仓库里不存明文
 export DB_PASSWORD=库口令
@@ -112,7 +113,7 @@ python 04-test-docs/08-脚本/05-回归复验/data_hygiene_check.py           # 
 
 两个容易踩的地方：
 
-- 迁移不能直接 `for f in db/02-迁移/V*.sql`。`ls` 按字典序排，V10 会排在 V2 前面，必须 `sort -V`。
+- 增量迁移（V21+）不能直接 `for f in db/02-迁移/V*.sql`。`ls` 按字典序排，V10 会排在 V2 前面，必须 `sort -V`。当前 `02-迁移` 为空（V2~V20 已归档进 `db/02-迁移/历史/`，效果固化进 01 结构基线），所以这一步暂不产生任何动作。
 - 改了 `03-source-code/src/main/resources/static/**` 要重新 `mvn package`，否则跑的还是旧 jar。
 
 冒烟脚本的输出是「核心 8 项 x/8；全部检查点 x/12」，结项记录写的是 13/13。以脚本实际输出为准。

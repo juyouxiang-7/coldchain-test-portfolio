@@ -229,7 +229,7 @@ B 端（后台管理）                      H5 / C 端（移动端）
 | 前端 H5  | 原生 JS + m.css + api.js        | 11 页移动端 SPA                               |
 | 鉴权     | HttpSession Cookie            | 双轨拦截器（Login/Permission/Role/Customer）     |
 | 部署     | 单 jar                         | `java -jar --server.port=8084`，静态资源打进 jar |
-| 配套     | Flyway 风格手工迁移                 | db/02-迁移/V2~V19（本文写就时为 V6），基线快照 V4             |
+| 配套     | 结构基线 + 手工迁移（2026-12-29 重构） | `db/01-建表` 纯结构基线 27 表；增量迁移 V21+；V2~V20 归档 `db/02-迁移/历史/`；后续计划用 Flyway/Liquibase 工具化 |
 
 **架构特点**：单体分层（Controller → Service → Mapper）+ 前后端同仓（静态页打进 jar）+ 多拦截器责任链（Login → Permission / Role / Customer 分端）。
 
